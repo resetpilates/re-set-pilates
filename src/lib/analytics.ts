@@ -1,5 +1,10 @@
-// GA4-ready event layer. Pushes to dataLayer when present; no-op otherwise.
-import { siteConfig } from "../config/site";
+// Google Analytics 4, loaded straight from the site. Events go through track(); page
+// views are sent by <PageViews /> in App.tsx on every route change, because the app changes pages
+// without reloading. Google Tag Manager loads alongside for other tags (Meta, Google Ads…) and gets every
+// track() event as a dataLayer event; GA4 itself is not in the container, so nothing counts twice.
+// Orit's studio hub (/he/studio, /en/studio) is never measured: neither script loads when she opens it
+// directly, and no page view or event is sent while she is in it.
+import { TODO, siteConfig } from "../config/site";
 
 export type AnalyticsEvent =
   | "book_reformer_click"
@@ -37,24 +42,70 @@ export type AnalyticsEvent =
   | "progress_export"
   | "recommendation_view";
 
-export function track(event: AnalyticsEvent, params: Record<string, string | number | boolean> = {}) {
-  const w = window as unknown as { dataLayer?: unknown[] };
-  w.dataLayer?.push({ event, ...params });
+type Params = Record<string, string | number | boolean>;
+type W = Window & { dataLayer?: unknown[]; gtag?: (...args: unknown[]) => void };
+
+const MEASUREMENT_ID = siteConfig.analytics.ga4MeasurementId;
+const STUDIO_PATH = /^\/[a-z]{2}\/studio(\/|$)/;
+let loaded = false;
+
+/** True for Orit's studio hub, which stays out of every report. */
+export function isStudioPath(pathname: string): boolean {
+  return STUDIO_PATH.test(pathname);
+}
+
+/** Loads gtag.js once, in production, on a public page. Safe to call on every route change. */
+export function loadAnalytics(pathname: string): void {
+  if (loaded || !import.meta.env.PROD || !MEASUREMENT_ID || MEASUREMENT_ID === TODO) return;
+  if (isStudioPath(pathname)) return;
+  loaded = true;
+  const w = window as W;
+  w.dataLayer = w.dataLayer ?? [];
+  // gtag must push the arguments object itself, not an array: that is the shape gtag.js reads.
+  w.gtag = function gtag() {
+    // eslint-disable-next-line prefer-rest-params
+    w.dataLayer!.push(arguments);
+  };
+  w.gtag("js", new Date());
+  // Page views are sent by pageView() so that in-app navigation counts, not just the first load.
+  w.gtag("config", MEASUREMENT_ID, { send_page_view: false });
+  const s = document.createElement("script");
+  s.async = true;
+  s.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(MEASUREMENT_ID)}`;
+  document.head.appendChild(s);
+}
+
+/** One page view per route change. Nothing is sent for the studio hub. */
+export function pageView(pathname: string): void {
+  if (!loaded || isStudioPath(pathname)) return;
+  (window as W).gtag?.("event", "page_view", {
+    page_path: pathname,
+    page_location: location.href,
+    page_title: document.title,
+    page_language: document.documentElement.lang,
+  });
+}
+
+export function track(event: AnalyticsEvent, params: Params = {}) {
   if (import.meta.env.DEV) console.debug("[analytics]", event, params);
+  if (isStudioPath(location.pathname)) return;
+  // Tag Manager reads plain { event } objects from dataLayer (gtag's own pushes are not GTM events).
+  if (tagManagerLoaded) (window as W).dataLayer!.push({ event, ...params });
+  if (loaded) (window as W).gtag?.("event", event, params);
 }
 
 /**
  * Google Tag Manager. The standard snippet, run from our own bundle rather than inline in index.html,
- * so the strict CSP in public/_headers stays free of 'unsafe-inline'.
- * Skipped in local dev and in the studio hub (Orit's private screens are not marketing traffic).
- * Page views on in-app navigation come from GA4's "page changes based on browser history events" setting.
+ * so the strict CSP in public/_headers stays free of 'unsafe-inline'. Production only, never the studio hub.
+ * In-app page changes reach GTM through its built-in "History Change" trigger.
  */
-export function loadTagManager() {
+let tagManagerLoaded = false;
+export function loadTagManager(): void {
   const id = siteConfig.analytics.gtmContainerId;
-  if (!id || import.meta.env.DEV) return;
-  if (/^\/(he|en)\/studio(\/|$)/.test(location.pathname)) return;
-  const w = window as unknown as { dataLayer?: unknown[] };
-  w.dataLayer = w.dataLayer || [];
+  if (tagManagerLoaded || !import.meta.env.PROD || !id || isStudioPath(location.pathname)) return;
+  tagManagerLoaded = true;
+  const w = window as W;
+  w.dataLayer = w.dataLayer ?? [];
   w.dataLayer.push({ "gtm.start": Date.now(), event: "gtm.js" });
   const s = document.createElement("script");
   s.async = true;

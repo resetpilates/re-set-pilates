@@ -83,9 +83,10 @@ export const siteConfig = {
     { id: "card", url: TODO },
   ] as { id: "bit" | "card"; url: string }[],
   analytics: {
-    ga4MeasurementId: TODO,
-    // Google Tag Manager container (owner, 10 Dec 2026). Loaded on the public site only, never in the studio hub
-    // or in local dev. Every track() event in src/lib/analytics.ts reaches it through dataLayer.
+    // Google Analytics 4 web stream for resetpilates.org (property "RE:SET Pilates"). Loaded by src/lib/analytics.ts.
+    ga4MeasurementId: "G-H3BZYV48EF",
+    // Google Tag Manager container (owner, 10 Dec 2026), for tags other than GA4 (GA4 is loaded directly above:
+    // a GA4 tag inside the container would count every page view twice). Public site only, never the studio hub.
     gtmContainerId: "GTM-WBPGQD6B",
   },
   // Public web address (Cloudflare). Used for the sitemap and robots.txt.

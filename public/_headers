@@ -2,7 +2,7 @@
 # HTML pages also get a per-request script nonce from the Worker (worker/preview.ts), which lets
 # Cloudflare's own injected bootstrap run without opening script-src to 'unsafe-inline'.
 # CSP allows only what the site uses: our own files, Google Fonts, the Google Maps embed,
-# Cloudflare Web Analytics and Google Tag Manager / Google Analytics. Add a host here before the site starts loading from it.
+# Cloudflare Web Analytics, Google Analytics (gtag.js) and Google Tag Manager (gtm.js), both loaded by src/lib/analytics.ts. Add a host here before the site starts loading from it.
 /*
   Strict-Transport-Security: max-age=31536000; includeSubDomains
   X-Content-Type-Options: nosniff

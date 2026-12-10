@@ -85,7 +85,7 @@ Add an invisible Turnstile check to the "call me back" form, checkout and gift c
 - **Web Analytics** (Analytics & Logs → Web Analytics): visits, top pages and countries. It uses no cookies, so no cookie banner is needed. The CSP already allows it. Add it now; it costs nothing.
 - **Speed → Optimization:** turn on Early Hints, HTTP/3, and Speed Brain (preloads the page a visitor is about to open).
 - **Caching:** already set in `_headers`. The app shell is always fresh and photos are cached for a day. After the pro photo shoot, photos can move to R2 (section 5) and be cached for longer.
-- **Zaraz** (free tag manager): if you want Google Analytics 4 or a Meta/Instagram pixel for ads, load them through Zaraz instead of adding their scripts to the site. The page stays fast and the CSP stays tight.
+- **Google Analytics 4** is loaded by the site itself (`src/lib/analytics.ts`, ID in `src/config/site.ts`); the CSP in `public/_headers` allows `googletagmanager.com` and `google-analytics.com` for it. A Meta/Instagram pixel later: either the same way (add its hosts to the CSP) or through **Zaraz** (Cloudflare's free tag manager) so no script is added to the site.
 
 ## 5. Phase 4: make the site do real work (Workers free tier)
 
