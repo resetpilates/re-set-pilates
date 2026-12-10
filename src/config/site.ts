@@ -82,7 +82,8 @@ export const siteConfig = {
     { id: "bit", url: TODO },
     { id: "card", url: TODO },
   ] as { id: "bit" | "card"; url: string }[],
-  analytics: { ga4MeasurementId: TODO },
+  // Google Analytics 4 web stream for resetpilates.org (property "RE:SET Pilates"). Loaded by src/lib/analytics.ts.
+  analytics: { ga4MeasurementId: "G-H3BZYV48EF" },
   // Public web address (Cloudflare). Used for the sitemap and robots.txt.
   siteUrl: "https://resetpilates.org",
   // Cloudflare Turnstile site key (public). Leave empty to skip the bot check; the secret key lives only in the Worker.

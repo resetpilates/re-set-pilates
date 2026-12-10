@@ -118,7 +118,7 @@ One private page, `resetpilates.org/he/studio` (English: `/en/studio`), that sho
 - Turn off demo mode (`flags.demoMode`) and confirm launch pricing on/off.
 - New offers (Oct 2026 flyers): add a "Teens" plan in Airtable *Plans & Prices* with Website ID `teens`, regular price 200, monthly, validity 1 month, or the teens checkout returns "unknown plan". Reformer and Mat share one price list; the chosen class is written into the membership name, e.g. "2× per week (Mat)". Group packages (private group 375, event 750) are request-only and arrive as leads with interest "Event" and the package in the message. (The `teens` row now exists in Airtable.)
 - Photos for Teens and Closed groups are stand-ins (`ex-rest`, `studio`) until the shoot.
-- Google Analytics ID (or Cloudflare Web Analytics). Sitemap and `robots.txt` are set for `resetpilates.org`.
+- Google Analytics 4 is wired in (property "RE:SET Pilates", stream G-H3BZYV48EF, `src/config/site.ts`): one page view per route change, `track()` events, nothing from the studio hub. Cloudflare Web Analytics stays on too. Sitemap and `robots.txt` are set for `resetpilates.org`.
 - Check on a real iPhone and Android phone, in Hebrew and English.
 
 ## My progress (AI trainer MVP, spec in `AI-TRAINER-SPEC.md`)
