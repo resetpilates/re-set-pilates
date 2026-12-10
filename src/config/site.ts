@@ -82,7 +82,12 @@ export const siteConfig = {
     { id: "bit", url: TODO },
     { id: "card", url: TODO },
   ] as { id: "bit" | "card"; url: string }[],
-  analytics: { ga4MeasurementId: TODO },
+  analytics: {
+    ga4MeasurementId: TODO,
+    // Google Tag Manager container (owner, 10 Dec 2026). Loaded on the public site only, never in the studio hub
+    // or in local dev. Every track() event in src/lib/analytics.ts reaches it through dataLayer.
+    gtmContainerId: "GTM-WBPGQD6B",
+  },
   // Public web address (Cloudflare). Used for the sitemap and robots.txt.
   siteUrl: "https://resetpilates.org",
   // Cloudflare Turnstile site key (public). Leave empty to skip the bot check; the secret key lives only in the Worker.

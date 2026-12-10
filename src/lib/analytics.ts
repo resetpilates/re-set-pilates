@@ -1,4 +1,6 @@
 // GA4-ready event layer. Pushes to dataLayer when present; no-op otherwise.
+import { siteConfig } from "../config/site";
+
 export type AnalyticsEvent =
   | "book_reformer_click"
   | "hero_join_click"
@@ -39,4 +41,23 @@ export function track(event: AnalyticsEvent, params: Record<string, string | num
   const w = window as unknown as { dataLayer?: unknown[] };
   w.dataLayer?.push({ event, ...params });
   if (import.meta.env.DEV) console.debug("[analytics]", event, params);
+}
+
+/**
+ * Google Tag Manager. The standard snippet, run from our own bundle rather than inline in index.html,
+ * so the strict CSP in public/_headers stays free of 'unsafe-inline'.
+ * Skipped in local dev and in the studio hub (Orit's private screens are not marketing traffic).
+ * Page views on in-app navigation come from GA4's "page changes based on browser history events" setting.
+ */
+export function loadTagManager() {
+  const id = siteConfig.analytics.gtmContainerId;
+  if (!id || import.meta.env.DEV) return;
+  if (/^\/(he|en)\/studio(\/|$)/.test(location.pathname)) return;
+  const w = window as unknown as { dataLayer?: unknown[] };
+  w.dataLayer = w.dataLayer || [];
+  w.dataLayer.push({ "gtm.start": Date.now(), event: "gtm.js" });
+  const s = document.createElement("script");
+  s.async = true;
+  s.src = `https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(id)}`;
+  document.head.appendChild(s);
 }
