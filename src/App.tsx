@@ -1,10 +1,11 @@
 import { MotionConfig } from "motion/react";
-import { Suspense, lazy } from "react";
-import { BrowserRouter, Navigate, Route, Routes, useParams } from "react-router-dom";
+import { Suspense, lazy, useEffect } from "react";
+import { BrowserRouter, Navigate, Route, Routes, useLocation, useParams } from "react-router-dom";
 import { Shell } from "./components/Shell";
 import { Welcome } from "./components/Welcome";
 import type { Lang } from "./config/site";
 import { siteConfig } from "./config/site";
+import { loadAnalytics, pageView } from "./lib/analytics";
 import { I18nProvider } from "./lib/i18n";
 import { preferredLang } from "./lib/lang";
 import { StoreProvider } from "./lib/store";
@@ -42,6 +43,16 @@ function StudioRoot() {
   );
 }
 
+// Google Analytics: load on the first public page, then one page view per route change (the studio hub is skipped).
+function PageViews() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    loadAnalytics(pathname);
+    pageView(pathname);
+  }, [pathname]);
+  return null;
+}
+
 function LangRoot() {
   const { lang } = useParams();
   if (!siteConfig.locale.supported.includes(lang as Lang)) return <Navigate to={`/${preferredLang()}/`} replace />;
@@ -59,6 +70,7 @@ export default function App() {
       <StoreProvider>
         <TrainerProvider>
           <BrowserRouter>
+            <PageViews />
             <Routes>
               <Route path="/" element={<Navigate to={`/${preferredLang()}/`} replace />} />
               <Route path="/:lang/studio/:tab?/:id?" element={<StudioRoot />} />
