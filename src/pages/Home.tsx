@@ -6,10 +6,12 @@ import { Logo } from "../components/Shell";
 import { Accordion, Reveal, Verified } from "../components/ui";
 import { ReformerLineArt, ReformerTopArt } from "../components/art";
 import { pricing } from "../config/pricing";
+import { promo } from "../config/promo";
 import { addressLine, isTodo, mapsLink, siteConfig } from "../config/site";
 import { founder, instructors, reviews } from "../config/team";
 import { track } from "../lib/analytics";
 import { fromISO } from "../lib/booking";
+import { daysUntil } from "../lib/health";
 import { useI18n } from "../lib/i18n";
 import { localBusinessLd, useSeo } from "../lib/seo";
 import { useStore } from "../lib/store";
@@ -74,6 +76,37 @@ function HeroVideo() {
 }
 
 /** One long page: hero → why → classes → schedule → pricing → people → visit → questions → book. */
+/** Limited-time opening offer (config/promo.ts). Hides itself once the deadline passes, so it never promises
+ *  something that is over. Built on the free first class that already exists — no price change. */
+function PromoBand() {
+  const { t, fmtDate } = useI18n();
+  if (!promo.enabled) return null;
+  const left = daysUntil(promo.endsOn);
+  if (left < 0) return null;
+  const date = fmtDate(new Date(`${promo.endsOn}T12:00:00`));
+  const p = t.launchPromo;
+  const countdown = left <= 0 ? p.lastDay : p.daysLeft.replace("{n}", String(left));
+  return (
+    <section className="section">
+      <div className="wrap block tone-raise promo-band">
+        <Reveal className="stack gap-16">
+          <span className="promo-head">
+            <span className="eyebrow">{p.eyebrow}</span>
+            <span className="promo-count">{countdown}</span>
+          </span>
+          <h2 className="display d-lg">{p.title}</h2>
+          <p className="lede">{p.body.replace("{date}", date)}</p>
+          <div>
+            <a href="#schedule" className="btn btn--primary btn--arrow" onClick={() => track("book_reformer_click", { source: "launch_promo" })}>
+              {p.cta}
+            </a>
+          </div>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
 export default function Home() {
   const { t, href, isHe, fmtDate } = useI18n();
   const wa = useWaLink();
@@ -177,6 +210,8 @@ export default function Home() {
       {/* The arches photo opens "In a group" in Our classes just below, so the strip leaves it out */}
       <SpaceGallery omit={[siteConfig.studioMedia.real.arches]} />
 
+      <PromoBand />
+
       {/* Why */}
       <section className="section">
         <div className="wrap block tone-raise block--sketch">
@@ -198,6 +233,22 @@ export default function Home() {
               </Reveal>
             ))}
           </div>
+        </div>
+      </section>
+
+      {/* First class free — a warm invite */}
+      <section className="section">
+        <div className="wrap block tone-blush">
+          <Reveal className="stack gap-16">
+            <p className="eyebrow">{t.home.freeInvite.eyebrow}</p>
+            <h2 className="display d-lg">{t.home.freeInvite.title}</h2>
+            <p className="lede">{t.home.freeInvite.body}</p>
+            <div>
+              <a href="#schedule" className="btn btn--primary btn--arrow" onClick={() => track("book_reformer_click", { source: "free_invite" })}>
+                {t.home.freeInvite.cta}
+              </a>
+            </div>
+          </Reveal>
         </div>
       </section>
 
