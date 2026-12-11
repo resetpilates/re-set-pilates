@@ -188,6 +188,7 @@ function slotLabel(s: SlotRef) {
 function sourceFrom(heard: HeardFrom | undefined, a: Attribution | undefined): string {
   if (heard) return heard;
   const hint = `${a?.utmSource ?? ""} ${a?.referrer ?? ""}`.toLowerCase();
+  if (/easy\.co\.il/.test(hint)) return "Easy (easy.co.il)";
   if (/instagram|\big\b/.test(hint)) return "Instagram";
   if (/facebook|\bfb\b/.test(hint)) return "Facebook";
   if (/tiktok/.test(hint)) return "TikTok";
@@ -940,6 +941,7 @@ function go(slug: string, url: URL) {
   const c = siteConfig.contact;
   const targets: Record<string, string> = {
     book: "/he/schedule",
+    easy: "/he/?utm_source=easy.co.il&utm_medium=directory&utm_campaign=easy-launch",
     prices: "/he/pricing",
     gift: "/he/gift",
     quiz: "/he/quiz",

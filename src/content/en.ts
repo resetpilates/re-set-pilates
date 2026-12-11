@@ -378,6 +378,15 @@ export const en = {
     bookedSub: "Your first class is on us. See you at the studio.",
     used: "You've already used your free trial. You can book this class as a single class or with a plan.",
   },
+  // Limited-time launch offer on the home page (config/promo.ts). {date} and {n} are filled in by the component.
+  launchPromo: {
+    eyebrow: "Opening offer · limited time",
+    title: "We're just opening — come be one of our first.",
+    body: "Book your first class free, and bring a friend so you start together — their first class is on us too. The studio is new and every class holds five, so spots are few. Open until {date}.",
+    daysLeft: "{n} days left",
+    lastDay: "Last day to join",
+    cta: "Claim my free class",
+  },
   pricing: {
     title: "Pricing",
     sub: "Memberships and passes for Reformer and Mat. Pick your class, pick your plan.",
