@@ -94,6 +94,13 @@ export const en = {
       { n: "All levels", l: "Every class adapts to you" },
       { n: "50 minutes", l: "Every session" },
     ],
+    // Free first class, shown as a warm invite on the home page (schedule.ts freeTrial must stay true).
+    freeInvite: {
+      eyebrow: "First class, our treat",
+      title: "Just come once. It's on us.",
+      body: "No experience, no special gear, nothing to sign. Book a Reformer class, meet your instructor, and feel how strong you are by the end. The first one is free — the rest is up to you.",
+      cta: "Book my free class",
+    },
     upcoming: "Upcoming classes",
     withInstructor: "with",
     allPlans: "All memberships & passes",
@@ -370,6 +377,15 @@ export const en = {
     bookedTitle: "Your free trial is booked",
     bookedSub: "Your first class is on us. See you at the studio.",
     used: "You've already used your free trial. You can book this class as a single class or with a plan.",
+  },
+  // Limited-time launch offer on the home page (config/promo.ts). {date} and {n} are filled in by the component.
+  launchPromo: {
+    eyebrow: "Opening offer · limited time",
+    title: "We're just opening — come be one of our first.",
+    body: "Book your first class free, and bring a friend so you start together — their first class is on us too. The studio is new and every class holds five, so spots are few. Open until {date}.",
+    daysLeft: "{n} days left",
+    lastDay: "Last day to join",
+    cta: "Claim my free class",
   },
   pricing: {
     title: "Pricing",
