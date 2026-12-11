@@ -1,7 +1,9 @@
-// Google Analytics 4, loaded straight from the site (no tag manager). Events go through track(); page
+// Google Analytics 4, loaded straight from the site. Events go through track(); page
 // views are sent by <PageViews /> in App.tsx on every route change, because the app changes pages
-// without reloading. Orit's studio hub (/he/studio, /en/studio) is never measured: the script is not
-// loaded when she opens it directly, and no page view or event is sent while she is in it.
+// without reloading. Google Tag Manager loads alongside for other tags (Meta, Google Ads…) and gets every
+// track() event as a dataLayer event; GA4 itself is not in the container, so nothing counts twice.
+// Orit's studio hub (/he/studio, /en/studio) is never measured: neither script loads when she opens it
+// directly, and no page view or event is sent while she is in it.
 import { TODO, siteConfig } from "../config/site";
 
 export type AnalyticsEvent =
@@ -86,6 +88,27 @@ export function pageView(pathname: string): void {
 
 export function track(event: AnalyticsEvent, params: Params = {}) {
   if (import.meta.env.DEV) console.debug("[analytics]", event, params);
-  if (!loaded || isStudioPath(location.pathname)) return;
-  (window as W).gtag?.("event", event, params);
+  if (isStudioPath(location.pathname)) return;
+  // Tag Manager reads plain { event } objects from dataLayer (gtag's own pushes are not GTM events).
+  if (tagManagerLoaded) (window as W).dataLayer!.push({ event, ...params });
+  if (loaded) (window as W).gtag?.("event", event, params);
+}
+
+/**
+ * Google Tag Manager. The standard snippet, run from our own bundle rather than inline in index.html,
+ * so the strict CSP in public/_headers stays free of 'unsafe-inline'. Production only, never the studio hub.
+ * In-app page changes reach GTM through its built-in "History Change" trigger.
+ */
+let tagManagerLoaded = false;
+export function loadTagManager(): void {
+  const id = siteConfig.analytics.gtmContainerId;
+  if (tagManagerLoaded || !import.meta.env.PROD || !id || isStudioPath(location.pathname)) return;
+  tagManagerLoaded = true;
+  const w = window as W;
+  w.dataLayer = w.dataLayer ?? [];
+  w.dataLayer.push({ "gtm.start": Date.now(), event: "gtm.js" });
+  const s = document.createElement("script");
+  s.async = true;
+  s.src = `https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(id)}`;
+  document.head.appendChild(s);
 }

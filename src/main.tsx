@@ -1,8 +1,11 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App";
+import { loadTagManager } from "./lib/analytics";
 import { captureAttribution, flushOutbox } from "./lib/relay";
 import "./styles/global.css";
+
+loadTagManager();
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
