@@ -5,5 +5,5 @@
 export const promo = {
   enabled: true,
   // The real deadline for the opening offer, Asia/Jerusalem. Set by the studio.
-  endsOn: "2026-12-31",
+  endsOn: "2027-01-31",
 } as const;
