@@ -94,6 +94,13 @@ export const en = {
       { n: "All levels", l: "Every class adapts to you" },
       { n: "50 minutes", l: "Every session" },
     ],
+    // Free first class, shown as a warm invite on the home page (schedule.ts freeTrial must stay true).
+    freeInvite: {
+      eyebrow: "First class, our treat",
+      title: "Just come once. It's on us.",
+      body: "No experience, no special gear, nothing to sign. Book a Reformer class, meet your instructor, and feel how strong you are by the end. The first one is free — the rest is up to you.",
+      cta: "Book my free class",
+    },
     upcoming: "Upcoming classes",
     withInstructor: "with",
     allPlans: "All memberships & passes",

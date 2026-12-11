@@ -201,6 +201,22 @@ export default function Home() {
         </div>
       </section>
 
+      {/* First class free — a warm invite */}
+      <section className="section">
+        <div className="wrap block tone-blush">
+          <Reveal className="stack gap-16">
+            <p className="eyebrow">{t.home.freeInvite.eyebrow}</p>
+            <h2 className="display d-lg">{t.home.freeInvite.title}</h2>
+            <p className="lede">{t.home.freeInvite.body}</p>
+            <div>
+              <a href="#schedule" className="btn btn--primary btn--arrow" onClick={() => track("book_reformer_click", { source: "free_invite" })}>
+                {t.home.freeInvite.cta}
+              </a>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
       {/* First-timer path */}
       {(firstTimer || loc.hash === "#first-class") && (
         <section id="first-class" className="section--tight">
