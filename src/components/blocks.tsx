@@ -962,3 +962,32 @@ export function MeetReformer() {
     </section>
   );
 }
+
+/** "The space" on Home: the room as a short silent film (the big tile) inside a mosaic of real photos
+ *  (config/site.ts spaceFilm + spaceTiles). About keeps the photo version, SpaceGallery. */
+export function SpaceMosaic() {
+  const { t } = useI18n();
+  const m = siteConfig.studioMedia;
+  return (
+    <section id="space" className="section--tight mosaic">
+      <div className="wrap stack gap-16">
+        <Reveal className="stack gap-8 sec-title">
+          <p className="eyebrow">{t.space.eyebrow}</p>
+          <h2 className="display d-lg">{t.space.motionTitle}</h2>
+          <p className="small muted">{t.space.motionSub}</p>
+        </Reveal>
+        <div className="mosaic__grid">
+          <Reveal className="mosaic__film">
+            <LoopVideo src={m.spaceFilm.video} poster={m.spaceFilm.poster} alt={t.space.filmAlt} labels={t.home.motion} />
+            <span className="mosaic__tag">{t.space.filmTag}</span>
+          </Reveal>
+          {m.spaceTiles.map((tile, i) => (
+            <Reveal key={tile.src} delay={(i % 4) * 70} className={`mosaic__tile${tile.wide ? " mosaic__tile--wide" : ""}`}>
+              <img src={tile.src} alt={t.space.tiles[i] ?? ""} style={tile.focus ? { objectPosition: tile.focus } : undefined} loading="lazy" decoding="async" />
+            </Reveal>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}

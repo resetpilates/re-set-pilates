@@ -122,6 +122,18 @@ export const siteConfig = {
       { kind: "video", src: "/media/real/getting-ready.mp4", poster: "/assets/real/motion/getting-ready.webp", bare: true },
       { kind: "photo", src: "/assets/real/motion/orit-springs.webp", focus: "62% 50%" },
     ] as { kind: "video" | "photo"; src: string; poster?: string; focus?: string; bare?: boolean }[],
+    // "The space" on Home (20 Dec 2026): a short film of the room (cut from the studio's own footage, no captions, 4:5) as the
+    // big tile of a mosaic, with real photos around it. `tiles` follows content `space.tiles` (one description each);
+    // `wide` tiles take two columns. wall.webp and springs.webp are frames from the same footage.
+    spaceFilm: { video: "/media/real/room.mp4", poster: "/assets/real/motion/room-film.webp" },
+    spaceTiles: [
+      { src: "/assets/real/room.webp", wide: true, focus: "50% 60%" },
+      { src: "/assets/real/detail.webp" },
+      { src: "/assets/real/entry.webp" },
+      { src: "/assets/real/coffee.webp", wide: true, focus: "50% 55%" },
+      { src: "/assets/real/wall.webp" },
+      { src: "/assets/real/springs.webp" },
+    ] as { src: string; wide?: boolean; focus?: string }[],
     // "Meet the Reformer" (studio film, 20 Dec 2026): a 47-second tour of the bed, part by part, with its own Hebrew captions.
     // Home (under the first-class steps) and the Reformer class page.
     meetReformer: { video: "/media/real/meet-reformer.mp4", poster: "/assets/real/motion/meet-reformer.webp" },
