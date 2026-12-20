@@ -601,15 +601,15 @@ export const en = {
     // Home: the room as a short film inside a mosaic of real photos (config/site.ts spaceFilm, spaceTiles in the same order)
     motionTitle: "Step inside.",
     motionSub: "Five Reformers, two lit arches and a coffee corner. Filmed and photographed in our studio in Hod Hasharon.",
-    filmAlt: "A short film of the re:set studio: the arches, the Reformers and their springs and straps up close",
+    filmAlt: "A slow sweep across the re:set studio: the two lit arches, the sheer curtains and the Reformers in a row",
     filmTag: "The room, in motion",
     tiles: [
       "Reformers facing two arched, back-lit mirrors and sheer white curtains",
-      "A Reformer up close: shoulder rest, rope and headrest",
       "The view from the studio door",
-      "The coffee corner under the RE:SET PILATES sign",
       "The equipment wall: rollers, rings, balls and boxes",
-      "Colour-coded springs on a Reformer",
+      "The coffee corner under the RE:SET PILATES sign",
+      "Reformers in a row with the coffee corner behind the arches",
+      "Sheer white curtains and soft track lighting over the Reformers",
     ],
     shots: [
       "Reformers in a row with the coffee corner behind the arches",

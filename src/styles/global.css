@@ -3224,3 +3224,6 @@ html[lang="he"] .promo-strip__label { letter-spacing: 0.02em; font-size: 12.5px;
   .mosaic__tile--wide { grid-column: span 2; }
 }
 @media (prefers-reduced-motion: reduce) { .mosaic__tile img { transition: none; } }
+/* The two wide photos drift very slowly (the same move as the old lead photo), so the section keeps moving when the film is paused */
+.mosaic__tile--wide img { animation: space-drift 26s ease-in-out infinite alternate; }
+@media (prefers-reduced-motion: reduce) { .mosaic__tile--wide img { animation: none; } }
