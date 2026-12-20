@@ -3227,3 +3227,9 @@ html[lang="he"] .promo-strip__label { letter-spacing: 0.02em; font-size: 12.5px;
 /* The two wide photos drift very slowly (the same move as the old lead photo), so the section keeps moving when the film is paused */
 .mosaic__tile--wide img { animation: space-drift 26s ease-in-out infinite alternate; }
 @media (prefers-reduced-motion: reduce) { .mosaic__tile--wide img { animation: none; } }
+
+/* ───────── shane/ui-polish · page media heroes: the overlay title always fits, at any viewport ───────── */
+/* Replaces fixed pixel heights (220/240) that clipped two-line display titles on desktop. */
+.media--page { height: clamp(240px, 30vw, 340px); }
+.media__cap { position: absolute; inset-block-end: 18px; inset-inline: 20px; color: var(--ivory); }
+.media--page .media__cap .display { font-size: clamp(24px, 2.8vw, 34px); line-height: 1.08; }
