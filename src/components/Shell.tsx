@@ -2,7 +2,9 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useCallback, useEffect, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { PayCards } from "./ui";
+import { promo, promoLive } from "../config/promo";
 import { addressLine, isTodo, siteConfig, telLink } from "../config/site";
+import { usePromoText } from "../lib/promoText";
 import { track } from "../lib/analytics";
 import { useI18n } from "../lib/i18n";
 import { useStore } from "../lib/store";
@@ -63,6 +65,73 @@ export function LangToggle({ className = "" }: { className?: string }) {
   );
 }
 
+const PROMO_KEY = "reset.promoClosed";
+
+/** Intro-offer strip above the header on every public page (config/promo.ts). One tap opens WhatsApp with the offer
+ *  already written. It disappears by itself after the last day, and stays closed once closed (until the offer changes).
+ *  While it shows, `html.has-promo` adds its height to --safe-t, so every page top that clears the header clears it too. */
+function PromoStrip() {
+  const { p, fill, countdown, wa } = usePromoText();
+  const [closed, setClosed] = useState(() => {
+    try {
+      return localStorage.getItem(PROMO_KEY) === promo.id;
+    } catch {
+      return false;
+    }
+  });
+  const show = promoLive() && !closed && waReady();
+  useEffect(() => {
+    document.documentElement.classList.toggle("has-promo", show);
+    return () => document.documentElement.classList.remove("has-promo");
+  }, [show]);
+  if (!show) return null;
+  const parts = [p.label, ...p.items.map(fill), countdown];
+  return (
+    <div className="promo-strip">
+      <a
+        className="promo-strip__link"
+        href={wa}
+        target="_blank"
+        rel="noreferrer"
+        aria-label={fill(p.aria)}
+        onClick={() => track("promo_claim", { source: "promo_strip" })}
+      >
+        <span className="promo-strip__view" aria-hidden>
+          <span className="promo-strip__track">
+            {[0, 1].map((k) => (
+              <span className="promo-strip__run" key={k}>
+                {parts.map((x, i) => (
+                  <span key={i} className={i === 0 ? "promo-strip__label" : undefined}>
+                    {x}
+                  </span>
+                ))}
+              </span>
+            ))}
+          </span>
+        </span>
+        <span className="promo-strip__cta" aria-hidden>
+          {p.cta}
+        </span>
+      </a>
+      <button
+        className="promo-strip__x"
+        aria-label={p.close}
+        onClick={() => {
+          try {
+            localStorage.setItem(PROMO_KEY, promo.id);
+          } catch {
+            /* private mode: closes for this visit only */
+          }
+          setClosed(true);
+          track("promo_close");
+        }}
+      >
+        <span aria-hidden>×</span>
+      </button>
+    </div>
+  );
+}
+
 function Header({ section }: { section: string }) {
   const { t, href } = useI18n();
   const scrolled = useScrolled();
@@ -79,6 +148,7 @@ function Header({ section }: { section: string }) {
 
   return (
     <header className={`hdr ${scrolled || !overHero || menu ? "is-solid" : ""} ${isRoot ? "" : "hdr--pushed"}`}>
+      <PromoStrip />
       <div className="wrap hdr__in">
         <div className="hdr__start">
           {!isRoot && (

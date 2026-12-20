@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
-import { PageHead, PricingList, effectivePrice, planName, pricesVisible } from "../components/blocks";
+import { IntroOfferCard, PageHead, PricingList, effectivePrice, planName, pricesVisible } from "../components/blocks";
 import { Check, PayCards, Price } from "../components/ui";
 import { isClassKind, planById } from "../config/pricing";
 import { RENEW_DAYS, checkPurchase, planEnd } from "../lib/plan";
@@ -28,6 +28,7 @@ export function Pricing() {
       <PageHead title={t.pricing.title} sub={t.pricing.sub} />
       <div className="wrap wrap--narrow pbody">
         <div className="screen stack gap-32">
+          <IntroOfferCard source="pricing" />
           <PricingList next={params.get("next") ?? undefined} initialKind={isClassKind(kindParam) ? kindParam : undefined} />
           <div className="row gap-12" style={{ flexWrap: "wrap" }}>
             <Link to={href("schedule")} className="btn btn--primary" onClick={() => track("book_reformer_click", { source: "pricing" })}>

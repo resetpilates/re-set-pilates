@@ -1,7 +1,7 @@
 import { ReformerSketch } from "../components/art";
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { instructorName, planLeft, planName, redeemLabel } from "../components/blocks";
+import { IntroOfferCard, instructorName, planLeft, planName, redeemLabel } from "../components/blocks";
 import { openChat } from "../components/ChatWidget";
 import { Check, Sheet, Switch } from "../components/ui";
 import { classPrices, planById, priceFor, singleClass } from "../config/pricing";
@@ -364,6 +364,7 @@ export default function ClassDetail() {
               </form>
             ) : (
               <>
+                {isReformer && <IntroOfferCard source="booking_sheet" />}
                 {singleLink(true)}
                 <Link to={href(`pricing?kind=${slot.service}&next=${slot.id}`)} className="btn btn--secondary btn--block" onClick={() => rememberBed(slot.id, isReformer ? bed : null)}>
                   {t.confirm.choosePlan}

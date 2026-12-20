@@ -320,3 +320,89 @@ export function YesNo({ value, onChange, labelledBy, yes, no }: { value: boolean
     </div>
   );
 }
+
+/**
+ * A silent, looping clip over its own first frame (the poster). The film is fetched only when it comes near the screen,
+ * plays only while it is on screen, and never plays by itself for someone who asked for less motion. The small button
+ * pauses and plays it (always there: moving pictures must be stoppable). Never with sound.
+ */
+export function LoopVideo({
+  src,
+  poster,
+  alt,
+  className = "",
+  eager = false,
+  focus,
+  labels,
+}: {
+  src: string;
+  poster: string;
+  alt: string;
+  className?: string;
+  /** First screen: load straight away instead of waiting to come near. */
+  eager?: boolean;
+  /** object-position of the crop, e.g. "50% 30%". */
+  focus?: string;
+  labels: { play: string; pause: string };
+}) {
+  const reduce = useReducedMotion();
+  const box = useRef<HTMLDivElement>(null);
+  const video = useRef<HTMLVideoElement>(null);
+  const [near, setNear] = useState(eager);
+  const [onScreen, setOnScreen] = useState(eager);
+  const [choice, setChoice] = useState<boolean | null>(null); // the visitor's own play / pause, once they press the button
+  const [playing, setPlaying] = useState(false);
+  const want = (choice ?? !reduce) && onScreen;
+
+  useEffect(() => {
+    const el = box.current;
+    if (!el || typeof IntersectionObserver === "undefined") {
+      setNear(true);
+      setOnScreen(true);
+      return;
+    }
+    const nearIo = new IntersectionObserver(([e]) => e.isIntersecting && setNear(true), { rootMargin: "400px" });
+    const seenIo = new IntersectionObserver(([e]) => setOnScreen(e.isIntersecting), { threshold: 0.35 });
+    nearIo.observe(el);
+    seenIo.observe(el);
+    return () => {
+      nearIo.disconnect();
+      seenIo.disconnect();
+    };
+  }, []);
+
+  useEffect(() => {
+    const v = video.current;
+    if (!v) return;
+    if (want) {
+      v.muted = true; // React sets no muted attribute; browsers want it before they allow autoplay
+      v.setAttribute("muted", "");
+      v.play().catch(() => {}); // refused: the poster stays
+    } else v.pause();
+  }, [want, near]);
+
+  const style = focus ? { objectPosition: focus } : undefined;
+  return (
+    <div ref={box} className={`loopv ${className}${playing ? " is-playing" : ""}`}>
+      <img src={poster} alt={alt} style={style} decoding="async" loading={eager ? "eager" : "lazy"} {...(eager ? { fetchpriority: "high" } : {})} />
+      {near && (
+        <video
+          ref={video}
+          src={src}
+          style={style}
+          muted
+          loop
+          playsInline
+          preload={eager ? "auto" : "metadata"}
+          aria-hidden="true"
+          tabIndex={-1}
+          onPlaying={() => setPlaying(true)}
+          onPause={() => setPlaying(false)}
+        />
+      )}
+      <button type="button" className="loopv__toggle" aria-label={playing ? labels.pause : labels.play} onClick={() => setChoice(!playing)}>
+        <span className={playing ? "loopv__pause" : "loopv__play"} aria-hidden />
+      </button>
+    </div>
+  );
+}
