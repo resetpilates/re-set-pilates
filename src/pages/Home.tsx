@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { ClassWays, MeetReformer, GoogleReviews, MapEmbed, PersonCard, ScheduleBoard, SpaceGallery, effectivePrice, planName, pricesVisible } from "../components/blocks";
+import { ClassWays, MeetReformer, GoogleReviews, MapEmbed, PersonCard, ScheduleBoard, SpaceMosaic, effectivePrice, planName, pricesVisible } from "../components/blocks";
 import { openChat } from "../components/ChatWidget";
 import { Logo } from "../components/Shell";
 import { Accordion, LoopVideo, Reveal, Verified } from "../components/ui";
@@ -194,7 +194,7 @@ export default function Home() {
 
       {/* The real room, straight under the first screen */}
       {/* The arches photo opens "In a group" in Our classes just below, so the strip leaves it out */}
-      <SpaceGallery omit={[siteConfig.studioMedia.real.arches]} />
+      <SpaceMosaic />
 
 
       {/* In motion: real clips and photos of Orit, a swipeable row of upright reels (config/site.ts studioMedia.motion) */}
