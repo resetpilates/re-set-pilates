@@ -188,9 +188,59 @@ export interface StudioDocs {
   capped: boolean; // more than the hub lists at once
 }
 
+// ---------- Google (worker/google.ts) ----------
+
+/** One email conversation. `name`/`email` are the other person; `mine` = her reply was the last word. */
+export interface GMailThread {
+  id: string;
+  name: string;
+  email: string;
+  subject: string;
+  snippet: string; // the latest email, first words
+  when: string; // ISO, latest email
+  count: number;
+  unread: boolean;
+  mine: boolean;
+}
+export interface GMailMessage {
+  from: string;
+  email: string;
+  to: string;
+  when: string;
+  text: string; // the new part only, without the quoted earlier emails
+  mine: boolean;
+}
+/** One event from her own Google Calendar. */
+export interface GEvent {
+  id: string;
+  title: string;
+  start: string; // ISO instant, or YYYY-MM-DD for an all-day event
+  end: string;
+  allDay: boolean;
+  link: string;
+}
+export interface StudioGoogle {
+  ok: true;
+  configured: boolean; // the Google keys are set in Cloudflare
+  connected: boolean; // Orit signed in with the studio's Google account
+  email: string;
+  parts: { mail: boolean; calendar: boolean; drive: boolean }; // what she allowed on Google's screen
+  problem: "" | "reconnect" | "unavailable";
+  inbox: GMailThread[]; // waiting for her reply
+  events: GEvent[]; // her own events, today and the next 7 days
+  calendarAt: string; // last time the classes were written into her calendar
+  drive: { copied: number; total: number };
+}
+export interface StudioMail {
+  ok: true;
+  threads?: GMailThread[];
+  subject?: string;
+  messages?: GMailMessage[];
+}
+
 export type StudioAction =
   | { kind: "lead"; id: string; status: LeadStatus }
   | { kind: "wait"; id: string; contacted: boolean }
   | { kind: "booking"; id: string; status: Attendance };
 
-export type StudioReply = { ok: true; token?: string; status?: string; id?: string } | { ok: false; error: "code" | "setup" | "auth" | "slow down" | "bad request" | "unavailable" | "origin" | "too large" | "not found" };
+export type StudioReply = { ok: true; token?: string; status?: string; id?: string; url?: string; written?: number; left?: number; copied?: number; total?: number } | { ok: false; error: "code" | "setup" | "auth" | "slow down" | "bad request" | "unavailable" | "origin" | "too large" | "not found" | "reconnect" };

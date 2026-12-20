@@ -1,13 +1,13 @@
 // Studio hub: Orit's command center. One private page (passcode) that shows everything the website sends to
 // Airtable: who needs an answer, who is coming today, the week's schedule, every member, where people come from,
 // and a small help wiki. Data and edits go through worker/studio.ts; copy lives in src/content/studio.ts.
-import { useCallback, useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { siteConfig } from "../config/site";
 import { studioCopy, type StudioCopy, type TabId, type WikiArticle } from "../content/studio";
 import { useI18n } from "../lib/i18n";
-import { forgetPass, hasPass, loadDocs, loadMember, loadStudio, removeDoc, saveDocLabels, sendAction, signIn, uploadDoc, waDigits } from "../lib/studio";
-import { DOC_CATEGORIES, LEAD_STATUSES, MONEY_CATEGORIES, type Attendance, type DocCategory, type DocMeta, type LeadStatus, type StClass, type StDoc, type StLead, type StMember, type StPayment, type StPlan, type StudioAction, type StudioData, type StudioDocs, type StudioMember } from "../lib/studioTypes";
+import { driveSync, forgetPass, googleDisconnect, googleStart, googleSync, hasPass, loadDocs, loadGoogle, loadMember, loadStudio, mailThread, mailWith, removeDoc, saveDocLabels, sendAction, sendMail, signIn, uploadDoc, waDigits } from "../lib/studio";
+import { DOC_CATEGORIES, LEAD_STATUSES, MONEY_CATEGORIES, type Attendance, type DocCategory, type DocMeta, type LeadStatus, type StClass, type GEvent, type GMailThread, type StDoc, type StLead, type StMember, type StPayment, type StPlan, type StudioAction, type StudioData, type StudioDocs, type StudioGoogle, type StudioMail, type StudioMember } from "../lib/studioTypes";
 import "../styles/studio.css";
 
 const TZ = "Asia/Jerusalem";
@@ -233,6 +233,274 @@ function ClassCard({ c, f, cls, open, onToggle, onMark, who }: { c: StudioCopy; 
   );
 }
 
+// ---------- Google: emails and calendar ----------
+
+/** What the email sheet shows: one conversation (threadId), or a new email to someone (to). */
+interface MailOpen {
+  threadId?: string;
+  to?: string;
+  name?: string;
+  subject?: string;
+  /** Link to the customer's page, when the email is from a member. */
+  member?: string;
+}
+
+function MailSheet({ c, f, open, account, onClose, say }: { c: StudioCopy; f: Fmt; open: MailOpen; account: string; onClose: (sent: boolean) => void; say: (msg: string) => void }) {
+  const g = c.google;
+  const [t, setT] = useState<StudioMail | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [subject, setSubject] = useState(open.subject ?? "");
+  const [text, setText] = useState("");
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    if (!open.threadId) return;
+    let live = true;
+    void mailThread(open.threadId).then((r) => live && (r.ok ? setT(r) : setFailed(true)));
+    return () => void (live = false);
+  }, [open.threadId]);
+  const closing = useRef(onClose);
+  closing.current = onClose;
+  useEffect(() => {
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && closing.current(false);
+    document.addEventListener("keydown", esc);
+    document.documentElement.classList.add("st-locked");
+    return () => (document.removeEventListener("keydown", esc), document.documentElement.classList.remove("st-locked"));
+  }, []);
+  const ready = text.trim() && (open.threadId || (open.to && subject.trim()));
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!ready || busy) return;
+    setBusy(true);
+    const r = await sendMail(open.threadId ? { threadId: open.threadId, text } : { to: open.to, subject, text });
+    setBusy(false);
+    if (r.ok) return say(g.sent), onClose(true);
+    say(g.notSent);
+  };
+  const title = t?.subject || open.subject || open.name || open.to || "";
+  return (
+    <div className="st-sheet" role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.target === e.currentTarget && onClose(false)}>
+      <form className="st-sheet__panel" onSubmit={submit}>
+        <header className="st-sheet__top">
+          <span>
+            <b dir="auto">{title}</b>
+            <small dir="auto">{open.threadId ? open.name : `${open.name ? `${open.name} · ` : ""}${open.to}`}</small>
+          </span>
+          <button type="button" className="st-btn st-btn--sm" onClick={() => onClose(false)}>
+            {g.close}
+          </button>
+        </header>
+        <div className="st-sheet__body">
+          {open.threadId ? (
+            failed ? (
+              <Empty>{g.failedThread}</Empty>
+            ) : !t ? (
+              <Empty>{g.loading}</Empty>
+            ) : (
+              (t.messages ?? []).map((m, i) => (
+                <article key={i} className={`st-mail${m.mine ? " st-mail--mine" : ""}`}>
+                  <header>
+                    <b dir="auto">{m.mine ? g.you : m.from}</b>
+                    <time>{f.when(m.when)}</time>
+                  </header>
+                  <p className="st-pre" dir="auto">{m.text}</p>
+                </article>
+              ))
+            )
+          ) : (
+            <label className="st-field">
+              <span>{g.subject}</span>
+              <input value={subject} onChange={(e) => setSubject(e.target.value)} maxLength={200} dir="auto" required />
+            </label>
+          )}
+          <div className="st-sheet__links">
+            {open.member && (
+              <Link className="st-link" to={open.member} onClick={() => onClose(false)}>
+                {g.member}
+              </Link>
+            )}
+            {open.threadId && (
+              <a className="st-link" href={`https://mail.google.com/mail/u/?authuser=${encodeURIComponent(account)}#all/${open.threadId}`} target="_blank" rel="noreferrer">
+                {g.inGmail}
+              </a>
+            )}
+          </div>
+        </div>
+        <footer className="st-sheet__foot">
+          <textarea value={text} onChange={(e) => setText(e.target.value)} placeholder={open.threadId ? g.reply : g.message} aria-label={open.threadId ? g.replyTo : g.message} rows={4} dir="auto" />
+          <button type="submit" className="st-btn st-btn--ink" disabled={!ready || busy}>
+            {busy ? g.sending : g.send}
+          </button>
+        </footer>
+      </form>
+    </div>
+  );
+}
+
+function MailRows({ c, f, items, onOpen }: { c: StudioCopy; f: Fmt; items: GMailThread[]; onOpen: (t: GMailThread) => void }) {
+  return (
+    <ul className="st-card st-rows st-mails">
+      {items.map((t) => (
+        <li key={t.id}>
+          <button type="button" onClick={() => onOpen(t)}>
+            <span>
+              <b dir="auto" className={t.unread ? "is-new" : ""}>
+                {t.mine ? c.google.you : t.name}
+                {c.google.count(t.count) && <small> · {c.google.count(t.count)}</small>}
+              </b>
+              <em dir="auto">{t.subject}</em>
+              <small dir="auto">{t.snippet}</small>
+            </span>
+            <strong>{f.when(t.when)}</strong>
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Her own calendar events: time (or "All day") and title; each opens in Google Calendar. */
+function EventRows({ c, f, items }: { c: StudioCopy; f: Fmt; items: GEvent[] }) {
+  return (
+    <ul className="st-card st-rows st-gcal">
+      {items.map((e) => (
+        <li key={e.id}>
+          <a href={e.link || "https://calendar.google.com"} target="_blank" rel="noreferrer">
+            <strong>{e.allDay ? c.google.allDay : f.time(e.start)}</strong>
+            <span>
+              <b dir="auto">{e.title || "—"}</b>
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  );
+}
+const eventDay = (e: GEvent) => (e.allDay ? e.start.slice(0, 10) : dayKey(e.start));
+
+/** "Connect Google" / "connect again", shown on Today until it works. */
+function GoogleNudge({ c, g, connect }: { c: StudioCopy; g: StudioGoogle | null; connect: () => void }) {
+  if (!g?.configured) return null;
+  const again = g.connected && g.problem === "reconnect";
+  if (g.connected && !again) return g.problem === "unavailable" ? <p className="st-muted">{c.google.unavailable}</p> : null;
+  return (
+    <section className="st-card st-nudge">
+      <b>{again ? c.google.reconnectTitle : c.google.connectTitle}</b>
+      <p>{again ? c.google.reconnectText : c.google.connectText}</p>
+      <button type="button" className="st-btn st-btn--ink" onClick={connect}>
+        {again ? c.google.reconnect : c.google.connect}
+      </button>
+    </section>
+  );
+}
+
+function GoogleCard({ c, f, g, reload, connect, say }: { c: StudioCopy; f: Fmt; g: StudioGoogle | null; reload: () => Promise<void>; connect: () => void; say: (msg: string) => void }) {
+  const k = c.google;
+  const [busy, setBusy] = useState<"" | "sync" | "drive" | "off">("");
+  const [copying, setCopying] = useState<{ copied: number; total: number } | null>(null);
+  if (!g) return null;
+  const sync = async () => {
+    setBusy("sync");
+    const r = await googleSync();
+    setBusy("");
+    say(r.ok ? (r.left ? k.syncMore : k.syncDone) : r.error === "reconnect" ? k.reconnectTitle : c.common.notSaved);
+    void reload();
+  };
+  const copyAll = async () => {
+    setBusy("drive");
+    let n = { copied: g.drive.copied, total: g.drive.total };
+    setCopying(n);
+    for (let round = 0; round < 40 && n.copied < n.total; round++) {
+      const r = await driveSync();
+      if (!r.ok || r.copied == null || r.total == null || r.copied <= n.copied) {
+        if (!r.ok) say(c.common.notSaved);
+        break;
+      }
+      n = { copied: r.copied, total: r.total };
+      setCopying(n);
+    }
+    setBusy("");
+    setCopying(null);
+    if (n.copied >= n.total) say(k.driveDone);
+    void reload();
+  };
+  const off = async () => {
+    if (!window.confirm(k.disconnectAsk)) return;
+    setBusy("off");
+    const r = await googleDisconnect();
+    setBusy("");
+    say(r.ok ? k.disconnected : c.common.notSaved);
+    void reload();
+  };
+  return (
+    <section className="st-sec" id="st-google">
+      <h2 className="st-h2">{k.title}</h2>
+      <div className="st-card st-google">
+        {!g.configured ? (
+          <p className="st-muted">{k.off}</p>
+        ) : !g.connected ? (
+          <>
+            <p className="st-muted">{k.notConnected}</p>
+            <button type="button" className="st-btn st-btn--ink st-btn--block" onClick={connect}>
+              {k.connect}
+            </button>
+          </>
+        ) : (
+          <>
+            <p>
+              <b>{k.connectedAs(g.email)}</b>
+            </p>
+            {g.problem === "reconnect" && (
+              <>
+                <p className="st-warn">{k.reconnectText}</p>
+                <button type="button" className="st-btn st-btn--ink st-btn--block" onClick={connect}>
+                  {k.reconnect}
+                </button>
+              </>
+            )}
+            <ul className="st-checks">
+              {(["mail", "calendar", "drive"] as const).map((p) => (
+                <li key={p} className={g.parts[p] ? "is-on" : ""}>
+                  <span aria-hidden>{g.parts[p] ? "✓" : "–"}</span>
+                  <span>
+                    {k.partNames[p]}
+                    {!g.parts[p] && <small>{k.missing}</small>}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            {g.parts.calendar && (
+              <div className="st-google__row">
+                <small className="st-muted">{g.calendarAt ? k.synced(`${f.dayName(dayKey(g.calendarAt))} ${f.time(g.calendarAt)}`) : k.neverSynced}</small>
+                <button type="button" className="st-btn st-btn--sm" disabled={busy !== ""} onClick={() => void sync()}>
+                  {busy === "sync" ? k.syncing : k.syncNow}
+                </button>
+              </div>
+            )}
+            {g.parts.drive && g.drive.total > 0 && (
+              <div className="st-google__row">
+                <small className="st-muted">{copying ? k.driveCopying(copying.copied, copying.total) : g.drive.copied >= g.drive.total ? k.driveDone : k.drive(g.drive.copied, g.drive.total)}</small>
+                {g.drive.copied < g.drive.total && (
+                  <button type="button" className="st-btn st-btn--sm" disabled={busy !== ""} onClick={() => void copyAll()}>
+                    {k.driveCopy}
+                  </button>
+                )}
+              </div>
+            )}
+            {(!g.parts.mail || !g.parts.calendar || !g.parts.drive) && g.problem !== "reconnect" && (
+              <button type="button" className="st-btn st-btn--sm" onClick={connect}>
+                {k.reconnect}
+              </button>
+            )}
+            <button type="button" className="st-link st-google__off" disabled={busy !== ""} onClick={() => void off()}>
+              {k.disconnect}
+            </button>
+          </>
+        )}
+      </div>
+    </section>
+  );
+}
+
 // ---------- screens ----------
 
 interface ScreenProps {
@@ -245,9 +513,13 @@ interface ScreenProps {
   air: (table: keyof StudioData["tables"], id: string) => string;
   /** Link to one customer's page. */
   who: (id: string) => string;
+  /** The studio's Google account (null until loaded or when it isn't set up). */
+  g: StudioGoogle | null;
+  mail: (o: MailOpen) => void;
+  connect: () => void;
 }
 
-function Today({ c, f, d, go, act, air, who }: ScreenProps) {
+function Today({ c, f, d, go, act, air, who, g, mail, connect }: ScreenProps) {
   const [open, setOpen] = useState<string | null>(null);
   const hour = Number(new Intl.DateTimeFormat("en-GB", { timeZone: TZ, hour: "2-digit", hour12: false }).format(new Date()));
   const todays = d.classes.filter((x) => dayKey(x.when) === d.today);
@@ -257,12 +529,17 @@ function Today({ c, f, d, go, act, air, who }: ScreenProps) {
   const ending = active.filter((p) => p.renews && daysBetween(d.today, p.renews) >= 0 && daysBetween(d.today, p.renews) <= 7);
   const needs: [number, string, (() => void) | string][] = [
     [newLeads, c.today.newLeads, () => go("leads")],
+    [g?.inbox.length ?? 0, c.google.mailNeed, "#st-mail"],
     [d.pending.length, c.today.payments, () => go("money")],
     [waiting, c.today.waitlist, () => go("leads")],
     [ending.length, c.today.renewals, "#st-renewals"],
     [d.chat.length, c.today.chat, "#st-chat"],
   ];
   const live = needs.filter(([n]) => n > 0);
+  const mine = (g?.events ?? []).filter((e) => eventDay(e) === d.today);
+  // An email from someone who is already a member links to her page.
+  const byEmail = useMemo(() => new Map(d.members.filter((m) => m.email).map((m) => [m.email.toLowerCase(), m.id])), [d.members]);
+  const openMail = (t: GMailThread) => mail({ threadId: t.id, name: t.name, subject: t.subject, member: byEmail.has(t.email) ? who(byEmail.get(t.email)!) : undefined });
   const since = (days: number) => addDays(d.today, -days);
   const stats: [string, string][] = [
     [String(d.leads.filter((l) => l.received && dayKey(l.received) >= since(7)).length), c.today.leads7],
@@ -305,10 +582,26 @@ function Today({ c, f, d, go, act, air, who }: ScreenProps) {
         )}
       </section>
 
+      <GoogleNudge c={c} g={g} connect={connect} />
+
+      {mine.length > 0 && (
+        <section className="st-sec">
+          <h2 className="st-h2">{c.google.yourDay}</h2>
+          <EventRows c={c} f={f} items={mine} />
+        </section>
+      )}
+
       <section className="st-sec">
         <h2 className="st-h2">{c.today.classes}</h2>
         {todays.length === 0 ? <Empty>{c.today.noClasses}</Empty> : todays.map((x) => <ClassCard key={x.id} c={c} f={f} cls={x} open={open === x.id} onToggle={() => setOpen(open === x.id ? null : x.id)} onMark={mark} who={who} />)}
       </section>
+
+      {g && g.inbox.length > 0 && (
+        <section className="st-sec" id="st-mail">
+          <h2 className="st-h2">{c.google.mailTitle}</h2>
+          <MailRows c={c} f={f} items={g.inbox} onOpen={openMail} />
+        </section>
+      )}
 
       <section className="st-sec">
         <h2 className="st-h2">{c.today.week}</h2>
@@ -459,22 +752,31 @@ function Leads({ c, f, d, act, air }: ScreenProps) {
   );
 }
 
-function Schedule({ c, f, d, who }: ScreenProps) {
+function Schedule({ c, f, d, who, g }: ScreenProps) {
   const [open, setOpen] = useState<string | null>(null);
   const days = useMemo(() => {
-    const by = new Map<string, StClass[]>();
-    for (const x of d.classes) by.set(dayKey(x.when), [...(by.get(dayKey(x.when)) ?? []), x]);
-    return [...by];
-  }, [d.classes]);
+    const by = new Map<string, { classes: StClass[]; events: GEvent[] }>();
+    const day = (k: string) => by.get(k) ?? (by.set(k, { classes: [], events: [] }), by.get(k)!);
+    for (const x of d.classes) day(dayKey(x.when)).classes.push(x);
+    const last = addDays(d.today, 7);
+    for (const e of g?.events ?? []) if (eventDay(e) >= d.today && eventDay(e) <= last) day(eventDay(e)).events.push(e);
+    return [...by].sort(([a], [b]) => a.localeCompare(b));
+  }, [d.classes, d.today, g]);
   return (
     <>
       <h1 className="st-h1">{c.schedule.title}</h1>
       {days.length === 0 ? (
         <Empty>{c.schedule.empty}</Empty>
       ) : (
-        days.map(([key, list]) => (
+        days.map(([key, { classes: list, events }]) => (
           <section key={key} className="st-sec">
             <h2 className="st-h2">{f.dayName(key)}</h2>
+            {events.length > 0 && (
+              <>
+                <p className="st-eyebrow st-gcal__label">{c.google.yours}</p>
+                <EventRows c={c} f={f} items={events} />
+              </>
+            )}
             {list.map((x) => (
               <ClassCard key={x.id} c={c} f={f} cls={x} open={open === x.id} onToggle={() => setOpen(open === x.id ? null : x.id)} who={who} />
             ))}
@@ -656,9 +958,18 @@ function Money({ c, f, d, air, who }: ScreenProps) {
 
 // ---------- one customer ----------
 
-function Profile({ c, f, id, air, back, stamp }: { c: StudioCopy; f: Fmt; id: string; air: ScreenProps["air"]; back: string; stamp: string }) {
+function Profile({ c, f, id, air, back, stamp, g, mail }: { c: StudioCopy; f: Fmt; id: string; air: ScreenProps["air"]; back: string; stamp: string; g: StudioGoogle | null; mail: ScreenProps["mail"] }) {
   const [p, setP] = useState<StudioMember | null>(null);
   const [failed, setFailed] = useState(false);
+  const [mails, setMails] = useState<GMailThread[] | null>(null);
+  const email = p?.member.email ?? "";
+  const canMail = Boolean(g?.connected && g.parts.mail && g.problem !== "reconnect" && email);
+  useEffect(() => {
+    if (!canMail) return;
+    let live = true;
+    void mailWith(email).then((r) => live && setMails(r.ok ? (r.threads ?? []) : []));
+    return () => void (live = false);
+  }, [canMail, email, stamp]);
   useEffect(() => {
     let live = true;
     void loadMember(id).then((r) => live && (r.ok ? (setP(r), setFailed(false)) : (setFailed(true), setP((old) => (old?.member.id === id ? old : null)))));
@@ -751,6 +1062,16 @@ function Profile({ c, f, id, air, back, stamp }: { c: StudioCopy; f: Fmt; id: st
           </ul>
         )}
       </section>
+
+      {canMail && (
+        <section className="st-sec">
+          <h2 className="st-h2">{c.google.emails}</h2>
+          {mails === null ? <Empty>{c.common.loading}</Empty> : mails.length === 0 ? <Empty>{c.google.noEmails}</Empty> : <MailRows c={c} f={f} items={mails} onOpen={(t) => mail({ threadId: t.id, name: m.name || t.name, subject: t.subject })} />}
+          <button type="button" className="st-btn st-btn--block" onClick={() => mail({ to: email, name: m.name })}>
+            {c.google.write}
+          </button>
+        </section>
+      )}
 
       <section className="st-sec">
         <h2 className="st-h2">{c.profile.history}</h2>
@@ -1165,7 +1486,7 @@ function Expenses({ c, items }: { c: StudioCopy; items: StDoc[] }) {
 type WikiSection = "docs" | "routines" | "rules" | "howto";
 type DocFilter = "all" | DocCategory;
 
-function Wiki({ c, f, other, onSignOut, say }: { c: StudioCopy; f: Fmt; other: { to: string; label: string }; onSignOut: () => void; say: (msg: string) => void }) {
+function Wiki({ c, f, other, onSignOut, say, g, reloadGoogle, connect }: { c: StudioCopy; f: Fmt; other: { to: string; label: string }; onSignOut: () => void; say: (msg: string) => void; g: StudioGoogle | null; reloadGoogle: () => Promise<void>; connect: () => void }) {
   const { t } = useI18n();
   const [sec, setSec] = useState<WikiSection>("docs");
   const [q, setQ] = useState("");
@@ -1249,6 +1570,8 @@ function Wiki({ c, f, other, onSignOut, say }: { c: StudioCopy; f: Fmt; other: {
         </>
       )}
 
+      {!searching && <GoogleCard c={c} f={f} g={g} reload={reloadGoogle} connect={connect} say={say} />}
+
       <div className="st-reach st-help__foot">
         <Link className="st-btn" to={other.to}>
           {other.label}
@@ -1275,19 +1598,38 @@ export default function Studio() {
   const [state, setState] = useState<"loading" | "ready" | "failed">("loading");
   const [toast, setToast] = useState("");
   const [busy, setBusy] = useState(false);
+  const [g, setG] = useState<StudioGoogle | null>(null);
+  const [mailing, setMailing] = useState<MailOpen | null>(null);
   const [, tick] = useState(0);
   const f = useFmt(c, lang, data?.today ?? dayKey(new Date()));
   const go = useCallback((t: TabId) => (nav(`/${lang}/studio${t === "today" ? "" : `/${t}`}`), window.scrollTo(0, 0)), [nav, lang]);
 
+  const reloadGoogle = useCallback(async () => {
+    const r = await loadGoogle();
+    if (r.ok) setG(r);
+  }, []);
   const refresh = useCallback(async () => {
     setState((s) => (s === "ready" ? s : "loading"));
     setBusy(true);
+    void reloadGoogle(); // Google answers on its own: a slow inbox never holds up the studio data
     const r = await loadStudio();
     setBusy(false);
     if (r.ok) return setData(r), setState("ready");
     if (r.error === "auth") return forgetPass(), setSignedIn(false);
     setState((s) => (s === "ready" ? s : "failed"));
-  }, []);
+  }, [reloadGoogle]);
+  const connect = useCallback(async () => {
+    const r = await googleStart(lang);
+    if (r.ok && r.url) window.location.assign(r.url);
+    else setToast(c.common.notSaved);
+  }, [lang, c]);
+  // Back from Google's screen: say how it went, then drop the ?google= from the address.
+  useEffect(() => {
+    const back = new URLSearchParams(window.location.search).get("google");
+    if (!back) return;
+    setToast(c.google.back[back] ?? "");
+    nav(window.location.pathname, { replace: true });
+  }, [c, nav]);
 
   useEffect(() => {
     document.title = `${c.title} · ${siteConfig.brand.name}`;
@@ -1328,7 +1670,8 @@ export default function Studio() {
   const mins = data ? Math.floor((Date.now() - Date.parse(data.at)) / 60000) : 0;
   const badge: Partial<Record<TabId, number>> = data ? { leads: data.leads.filter((l) => l.status === "New").length + data.waitlist.filter((w) => !w.contacted).length } : {};
   const here = `/studio${tab === "today" ? "" : `/${tab}`}${personId ? `/${personId}` : ""}`;
-  const props = data && { c, f, d: data, go, act, air, who };
+  const closeMail = (sent: boolean) => (setMailing(null), sent && void reloadGoogle());
+  const props = data && { c, f, d: data, go, act, air, who, g, mail: setMailing, connect: () => void connect() };
   return (
     <div className="st">
       <nav className="st-nav" aria-label={c.sub}>
@@ -1370,11 +1713,11 @@ export default function Studio() {
         </header>
         <main className="st-main">
           {tab === "help" ? (
-            <Wiki c={c} f={f} say={setToast} other={{ to: `/${lang === "he" ? "en" : "he"}${here}`, label: lang === "he" ? "English" : "עברית" }} onSignOut={signOut} />
+            <Wiki c={c} f={f} say={setToast} other={{ to: `/${lang === "he" ? "en" : "he"}${here}`, label: lang === "he" ? "English" : "עברית" }} onSignOut={signOut} g={g} reloadGoogle={reloadGoogle} connect={() => void connect()} />
           ) : !props ? (
             <Empty>{state === "failed" ? c.common.failed : c.common.loading}</Empty>
           ) : personId ? (
-            <Profile key={personId} c={c} f={f} id={personId} air={air} back={`/${lang}/studio/members`} stamp={props.d.at} />
+            <Profile key={personId} c={c} f={f} id={personId} air={air} back={`/${lang}/studio/members`} stamp={props.d.at} g={g} mail={setMailing} />
           ) : tab === "money" ? (
             <Money {...props} />
           ) : tab === "leads" ? (
@@ -1390,6 +1733,7 @@ export default function Studio() {
           )}
         </main>
       </div>
+      {mailing && <MailSheet c={c} f={f} open={mailing} account={g?.email ?? ""} onClose={closeMail} say={setToast} />}
       {toast && (
         <p className="st-toast" role="status">
           {toast}

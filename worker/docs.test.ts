@@ -37,7 +37,7 @@ const call = async (path: string, init: RequestInit = {}, e = env(), o: { pass?:
       headers: { ...(o.pass === false ? {} : { Authorization: `Bearer ${await issuePass(PASSCODE)}` }), Origin: o.origin ?? ORIGIN, ...(init.headers ?? {}) },
     }) as never,
     e,
-    {} as never,
+    { waitUntil: () => {} } as never,
   );
 const upload = (file: File, labels: Record<string, string>, e = env(), o = {}) => {
   const form = new FormData();

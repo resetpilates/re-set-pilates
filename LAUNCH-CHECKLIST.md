@@ -83,6 +83,20 @@ One private page, `resetpilates.org/he/studio` (English: `/en/studio`), that sho
 - What Orit can change from the hub: a lead's status, "I contacted them" on the waiting list, and came / didn't come on a booking. Confirming a payment and activating a plan are still done in Airtable (each row links straight to the record).
 - Not in the hub on purpose: health declarations and trainer check-ins (Airtable only).
 
+## Studio hub: Google (Gmail, Calendar, Drive), 20 Dec 2026
+
+The hub can show the studio's emails and calendar and copy documents into Drive (`worker/google.ts`). Nothing happens until these are done; until then the Wiki's Google card says it isn't switched on.
+
+- [ ] **Google Cloud project:** console.cloud.google.com, signed in as the studio's Google account (resetpilates11@gmail.com). Create a project "re:set studio hub".
+- [ ] **Switch on the APIs:** APIs & Services > Library: enable Gmail API, Google Calendar API, Google Drive API.
+- [ ] **Consent screen:** Google Auth Platform > Branding: app name "re:set studio", support email the studio's address, authorised domain `resetpilates.org`. Audience: External. Data access: add the scopes `gmail.readonly`, `gmail.send`, `calendar.events`, `drive.file`.
+- [ ] **Publish it (In production), not Testing:** in Testing, Google ends the sign-in every 7 days. In production without Google's review, Orit sees one "Google hasn't verified this app" screen when she connects: tap Advanced > Go to re:set studio. That is expected for an app only the studio's own account uses.
+- [ ] **OAuth client:** Clients > Create client > Web application. Authorised redirect URI exactly `https://resetpilates.org/api/studio/google/callback`.
+- [ ] **Secrets in Cloudflare:** Workers > re-set-pilates > Settings > Variables and Secrets: add `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` as type **Secret**. `/api/health` then shows `"google":true`. Changing the client secret later means connecting again.
+- [ ] **Connect:** in the hub, Wiki > Google > Connect Google, choose the studio's account, allow all three. Check: Today shows emails waiting for a reply and her events; Google Calendar gets the next two weeks of classes within 30 minutes (or "Update calendar now"); Wiki > Google > "Copy the rest to Drive" copies the documents already saved.
+- Calendar: classes are written as pink events with who is booked, every 30 minutes (cron in `wrangler.jsonc`). Don't edit them in Google Calendar; they are rewritten from Airtable. Classes that ended stay as a record.
+- Drive: folder "re:set studio documents" with one folder per kind. Deleting a document in the hub keeps its Drive copy; changing its labels later doesn't rename the copy.
+
 ## Health declaration (הצהרת בריאות)
 
 - **Health declaration + studio terms, one step, once a year (11 Nov 2026):** before a first payment (and before booking a class) the member fills the health declaration and ticks the studio terms on the same page. Both last 12 months. From 30 days before the end the app says "Please renew by …" (profile and next-step card); after it, the member is asked again before paying or booking. The terms tick is saved on the same Health & Consent row (*Terms & cancellation policy accepted* + *Terms accepted on*) and on Members > *Terms accepted on*.

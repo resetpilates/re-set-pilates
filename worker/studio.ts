@@ -8,13 +8,19 @@
 //   POST /api/studio/docs/<id>   → new labels for a document;  DELETE /api/studio/docs/<id> → remove it
 //   GET  /api/studio/file/<id>?e=&s=  → one document; the link is signed and lasts a few hours
 //   POST /api/studio/act     Bearer token → one of three small edits: lead status, waitlist "contacted", attendance
+//   GET  /api/studio/google  → the Google connection (worker/google.ts): inbox waiting for a reply, her calendar
+//   POST /api/studio/google/start · disconnect · sync   GET /api/studio/google/callback (Google sends her back here)
+//   GET  /api/studio/mail/person?email= · mail/thread?id=   POST /api/studio/mail/send   POST /api/studio/drive/sync
 //
 // The hub reads member names, phones and emails, so every call needs the pass and nothing here is cached.
 // Health & Consent and Trainer Check-ins are never read: medical details stay in Airtable, Orit only.
+import { siteConfig } from "../src/config/site";
+import { studioCopy } from "../src/content/studio";
 import type { ReceiptData } from "../src/lib/receipt";
-import { ATTENDANCE, LEAD_STATUSES, type StBooking, type StEvent, type StMember, type StMeta, type StPayment, type StPlan, type StudioAction, type StudioData, type StudioDocs, type StudioMember, type StudioReply } from "../src/lib/studioTypes";
+import { ATTENDANCE, LEAD_STATUSES, type StBooking, type StEvent, type StMember, type StMeta, type StPayment, type StPlan, type StudioAction, type StudioData, type StudioDocs, type StudioGoogle, type StudioMail, type StudioMember, type StudioReply } from "../src/lib/studioTypes";
 import { Airtable, AirtableError, F, T, type AirRecord } from "./airtable";
 import { DOC_ID, deleteDoc, listDocs, openDoc, updateDoc, uploadDoc, type DocResult } from "./docs";
+import { authUrl, type CalClass, copyDoc, disconnect, driveCatchUp, driveCount, EMAIL, events, finishAuth, forgetCopy, GoogleError, googleConfigured, inbox, parts, readStored, Reconnect, send, syncClasses, thread, withPerson } from "./google";
 import { receiptLink } from "./notify";
 
 declare global {
@@ -29,6 +35,8 @@ const TZ = "Asia/Jerusalem";
 const PASS_DAYS = 30;
 const MAX_MEMBERS = 500;
 const DOC_LINK_HOURS = 6;
+/** A class lasts 50 minutes (src/lib/booking.ts CLASS_MINUTES, which reads browser storage and stays out of the Worker). */
+const CLASS_MINUTES = 50;
 /** Gap between the hub's Airtable requests: 4 a second, under Airtable's limit of 5 with room for the public site. Tests set it to 0. */
 export const pacing = { ms: 250 };
 
@@ -66,7 +74,7 @@ const X = {
   chatAsked: "fldWUzkgoirKEXiT2",
 } as const;
 
-const reply = (body: StudioReply | StudioData | StudioMember | StudioDocs, status = 200) =>
+const reply = (body: StudioReply | StudioData | StudioMember | StudioDocs | StudioGoogle | StudioMail, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
 
 // ---------- the pass ----------
@@ -404,10 +412,15 @@ export async function act(at: Airtable, a: StudioAction, now = new Date()): Prom
 
 // ---------- entry ----------
 
-export async function studio(req: Request, env: Env, url: URL, sameOrigin: boolean): Promise<Response> {
+export async function studio(req: Request, env: Env, url: URL, sameOrigin: boolean, wait: (p: Promise<unknown>) => void = () => {}): Promise<Response> {
   const route = url.pathname.slice("/api/studio/".length);
   const passcode = passcodeOf(env);
   if (!passcode || !env.AIRTABLE_TOKEN) return reply({ ok: false, error: "setup" }, 503);
+  const origin = url.hostname === "localhost" ? url.origin : `https://${url.host}`;
+
+  // Google sends Orit back here after she allowed the studio's account: a plain page visit, so no pass, but the
+  // state it carries was signed by the hub moments before and is good for 15 minutes.
+  if (route === "google/callback" && req.method === "GET") return googleCallback(env, url, origin, passcode);
 
   if (route === "login" && req.method === "POST") {
     if (!sameOrigin) return reply({ ok: false, error: "origin" }, 403);
@@ -440,7 +453,7 @@ export async function studio(req: Request, env: Env, url: URL, sameOrigin: boole
   if (!(await validPass(passcode, bearer))) return reply({ ok: false, error: "auth" }, 401);
   const at = new Airtable(env.AIRTABLE_TOKEN, env.AIRTABLE_BASE, pacing.ms);
   try {
-    const origin = url.hostname === "localhost" ? url.origin : `https://${url.host}`;
+    if (/^(google|mail|drive)(\/|$)/.test(route)) return await googleRoute(req, env, route, url, origin, passcode, sameOrigin);
     if (route === "data" && req.method === "GET") return reply(await snapshot(at, env, origin));
     if (route === "docs" && req.method === "GET") {
       const link = async (id: string) => {
@@ -460,6 +473,9 @@ export async function studio(req: Request, env: Env, url: URL, sameOrigin: boole
             : DOC_ID.test(id) && req.method === "DELETE"
               ? await deleteDoc(env, id)
               : { ok: false, status: 400, error: "bad request" };
+      // A new document is also copied into her Google Drive, after the answer has gone back to the phone.
+      if (done.ok && done.id && route === "docs") wait(copyToDrive(env, done.id));
+      if (done.ok && req.method === "DELETE") wait(Promise.resolve(forgetCopy(env, id)));
       return done.ok ? reply({ ok: true, ...(done.id ? { id: done.id } : {}) }) : reply({ ok: false, error: done.error }, done.status);
     }
     if (route === "member" && req.method === "GET") {
@@ -472,8 +488,146 @@ export async function studio(req: Request, env: Env, url: URL, sameOrigin: boole
       return done === false ? reply({ ok: false, error: "bad request" }, 400) : reply({ ok: true, ...(typeof done === "string" ? { status: done } : {}) });
     }
   } catch (e) {
-    console.error(JSON.stringify({ msg: "studio failed", route, status: e instanceof AirtableError ? e.status : undefined, detail: e instanceof AirtableError ? e.body : String(e) }));
+    if (e instanceof Reconnect) return reply({ ok: false, error: "reconnect" }, 409);
+    console.error(JSON.stringify({ msg: "studio failed", route, status: e instanceof AirtableError || e instanceof GoogleError ? e.status : undefined, detail: e instanceof AirtableError || e instanceof GoogleError ? e.body : String(e) }));
     return reply({ ok: false, error: "unavailable" }, 502);
   }
   return reply({ ok: false, error: "bad request" }, 404);
+}
+
+// ---------- Google ----------
+
+async function googleCallback(env: Env, url: URL, origin: string, passcode: string): Promise<Response> {
+  const [lang, exp, sig] = (url.searchParams.get("state") ?? "").split(".");
+  const back = (result: "connected" | "denied" | "failed") => Response.redirect(`${origin}/${lang === "en" ? "en" : "he"}/studio/help?google=${result}`, 303);
+  const good = (lang === "he" || lang === "en") && /^\d{13}$/.test(exp ?? "") && Number(exp) > Date.now() && sig === (await hmacHex(passcode, `google.${lang}.${exp}`));
+  if (!good || !googleConfigured(env)) return back("failed");
+  const code = url.searchParams.get("code");
+  if (url.searchParams.get("error") || !code) return back("denied");
+  try {
+    await finishAuth(env, origin, code);
+    return back("connected");
+  } catch (e) {
+    console.error(JSON.stringify({ msg: "google connect failed", status: e instanceof GoogleError ? e.status : undefined, detail: e instanceof GoogleError ? e.body : String(e) }));
+    return back("failed");
+  }
+}
+
+async function googleRoute(req: Request, env: Env, route: string, url: URL, origin: string, passcode: string, sameOrigin: boolean): Promise<Response> {
+  const post = req.method === "POST";
+  if (post && !sameOrigin) return reply({ ok: false, error: "origin" }, 403);
+  if (!googleConfigured(env)) return route === "google" && !post ? reply(await googleStatus(env)) : reply({ ok: false, error: "setup" }, 503);
+
+  if (route === "google" && !post) return reply(await googleStatus(env));
+  if (route === "google/start" && post) {
+    const lang = url.searchParams.get("lang") === "en" ? "en" : "he";
+    const exp = Date.now() + 15 * 60e3;
+    return reply({ ok: true, url: authUrl(env, origin, `${lang}.${exp}.${await hmacHex(passcode, `google.${lang}.${exp}`)}`) });
+  }
+  if (route === "google/disconnect" && post) return await disconnect(env), reply({ ok: true });
+
+  const s = await readStored(env);
+  if (!s) return reply({ ok: false, error: "setup" }, 503);
+  const p = parts(s);
+  if (route === "google/sync" && post) {
+    if (!p.calendar) return reply({ ok: false, error: "setup" }, 503);
+    const r = await syncCalendar(env);
+    return reply({ ok: true, written: r?.written ?? 0, left: r?.left ?? 0 });
+  }
+  if (route === "drive/sync" && post) {
+    if (!p.drive) return reply({ ok: false, error: "setup" }, 503);
+    const r = await driveCatchUp(env, s);
+    return reply({ ok: true, copied: r.copied, total: r.total });
+  }
+  if (!p.mail) return reply({ ok: false, error: "setup" }, 503);
+  if (route === "mail/person" && !post) {
+    const email = (url.searchParams.get("email") ?? "").trim().toLowerCase();
+    return EMAIL.test(email) ? reply({ ok: true, threads: await withPerson(env, s, email) }) : reply({ ok: false, error: "bad request" }, 400);
+  }
+  if (route === "mail/thread" && !post) {
+    const t = await thread(env, s, url.searchParams.get("id") ?? "");
+    return t ? reply({ ok: true, ...t }) : reply({ ok: false, error: "not found" }, 404);
+  }
+  if (route === "mail/send" && post) {
+    const b = ((await req.json().catch(() => null)) ?? {}) as Record<string, unknown>;
+    const text = typeof b.text === "string" ? b.text.slice(0, 20_000) : "";
+    const threadId = typeof b.threadId === "string" && /^[0-9a-f]{6,24}$/i.test(b.threadId) ? b.threadId : undefined;
+    const to = typeof b.to === "string" ? b.to.trim() : "";
+    const subject = typeof b.subject === "string" ? b.subject.trim() : "";
+    if (!text.trim() || (!threadId && (!EMAIL.test(to) || !subject))) return reply({ ok: false, error: "bad request" }, 400);
+    return (await send(env, s, { to, subject, text, threadId })) ? reply({ ok: true }) : reply({ ok: false, error: "bad request" }, 400);
+  }
+  return reply({ ok: false, error: "bad request" }, 404);
+}
+
+/** Everything the hub shows from Google on one call: what it can reach, the inbox waiting for her, her week. */
+async function googleStatus(env: Env, now = new Date()): Promise<StudioGoogle> {
+  const configured = googleConfigured(env);
+  const s = configured ? await readStored(env) : null;
+  const p = parts(s);
+  const out: StudioGoogle = { ok: true, configured, connected: Boolean(s), email: s?.email ?? "", parts: p, problem: "", inbox: [], events: [], calendarAt: s?.calendarAt ?? "", drive: { copied: 0, total: 0 } };
+  if (!s) return out;
+  const from = studioMidnight(todayIL(now));
+  const [mail, cal, drive] = await Promise.allSettled([
+    p.mail ? inbox(env, s) : Promise.resolve([]),
+    p.calendar ? events(env, s, new Date(from * 1000).toISOString(), new Date((from + 8 * 86400) * 1000).toISOString()) : Promise.resolve([]),
+    p.drive ? driveCount(env) : Promise.resolve({ copied: 0, total: 0 }),
+  ]);
+  if (mail.status === "fulfilled") out.inbox = mail.value;
+  if (cal.status === "fulfilled") out.events = cal.value;
+  if (drive.status === "fulfilled") out.drive = { copied: drive.value.copied, total: drive.value.total };
+  const failed = [mail, cal, drive].filter((r): r is PromiseRejectedResult => r.status === "rejected").map((r) => r.reason);
+  if (failed.some((e) => e instanceof Reconnect)) out.problem = "reconnect";
+  else if (failed.length) {
+    out.problem = "unavailable";
+    console.error(JSON.stringify({ msg: "google status failed", detail: failed.map((e) => (e instanceof GoogleError ? `${e.status} ${e.body}` : String(e))) }));
+  }
+  return out;
+}
+
+async function copyToDrive(env: Env, id: string) {
+  try {
+    const s = googleConfigured(env) ? await readStored(env) : null;
+    if (s && parts(s).drive) await copyDoc(env, s, id);
+  } catch (e) {
+    // Not lost: the document stays in the hub and "copy to Drive" in the wiki picks it up later.
+    console.error(JSON.stringify({ msg: "drive copy failed", id, detail: e instanceof GoogleError ? `${e.status} ${e.body}` : String(e) }));
+  }
+}
+
+/** The studio's classes from today for two weeks, as they should look in Orit's Google Calendar (in Hebrew). */
+export async function calendarClasses(at: Airtable, now = new Date()): Promise<CalClass[]> {
+  const C = F.classes, B = F.bookings;
+  const from = studioMidnight(todayIL(now));
+  const classes = await at.list(T.classes, { formula: `AND({${C.startUnix}}>=${from}, {${C.startUnix}}<${from + 15 * 86400}, {${C.status}}!='Cancelled')`, fields: [C.type, C.when, C.capacity, X.classBookings], sort: [C.when, "asc"], max: 200 });
+  const bookings = await byIds(at, T.bookings, [...new Set(classes.records.flatMap((r) => list(r.fields[X.classBookings])))].slice(0, 600), [B.status, B.member], `OR({${B.status}}='Booked', {${B.status}}='Held', {${B.status}}='Attended', {${B.status}}='No-show')`);
+  const members = new Map((await byIds(at, T.members, [...new Set(bookings.flatMap((b) => list(b.fields[B.member])))].slice(0, 600), [F.members.fullName])).map((r) => [r.id, str(r.fields[F.members.fullName])]));
+  const byId = new Map(bookings.map((b) => [b.id, b]));
+  const he = studioCopy.he;
+  const site = siteConfig.siteUrl;
+  return classes.records
+    .filter((r) => str(r.fields[C.when]))
+    .map((r) => {
+      const booked = list(r.fields[X.classBookings]).map((id) => byId.get(id)).filter((b): b is AirRecord => Boolean(b));
+      const cap = num(r.fields[C.capacity]);
+      const type = str(r.fields[C.type]);
+      const start = new Date(str(r.fields[C.when]));
+      const names = booked.map((b) => `• ${members.get(list(b.fields[B.member])[0] ?? "") || "—"}${str(b.fields[B.status]) === "Held" ? " (ממתינה לתשלום)" : ""}`);
+      return {
+        id: r.id,
+        title: `${he.cls.types[type] ?? he.values[type] ?? type} · ${booked.length}${cap ? `/${cap}` : ""} · re:set`,
+        start: start.toISOString(),
+        end: new Date(start.getTime() + CLASS_MINUTES * 60e3).toISOString(),
+        details: [names.length ? `רשומות:\n${names.join("\n")}` : "עדיין אין הרשמות.", `${site}/he/studio/schedule`].join("\n\n"),
+      };
+    });
+}
+
+/** Writes the studio's classes into her calendar. Called by the cron trigger every 30 minutes and by "sync now". */
+export async function syncCalendar(env: Env, now = new Date()): Promise<{ written: number; left: number } | null> {
+  if (!googleConfigured(env) || !env.AIRTABLE_TOKEN) return null;
+  const s = await readStored(env);
+  if (!s || !parts(s).calendar) return null;
+  const at = new Airtable(env.AIRTABLE_TOKEN, env.AIRTABLE_BASE, pacing.ms);
+  return syncClasses(env, s, await calendarClasses(at, now), now);
 }

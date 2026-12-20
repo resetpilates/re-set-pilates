@@ -1,6 +1,6 @@
 ---
 tags: [reset-pilates, home]
-updated: 2026-11-21
+updated: 2026-12-20
 source: resetpilates.org/en/studio/help
 ---
 
@@ -36,6 +36,7 @@ Everything about running the studio, in one place.
 - [[Health declarations]]
 - [[Someone bought a gift card]]
 - [[How do I track an ad or a promotion]]
+- [[Emails, calendar and Drive (Google)]]
 - [[Where is the Google Sheet]]
 - [[Something looks wrong or out of date]]
 
