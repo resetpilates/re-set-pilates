@@ -21,7 +21,7 @@ import { scheduleName } from "../lib/relayTypes";
 import { loadTurnstile } from "../lib/turnstile";
 import { WaIcon } from "../lib/whatsapp";
 import { ConsentField, ContactFields, HeardField, profileFrom, readContact, readExtras } from "./forms";
-import { MaskImg, Price, Reveal, Segmented } from "./ui";
+import { LoopVideo, MaskImg, Price, Reveal, Segmented } from "./ui";
 
 export const instructorName = (id: string, isHe: boolean) => {
   const i = roster.find((x) => x.id === id);
@@ -928,5 +928,37 @@ export function IntroOfferCard({ source }: { source: string }) {
         <WaIcon size={18} /> {p.cardCta}
       </a>
     </div>
+  );
+}
+
+/** "Meet the Reformer": the studio's own short film of the bed, part by part (its captions are in the film), beside a
+ *  few words and the list of parts in the page's language. Home and the Reformer class page. */
+export function MeetReformer() {
+  const { t } = useI18n();
+  const m = siteConfig.studioMedia.meetReformer;
+  const c = t.meetReformer;
+  return (
+    <section id="reformer-tour" className="section--tight">
+      <div className="wrap">
+        <div className="meet block tone-raise">
+          <Reveal className="meet__text stack gap-12">
+            <p className="eyebrow">{c.eyebrow}</p>
+            <h2 className="display d-lg">{c.title}</h2>
+            <p className="lede">{c.sub}</p>
+            <ul className="meet__parts">
+              {c.parts.map((p) => (
+                <li key={p} className="pill">
+                  {p}
+                </li>
+              ))}
+            </ul>
+            {c.note && <p className="tiny">{c.note}</p>}
+          </Reveal>
+          <Reveal className="meet__film">
+            <LoopVideo src={m.video} poster={m.poster} alt={c.alt} labels={t.home.motion} />
+          </Reveal>
+        </div>
+      </div>
+    </section>
   );
 }

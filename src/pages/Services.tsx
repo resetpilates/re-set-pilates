@@ -1,5 +1,5 @@
 import { Link, useParams } from "react-router-dom";
-import { PageHead, Packages, TeensPlan, pricesVisible, serviceTarget } from "../components/blocks";
+import { PageHead, Packages, TeensPlan, pricesVisible, serviceTarget, MeetReformer } from "../components/blocks";
 import { classPrices, teensPlan } from "../config/pricing";
 
 /** Group classes that can also be bought one at a time (shows "Single class: ₪60", Mat ₪55, teens ₪50). */
@@ -200,6 +200,7 @@ export function ServiceDetail() {
           </div>
         </div>
       </section>
+      {s.id === "reformer" && <MeetReformer />}
     </div>
   );
 }

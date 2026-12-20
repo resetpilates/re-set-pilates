@@ -118,9 +118,13 @@ export const siteConfig = {
     motion: [
       { kind: "video", src: "/media/real/orit-lunge.mp4", poster: "/assets/real/motion/orit-lunge.webp" },
       { kind: "photo", src: "/assets/real/motion/orit-bar.webp", focus: "62% 40%" },
-      { kind: "video", src: "/media/real/orit-arms.mp4", poster: "/assets/real/motion/orit-arms.webp" },
+      // The studio's own story clip, "Getting ready for you": its caption is part of the film, so none is drawn on it (`bare`)
+      { kind: "video", src: "/media/real/getting-ready.mp4", poster: "/assets/real/motion/getting-ready.webp", bare: true },
       { kind: "photo", src: "/assets/real/motion/orit-springs.webp", focus: "62% 50%" },
-    ] as { kind: "video" | "photo"; src: string; poster?: string; focus?: string }[],
+    ] as { kind: "video" | "photo"; src: string; poster?: string; focus?: string; bare?: boolean }[],
+    // "Meet the Reformer" (studio film, 20 Dec 2026): a 47-second tour of the bed, part by part, with its own Hebrew captions.
+    // Home (under the first-class steps) and the Reformer class page.
+    meetReformer: { video: "/media/real/meet-reformer.mp4", poster: "/assets/real/motion/meet-reformer.webp" },
     heroVideo: "/media/hero-orit-wide.mp4",
     heroVideoTall: "/media/hero-orit-tall.mp4",
     heroPhoto: "/assets/hero-orit-wide.webp",

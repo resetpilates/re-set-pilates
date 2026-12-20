@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { ClassWays, GoogleReviews, MapEmbed, PersonCard, ScheduleBoard, SpaceGallery, effectivePrice, planName, pricesVisible } from "../components/blocks";
+import { ClassWays, MeetReformer, GoogleReviews, MapEmbed, PersonCard, ScheduleBoard, SpaceGallery, effectivePrice, planName, pricesVisible } from "../components/blocks";
 import { openChat } from "../components/ChatWidget";
 import { Logo } from "../components/Shell";
 import { Accordion, LoopVideo, Reveal, Verified } from "../components/ui";
@@ -214,7 +214,7 @@ export default function Home() {
               ) : (
                 <img src={m.src} alt={t.home.motion.items[i] ?? ""} style={m.focus ? { objectPosition: m.focus } : undefined} loading="lazy" decoding="async" />
               )}
-              <span className="motion__cap">{t.home.motion.items[i]}</span>
+              {!m.bare && <span className="motion__cap">{t.home.motion.items[i]}</span>}
             </li>
           ))}
         </ul>
@@ -277,6 +277,9 @@ export default function Home() {
           </div>
         </section>
       )}
+
+      {/* Meet the Reformer: the studio's short tour of the bed, for anyone who has never been on one */}
+      <MeetReformer />
 
       {/* Classes: three ways to train, straight after the room */}
       <section id="classes" className="section--tight">

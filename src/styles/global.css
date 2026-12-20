@@ -3188,3 +3188,15 @@ html[lang="he"] .promo-strip__label { letter-spacing: 0.02em; font-size: 12.5px;
   .motion__reel:nth-child(even) { margin-block-start: 36px; }
   .motion__cap { font-size: 14.5px; padding: 56px 18px 18px; }
 }
+
+/* v6.7 (20 Dec 2026) — "Meet the Reformer" (MeetReformer in blocks.tsx): the studio's tour film as an upright panel beside
+   the words and the list of parts. Phones: words first, film under them. Wide: side by side, film on the inline-end side. */
+.meet { display: grid; gap: 22px; align-items: center; }
+.meet__parts { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.meet__parts .pill { background: var(--hy-blush-soft); color: var(--hy-ink, var(--ink)); font-size: 12.5px; }
+.meet__film { width: min(100%, 340px); margin-inline: auto; }
+.meet__film .loopv { aspect-ratio: 9 / 16; border-radius: 24px; box-shadow: 0 26px 52px -28px rgba(63, 55, 51, 0.45); }
+@media (min-width: 800px) {
+  .meet { grid-template-columns: 1fr auto; gap: clamp(28px, 5vw, 72px); }
+  .meet__film { width: clamp(260px, 26vw, 340px); }
+}

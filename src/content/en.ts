@@ -102,7 +102,7 @@ export const en = {
       items: [
         "Side lunge on the Reformer, with wrist weights",
         "Kneeling overhead reach with the bar",
-        "Kneeling arm series with the straps",
+        "Orit getting the studio ready before class",
         "Every spring is set for you before you start",
       ],
       play: "Play video",
@@ -385,6 +385,16 @@ export const en = {
     bookedTitle: "Your free trial is booked",
     bookedSub: "Your first class is on us. See you at the studio.",
     used: "You've already used your free trial. You can book this class as a single class or with a plan.",
+  },
+  // "Meet the Reformer": the studio's short tour of the bed (config/site.ts studioMedia.meetReformer), on Home and the Reformer page.
+  // `parts` follows the order of the film. `note` is shown only where it has text (the film's captions are in Hebrew).
+  meetReformer: {
+    eyebrow: "New to the Reformer?",
+    title: "Meet the Reformer.",
+    sub: "A 45-second tour of the bed you'll train on: what each part is and what it does. Your instructor sets it all up for you.",
+    parts: ["Footbar", "Moving carriage", "Springs", "Straps", "Shoulder rests", "Headrest", "Standing platform", "Foot strap"],
+    note: "The captions in the film are in Hebrew.",
+    alt: "A short tour of a Reformer bed in the re:set studio, part by part",
   },
   // Intro offer strip above the header on every public page (config/promo.ts, price from pricing.ts introOffer).
   // {price}, {n} and {date} are filled in by the component.
