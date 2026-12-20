@@ -3,7 +3,7 @@ import { Link, useLocation } from "react-router-dom";
 import { ClassWays, GoogleReviews, MapEmbed, PersonCard, ScheduleBoard, SpaceGallery, effectivePrice, planName, pricesVisible } from "../components/blocks";
 import { openChat } from "../components/ChatWidget";
 import { Logo } from "../components/Shell";
-import { Accordion, Reveal, Verified } from "../components/ui";
+import { Accordion, LoopVideo, Reveal, Verified } from "../components/ui";
 import { ReformerLineArt, ReformerTopArt } from "../components/art";
 import { pricing } from "../config/pricing";
 import { addressLine, isTodo, mapsLink, siteConfig } from "../config/site";
@@ -89,13 +89,48 @@ export default function Home() {
   const plans = pricing.memberships.filter((p) => FEATURED.includes(p.id) && pricesVisible(p));
   const city = isHe ? c.cityHe : c.cityEn;
 
+  const media = siteConfig.studioMedia;
+  const heroMode: string = media.heroMode;
+  // The welcome, the one headline and the two buttons: the same on every version of the first screen
+  const heroOver = (
+    <div className="home-hero__over">
+      <p className="home-hero__greet fade-up" style={d(100)}>
+        {t.home.greetingGuest}
+        {profile.firstName && <b>{profile.firstName}</b>}
+      </p>
+      <h1 className="home-hero__title fade-up" style={d(200)}>
+        {t.home.heroLine}
+      </h1>
+      <div className="home-hero__cta fade-up" style={d(320)}>
+        <a href="#schedule" className="btn home-hero__book" onClick={() => track("book_reformer_click", { source: "hero" })}>
+          {t.nav.bookTitle}
+        </a>
+        <Link to={href("profile")} className="btn home-hero__join" onClick={() => track("hero_join_click")}>
+          {t.home.heroJoin}
+        </Link>
+      </div>
+    </div>
+  );
+
   return (
     <div className="page page--bleed tone-dark">
       {/* Hero */}
       {/* First screen: one big studio photo with a cream card on it: the RE:SET logo (always the English mark), the welcome line,
           one headline and the two buttons. Upright screens get the tall photo, screens wider than they are tall the wide one.
           (fetchpriority is spread in lowercase: React 18 does not know the camelCase prop.) */}
-      {siteConfig.studioMedia.heroMode === "still" ? (
+      {heroMode === "reel" ? (
+        // Real footage of Orit. Upright screens: the clip fills the first screen with the headline on it. Wide screens:
+        // headline on one side, the clip as a tall panel on the other with a real photo beside it.
+        <section className="home-hero home-hero--still home-hero--reel">
+          <div className="home-hero__frame">
+            <div className="home-hero__media">
+              <img className="home-hero__side" src={media.heroReel.side} alt="" loading="lazy" decoding="async" />
+              <LoopVideo className="home-hero__reel" src={media.heroReel.video} poster={media.heroReel.poster} alt={t.home.heroReelAlt} focus="82% 50%" eager labels={t.home.motion} />
+            </div>
+            {heroOver}
+          </div>
+        </section>
+      ) : heroMode === "still" ? (
         <section className="home-hero home-hero--still">
           <div className="home-hero__frame">
             <picture className="home-hero__photo">
@@ -103,23 +138,7 @@ export default function Home() {
               <img src={siteConfig.studioMedia.heroPhotoTall} alt={t.home.heroAlt} decoding="async" {...{ fetchpriority: "high" }} />
             </picture>
             {/* No card: the welcome, headline and buttons sit straight on the photo, over a soft ivory fade */}
-            <div className="home-hero__over">
-              <p className="home-hero__greet fade-up" style={d(100)}>
-                {t.home.greetingGuest}
-                {profile.firstName && <b>{profile.firstName}</b>}
-              </p>
-              <h1 className="home-hero__title fade-up" style={d(200)}>
-                {t.home.heroLine}
-              </h1>
-              <div className="home-hero__cta fade-up" style={d(320)}>
-                <a href="#schedule" className="btn home-hero__book" onClick={() => track("book_reformer_click", { source: "hero" })}>
-                  {t.nav.bookTitle}
-                </a>
-                <Link to={href("profile")} className="btn home-hero__join" onClick={() => track("hero_join_click")}>
-                  {t.home.heroJoin}
-                </Link>
-              </div>
-            </div>
+            {heroOver}
           </div>
         </section>
       ) : (
@@ -177,6 +196,29 @@ export default function Home() {
       {/* The arches photo opens "In a group" in Our classes just below, so the strip leaves it out */}
       <SpaceGallery omit={[siteConfig.studioMedia.real.arches]} />
 
+
+      {/* In motion: real clips and photos of Orit, a swipeable row of upright reels (config/site.ts studioMedia.motion) */}
+      <section id="motion" className="section--tight motion">
+        <div className="wrap">
+          <Reveal className="stack gap-8 sec-title">
+            <p className="eyebrow">{t.home.motion.eyebrow}</p>
+            <h2 className="display d-lg">{t.home.motion.title}</h2>
+            <p className="small muted">{t.home.motion.sub}</p>
+          </Reveal>
+        </div>
+        <ul className="motion__rail" aria-label={t.home.motion.eyebrow}>
+          {media.motion.map((m, i) => (
+            <li key={m.src + i} className="motion__reel">
+              {m.kind === "video" ? (
+                <LoopVideo src={m.src} poster={m.poster ?? ""} alt={t.home.motion.items[i] ?? ""} focus={m.focus} labels={t.home.motion} />
+              ) : (
+                <img src={m.src} alt={t.home.motion.items[i] ?? ""} style={m.focus ? { objectPosition: m.focus } : undefined} loading="lazy" decoding="async" />
+              )}
+              <span className="motion__cap">{t.home.motion.items[i]}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
 
       {/* Why */}
       <section className="section">

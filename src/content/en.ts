@@ -94,6 +94,21 @@ export const en = {
       { n: "All levels", l: "Every class adapts to you" },
       { n: "50 minutes", l: "Every session" },
     ],
+    // "In motion": real clips and photos of Orit (config/site.ts studioMedia.motion, same order as `items`)
+    motion: {
+      eyebrow: "In motion",
+      title: "This is what a class looks like.",
+      sub: "Orit, in the studio. Real classes, no filters.",
+      items: [
+        "Side lunge on the Reformer, with wrist weights",
+        "Kneeling overhead reach with the bar",
+        "Kneeling arm series with the straps",
+        "Every spring is set for you before you start",
+      ],
+      play: "Play video",
+      pause: "Pause video",
+    },
+    heroReelAlt: "Orit kneeling on a Reformer in the re:set studio, lifting the straps overhead",
     upcoming: "Upcoming classes",
     withInstructor: "with",
     allPlans: "All memberships & passes",

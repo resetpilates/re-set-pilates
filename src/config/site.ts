@@ -107,7 +107,20 @@ export const siteConfig = {
     // real footage after the shoot. Wide for laptops and landscape tablets, tall for phones.
     // "still": the photo fills the whole first screen, headline and buttons sit on the photo itself (19 Nov 2026, owner preview).
     // "video": the same shot as a silent loop with the cream card on it. One word switches between them.
-    heroMode: "still" as "still" | "video",
+    // "reel" (20 Dec 2026): real phone footage of Orit teaching in the studio. Upright screens get the clip full screen with
+    // the headline on it; wide screens get the headline beside the clip as a tall panel, with a real photo next to it
+    // (the clips are upright 576×1024, so they are never stretched across a wide screen).
+    heroMode: "reel" as "still" | "video" | "reel",
+    heroReel: { video: "/media/real/orit-arms.mp4", poster: "/assets/real/motion/orit-arms.webp", side: "/assets/real/motion/orit-bar.webp" },
+    // "In motion" on the home page: real clips and photos of Orit, in the order of content `home.motion.items` (one caption
+    // each). To add one: drop the file in public/media/real (clips, silent, upright) or public/assets/real/motion (photos and
+    // clip posters), add a line here and a caption in en.ts and he.ts. `focus` is the object-position of the upright crop.
+    motion: [
+      { kind: "video", src: "/media/real/orit-lunge.mp4", poster: "/assets/real/motion/orit-lunge.webp" },
+      { kind: "photo", src: "/assets/real/motion/orit-bar.webp", focus: "62% 40%" },
+      { kind: "video", src: "/media/real/orit-arms.mp4", poster: "/assets/real/motion/orit-arms.webp" },
+      { kind: "photo", src: "/assets/real/motion/orit-springs.webp", focus: "62% 50%" },
+    ] as { kind: "video" | "photo"; src: string; poster?: string; focus?: string }[],
     heroVideo: "/media/hero-orit-wide.mp4",
     heroVideoTall: "/media/hero-orit-tall.mp4",
     heroPhoto: "/assets/hero-orit-wide.webp",

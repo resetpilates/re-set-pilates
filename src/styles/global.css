@@ -3113,3 +3113,78 @@ html[lang="he"] .promo-strip__label { letter-spacing: 0.02em; font-size: 12.5px;
 .intro-offer .eyebrow { color: var(--hy-blush-deep); }
 .intro-offer__count { background: var(--ink); color: var(--paper); font-weight: 700; font-size: 12px; white-space: nowrap; }
 .intro-offer .btn { gap: 8px; }
+
+/* v6.6 (20 Dec 2026) — Real footage of Orit on the home page.
+   .loopv: a silent looping clip over its poster (LoopVideo in ui.tsx), with a small pause / play button.
+   .home-hero--reel: the first screen with the real clip. Upright screens: the clip fills the frame, headline on the
+   ivory fade (the still layout). Wide screens: headline on one side, the clip as a tall rounded panel on the other with
+   a real photo beside it; an upright phone clip is never stretched across a wide screen. Real people are never mirrored.
+   .motion: "In motion", a swipeable row of upright reels (clips and photos) with one caption each. */
+.loopv { position: relative; overflow: hidden; background: var(--hy-blush-soft); isolation: isolate; }
+.loopv > img, .loopv > video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.loopv > video { opacity: 0; transition: opacity 450ms ease-out; pointer-events: none; }
+.loopv.is-playing > video { opacity: 1; }
+.loopv > video::-webkit-media-controls-start-playback-button, .loopv > video::-webkit-media-controls { display: none !important; -webkit-appearance: none; }
+.loopv__toggle {
+  position: absolute; z-index: 2; inset-block-start: 10px; inset-inline-end: 10px; width: 36px; height: 36px; border-radius: 50%;
+  display: grid; place-items: center; border: 0; cursor: pointer; color: var(--ivory);
+  background: rgba(63, 55, 51, 0.42); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  transition: background-color var(--t-ui) ease;
+}
+.loopv__toggle::before { content: ""; position: absolute; inset: -6px; } /* 48px touch target */
+.loopv__toggle:hover, .loopv__toggle:focus-visible { background: rgba(63, 55, 51, 0.7); }
+.loopv__pause { width: 10px; height: 12px; border-inline: 3px solid currentColor; }
+.loopv__play { width: 0; height: 0; border-block: 6.5px solid transparent; border-left: 11px solid currentColor; margin-left: 3px; }
+
+.home-hero--reel .home-hero__media { position: absolute; inset: 0; }
+/* Upright: the clip is a little taller than the frame and pinned to its bottom edge, which lifts Orit above the headline */
+.home-hero--reel .home-hero__reel { position: absolute; inset: -28% 0 auto 0; height: 128%; }
+.home-hero--reel .home-hero__side { display: none; }
+.home-hero--reel .loopv__toggle { inset-inline-end: 14px; }
+.home-hero--reel .home-hero__frame::after { height: 42%; z-index: 0; background: linear-gradient(180deg, rgba(246, 242, 238, 0) 0%, rgba(246, 242, 238, 0.7) 45%, rgba(246, 242, 238, 0.96) 100%); }
+.home-hero--reel .loopv__toggle { inset-block-start: calc(22% + 14px); }
+@media (min-aspect-ratio: 1/1) {
+  .home-hero--reel .home-hero__frame { background: linear-gradient(105deg, var(--hy-ivory) 0%, var(--hy-blush-soft) 100%); }
+  [dir="rtl"] .home-hero--reel .home-hero__frame { background: linear-gradient(255deg, var(--hy-ivory) 0%, var(--hy-blush-soft) 100%); }
+  .home-hero--reel .home-hero__frame::after, [dir="rtl"] .home-hero--reel .home-hero__frame::after { display: none; }
+  .home-hero--reel .home-hero__media {
+    inset: 0 auto 0 auto; inset-inline-end: clamp(20px, 6vw, 110px);
+    display: flex; align-items: center; gap: clamp(12px, 1.6vw, 22px);
+  }
+  .home-hero--reel .home-hero__reel {
+    position: relative; inset: auto; height: 88%; aspect-ratio: 9 / 16; flex-shrink: 0;
+    border-radius: clamp(18px, 2.2vw, 32px); box-shadow: 0 30px 60px -28px rgba(63, 55, 51, 0.45);
+  }
+  .home-hero--reel .loopv__toggle { inset-block-start: 14px; }
+  .home-hero--reel .home-hero__over { width: min(40%, 460px); }
+}
+@media (min-width: 1100px) and (min-aspect-ratio: 1/1) {
+  .home-hero--reel .home-hero__side {
+    display: block; height: 52%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 62% 30%; flex-shrink: 0; align-self: flex-end;
+    margin-block-end: 6%; border-radius: clamp(16px, 1.8vw, 26px); box-shadow: 0 24px 48px -26px rgba(63, 55, 51, 0.4);
+  }
+}
+
+.motion .sec-title { margin-bottom: 18px; }
+.motion__rail {
+  list-style: none; margin: 0; padding: 4px var(--gutter) 14px; display: flex; gap: 12px;
+  overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter);
+  -webkit-overflow-scrolling: touch; scrollbar-width: none;
+}
+.motion__rail::-webkit-scrollbar { display: none; }
+.motion__reel {
+  position: relative; flex: 0 0 min(66vw, 280px); aspect-ratio: 9 / 16; scroll-snap-align: start;
+  border-radius: 22px; overflow: hidden; background: var(--hy-blush-soft);
+}
+.motion__reel > .loopv, .motion__reel > img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.motion__reel > img { object-fit: cover; }
+.motion__cap {
+  position: absolute; z-index: 1; inset: auto 0 0 0; padding: 44px 14px 14px; color: var(--ivory); font-size: 13.5px; line-height: 1.35; font-weight: 500;
+  background: linear-gradient(180deg, rgba(63, 55, 51, 0) 0%, rgba(63, 55, 51, 0.72) 100%); pointer-events: none;
+}
+@media (min-width: 1000px) {
+  .motion__rail { max-width: var(--max); margin-inline: auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; overflow: visible; }
+  .motion__reel { flex: none; border-radius: 26px; }
+  .motion__reel:nth-child(even) { margin-block-start: 36px; }
+  .motion__cap { font-size: 14.5px; padding: 56px 18px 18px; }
+}
