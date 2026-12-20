@@ -1,7 +1,7 @@
 // The price list must follow the owner's rules (7 Nov 2026): a class is never under ₪50, a single class is ₪60,
 // plans step the price down slowly, teens and soldiers never pay over ₪50. Run with `bun test src/`.
 import { expect, test } from "bun:test";
-import { CONCESSION_MAX, MAT_OFF_PER_CLASS, PRICE_FLOOR, allPlans, classPrices, perClass, planById, planClasses, priceFor, pricing, singleClass, teenSingleClass } from "./pricing";
+import { CONCESSION_MAX, MAT_OFF_PER_CLASS, PRICE_FLOOR, allPlans, introOffer, classPrices, perClass, planById, planClasses, priceFor, pricing, singleClass, teenSingleClass } from "./pricing";
 import { packageById } from "./packages";
 
 const price = (id: string) => planById(id)!;
@@ -94,4 +94,13 @@ test("class-price strip is derived from the list: adults ₪60 / from ₪50 with
 test("every plan is in exactly one list and ids are unique", () => {
   const ids = [...pricing.memberships, ...pricing.passes].map((p) => p.id);
   expect(new Set(ids).size).toBe(ids.length);
+});
+
+test("the intro offer (3 for ₪100) is the one dated exception to the floor, and only until 31 Dec 2026", () => {
+  expect(introOffer.classes).toBe(3);
+  expect(introOffer.price).toBe(100);
+  expect(introOffer.endsOn).toBe("2026-12-31");
+  expect(introOffer.validityMonths).toBe(1);
+  // Not a plan: nothing in the price list or checkout carries it
+  expect(allPlans.some((p) => p.price === introOffer.price)).toBe(false);
 });

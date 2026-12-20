@@ -20,6 +20,8 @@ export type AnalyticsEvent =
   | "schedule_view"
   | "contact_click"
   | "whatsapp_click"
+  | "promo_claim" // "Claim it" on the intro-offer strip above the header (opens WhatsApp)
+  | "promo_close" // the intro-offer strip closed with ×
   | "phone_click"
   | "language_switch"
   | "lead_form_start"

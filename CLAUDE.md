@@ -32,6 +32,7 @@ bun run build        # tsc (app + worker) + vite build; run before every PR
 - Mat Pilates is ₪5 a class less than Reformer on every general plan (`priceFor(plan, kind)`); never type Mat prices by hand.
 - Teens and active-duty soldiers never pay more than ₪50 a class, single or with a plan (`CONCESSION_MAX`).
 - Private group ₪375, event package ₪750. Gift cards sell the passes (₪300 / ₪550 / ₪750).
+- One dated exception: the year-end intro offer, 3 classes for ₪100 (`introOffer` in `pricing.ts`, new customers, until 31 Dec 2026, claimed on WhatsApp, not in checkout or Airtable). It runs a scrolling strip above the header on every public page and an offer card in the booking sheet and on the price list (`config/promo.ts`, `PromoStrip` in `Shell.tsx`, `IntroOfferCard` in `blocks.tsx`); all of it hides itself after `endsOn`. The free first class (`freeTrial`) is off.
 - No launch overlay: `flags.launchPricing` is off and no item carries `launchPrice` / `bonusSessions`. `src/config/pricing.test.ts` enforces all of this; update the tests with any price change.
 - The Worker charges what Airtable *Plans & Prices* says: a price change here needs the same change there.
 

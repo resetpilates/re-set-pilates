@@ -15,9 +15,11 @@ import type { PlanUsage } from "../lib/plan";
 import { relay } from "../lib/relay";
 import { PREF_TIMES, type PrefTime } from "../lib/relayTypes";
 import { useStore } from "../lib/store";
+import { useIntroOfferFor, usePromoText } from "../lib/promoText";
 import { sampleBeds, useRoster, type RosterSlots } from "../lib/roster";
 import { scheduleName } from "../lib/relayTypes";
 import { loadTurnstile } from "../lib/turnstile";
+import { WaIcon } from "../lib/whatsapp";
 import { ConsentField, ContactFields, HeardField, profileFrom, readContact, readExtras } from "./forms";
 import { MaskImg, Price, Reveal, Segmented } from "./ui";
 
@@ -904,6 +906,27 @@ export function MapEmbed() {
   return (
     <div className="map map--embed">
       <iframe title={t.contact.mapTitle} src={mapsEmbedSrc(lang)} loading="lazy" referrerPolicy="no-referrer-when-downgrade" allowFullScreen />
+    </div>
+  );
+}
+
+/** Intro offer card (config/promo.ts) for someone new: no plan, never booked. One tap opens WhatsApp with the
+ *  offer written, the shortest way to a first class while online payment is closed. Hides after the last day. */
+export function IntroOfferCard({ source }: { source: string }) {
+  const show = useIntroOfferFor();
+  const { p, fill, countdown, wa } = usePromoText();
+  if (!show) return null;
+  return (
+    <div className="card intro-offer stack gap-8">
+      <span className="intro-offer__head">
+        <span className="eyebrow">{fill(p.cardEyebrow)}</span>
+        <span className="pill intro-offer__count">{countdown}</span>
+      </span>
+      <b className="display d-sm">{fill(p.cardTitle)}</b>
+      <span className="small">{p.cardSub}</span>
+      <a className="btn btn--primary btn--block" href={wa} target="_blank" rel="noreferrer" onClick={() => track("promo_claim", { source })}>
+        <WaIcon size={18} /> {p.cardCta}
+      </a>
     </div>
   );
 }

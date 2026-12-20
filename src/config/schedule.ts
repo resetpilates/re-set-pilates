@@ -32,5 +32,5 @@ export const scheduleConfig = {
    * The bed is reserved straight away (Airtable booking, via "Free trial"); the Worker refuses a second trial.
    * Set to false to end the offer: class pages go back to single class / plans.
    */
-  freeTrial: true,
+  freeTrial: false, // ended 20 Dec 2026: the 3-for-₪100 intro offer (pricing.ts introOffer) replaces it
 };

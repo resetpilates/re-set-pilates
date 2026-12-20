@@ -49,6 +49,14 @@ export const MAT_OFF_UNLIMITED = 100;
 /** The teens / active-duty soldiers rate: a class is never more than this for them, single or with a plan. */
 export const CONCESSION_MAX = 50;
 
+/**
+ * Intro offer (owner, 20 Dec 2026, from the studio's poster): 3 Reformer classes for ₪100 in total, new customers only,
+ * bought by 31 Dec 2026, used within one month of buying. The one dated exception to PRICE_FLOOR (about ₪33 a class),
+ * approved by the owner for this offer only; the tests pin it to that date so it can't quietly become a standing price.
+ * Not sold through checkout: people claim it on WhatsApp and the studio takes payment (it is not in Airtable Plans & Prices).
+ */
+export const introOffer = { classes: 3, price: 100, currency: "ILS", endsOn: "2026-12-31", validityMonths: 1 } as const;
+
 export const pricing: { memberships: PricingItem[]; passes: PricingItem[] } = {
   memberships: [
     // 4 classes a month per weekly slot: ₪60 → ₪58 → ₪55 → ₪50 a class (same ladder as the passes), then Unlimited.

@@ -94,13 +94,6 @@ export const en = {
       { n: "All levels", l: "Every class adapts to you" },
       { n: "50 minutes", l: "Every session" },
     ],
-    // Free first class, shown as a warm invite on the home page (schedule.ts freeTrial must stay true).
-    freeInvite: {
-      eyebrow: "First class, our treat",
-      title: "Just come once. It's on us.",
-      body: "No experience, no special gear, nothing to sign. Book a Reformer class, meet your instructor, and feel how strong you are by the end. The first one is free — the rest is up to you.",
-      cta: "Book my free class",
-    },
     upcoming: "Upcoming classes",
     withInstructor: "with",
     allPlans: "All memberships & passes",
@@ -378,14 +371,22 @@ export const en = {
     bookedSub: "Your first class is on us. See you at the studio.",
     used: "You've already used your free trial. You can book this class as a single class or with a plan.",
   },
-  // Limited-time launch offer on the home page (config/promo.ts). {date} and {n} are filled in by the component.
-  launchPromo: {
-    eyebrow: "Opening offer · limited time",
-    title: "We're just opening — come be one of our first.",
-    body: "Book your first class free, and bring a friend so you start together — their first class is on us too. The studio is new and every class holds five, so spots are few. Open until {date}.",
+  // Intro offer strip above the header on every public page (config/promo.ts, price from pricing.ts introOffer).
+  // {price}, {n} and {date} are filled in by the component.
+  promoStrip: {
+    label: "Year-end intro offer",
+    items: ["3 Reformer Pilates classes · ₪{price} in total", "New customers only", "Buy by {date}", "Use within a month of buying"],
     daysLeft: "{n} days left",
-    lastDay: "Last day to join",
-    cta: "Claim my free class",
+    lastDay: "Last day!",
+    cta: "Claim it",
+    wa: "Hi! I'd like the year-end intro offer: 3 classes for ₪{price}.",
+    aria: "Year-end intro offer: 3 Reformer Pilates classes for ₪{price} in total, new customers only, buy by {date}. Claim it on WhatsApp.",
+    close: "Close the offer",
+    // Offer card in the booking sheet and on the price list, for someone new (no plan, never booked)
+    cardEyebrow: "New here · until {date}",
+    cardTitle: "3 classes for ₪{price} in total",
+    cardSub: "The year-end intro offer for new customers: use them within a month. Message us and we'll book your first class with you.",
+    cardCta: "Claim it on WhatsApp",
   },
   pricing: {
     title: "Pricing",

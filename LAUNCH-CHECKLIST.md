@@ -7,6 +7,8 @@ Everything below works on screen as a demo. This is what each flow still needs b
 
 Rules: a single class is ₪60; a class is never under ₪50 on any plan (`PRICE_FLOOR`); plans step the price down slowly; teens and active-duty soldiers never pay over ₪50 a class, single or with a plan.
 
+**Year-end intro offer (owner, 20 Dec 2026):** 3 Reformer classes for ₪100 in total, new customers only, bought by 31 Dec 2026, used within a month (`introOffer` in `pricing.ts`). It is the one dated exception to the ₪50 floor. It is claimed on WhatsApp and paid to the studio directly: it is **not** in checkout or Airtable *Plans & Prices*. The scrolling strip and offer cards switch off by themselves after 31 Dec. The free first class (`freeTrial`) ended the same day.
+
 | Plan | Reformer | Per class | Mat (−₪5 a class) | Valid |
 | --- | --- | --- | --- | --- |
 | Single class | ₪60 (teens / soldiers ₪50) | | ₪55 | |
