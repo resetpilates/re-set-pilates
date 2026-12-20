@@ -1,6 +1,6 @@
 ---
 tags: [reset-pilates, routine]
-updated: 2026-11-21
+updated: 2026-12-20
 source: resetpilates.org/en/studio/help
 ---
 

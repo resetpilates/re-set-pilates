@@ -1,5 +1,5 @@
 // Browser side of the Studio hub: the passcode pass kept on this phone, and the three calls to /api/studio/.
-import type { DocMeta, StudioAction, StudioData, StudioDocs, StudioMember, StudioReply } from "./studioTypes";
+import type { DocMeta, StudioAction, StudioData, StudioDocs, StudioGoogle, StudioMail, StudioMember, StudioReply } from "./studioTypes";
 
 const KEY = "reset.studio.pass";
 type Fail = Extract<StudioReply, { ok: false }>["error"] | "offline";
@@ -97,6 +97,22 @@ export async function sendAction(a: StudioAction): Promise<{ ok: boolean; status
   const r = await call<StudioReply>("act", { method: "POST", body: JSON.stringify(a) });
   return r.ok ? { ok: true, status: r.status } : { ok: false };
 }
+
+// ---------- Google (Gmail, Calendar, Drive) ----------
+
+/** What the hub can show from the studio's Google account: inbox waiting for a reply, her calendar, Drive copies. */
+export const loadGoogle = () => call<StudioGoogle>("google");
+/** The Google page to open for "Connect Google". */
+export const googleStart = (lang: string) => call<StudioReply>(`google/start?lang=${lang}`, { method: "POST" });
+export const googleDisconnect = () => call<StudioReply>("google/disconnect", { method: "POST" });
+/** Writes the classes into her calendar now (it also happens every 30 minutes by itself). */
+export const googleSync = () => call<StudioReply>("google/sync", { method: "POST" });
+/** Copies the next few documents into Drive; call again while `copied < total`. */
+export const driveSync = () => call<StudioReply>("drive/sync", { method: "POST" });
+export const mailWith = (email: string) => call<StudioMail>(`mail/person?email=${encodeURIComponent(email)}`);
+export const mailThread = (id: string) => call<StudioMail>(`mail/thread?id=${encodeURIComponent(id)}`);
+/** A reply (threadId) or a new email (to + subject), sent from the studio's Gmail. */
+export const sendMail = (m: { to?: string; subject?: string; text: string; threadId?: string }) => call<StudioReply>("mail/send", { method: "POST", body: JSON.stringify(m) });
 
 /** Israeli number as typed ("050-123-4567") → digits for wa.me ("972501234567"). */
 export function waDigits(phone: string): string {

@@ -5,7 +5,7 @@
 // and a file opens only through a short-lived signed link made by worker/studio.ts.
 import { DOC_CATEGORIES, type DocCategory, type DocMeta, type StDoc, type StudioDocs } from "../src/lib/studioTypes";
 
-const PREFIX = "docs/";
+export const PREFIX = "docs/";
 export const MAX_DOC_BYTES = 20 * 1024 * 1024; // a phone photo is 2-6 MB; a scanned PDF rarely passes 10 MB
 const MAX_DOCS = 5000;
 export const DOC_ID = /^[0-9a-f]{32}$/;

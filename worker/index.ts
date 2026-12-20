@@ -36,7 +36,8 @@ import { isReceiptNumber, type ReceiptData } from "../src/lib/receipt";
 import { CLEARANCE_QUESTIONS, HEALTH_VALID_MONTHS, HEALTH_VERSION, PREGNANCY, clearanceReasons, guardianMissing, type HealthAnswers } from "../src/lib/health";
 import { channelsFor, receiptLink, sendReceipt, serveReceipt } from "./notify";
 import { bucketOf } from "./docs";
-import { studio } from "./studio";
+import { googleConfigured } from "./google";
+import { studio, syncCalendar } from "./studio";
 
 declare global {
   interface Env {
@@ -1021,9 +1022,9 @@ export default {
     if (url.pathname.startsWith("/go/")) return go(url.pathname.slice(4).replace(/\/$/, ""), url);
     if (url.pathname.startsWith("/r/")) return serveReceipt(env, url);
     if (url.pathname === "/api/roster" && req.method === "GET") return roster(env, url, ectx);
-    if (url.pathname.startsWith("/api/studio/")) return studio(req, env, url, sameOrigin(req)); // Orit's command center (passcode)
+    if (url.pathname.startsWith("/api/studio/")) return studio(req, env, url, sameOrigin(req), (p) => ectx.waitUntil(p)); // Orit's command center (passcode)
     if (url.pathname === "/api/health") {
-      return json({ ok: true, airtable: Boolean(env.AIRTABLE_TOKEN), turnstile: Boolean(env.TURNSTILE_SECRET), studio: (env.STUDIO_PASSCODE ?? "").trim().length >= 8, documents: Boolean(bucketOf(env)) } as RelayReply);
+      return json({ ok: true, airtable: Boolean(env.AIRTABLE_TOKEN), turnstile: Boolean(env.TURNSTILE_SECRET), studio: (env.STUDIO_PASSCODE ?? "").trim().length >= 8, documents: Boolean(bucketOf(env)), google: googleConfigured(env) } as RelayReply);
     }
     // Pages: add link-preview and search tags for the language and page being served.
     if (!url.pathname.startsWith("/api/")) return withPreview(await env.ASSETS.fetch(req), url);
@@ -1067,5 +1068,9 @@ export default {
       const retry = ctx.botChecked && env.TURNSTILE_SECRET ? await issueRetryPass(env.TURNSTILE_SECRET, event) : undefined;
       return json({ ok: false, error: "unavailable", ...(retry ? { retry } : {}) }, 502);
     }
+  },
+  // Every 30 minutes: the studio's classes, with who is booked, into Orit's Google Calendar (when she connected it).
+  async scheduled(_event, env, ectx) {
+    ectx.waitUntil(syncCalendar(env).catch((e) => console.error(JSON.stringify({ msg: "calendar sync failed", detail: String(e) }))));
   },
 } satisfies ExportedHandler<Env>;
