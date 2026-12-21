@@ -1,7 +1,7 @@
 import { ReformerSketch } from "../components/art";
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { IntroOfferCard, instructorName, planLeft, planName, redeemLabel } from "../components/blocks";
+import { IntroOfferCard, instructorName, planLeft, planName, priceShown, redeemLabel } from "../components/blocks";
 import { openChat } from "../components/ChatWidget";
 import { Check, Sheet, Switch } from "../components/ui";
 import { classPrices, planById, priceFor, singleClass } from "../config/pricing";
@@ -106,7 +106,7 @@ export default function ClassDetail() {
         track("membership_click", { plan: singleClass.id, kind: slot.service });
       }}
     >
-      {siteConfig.flags.showPrices ? t.confirm.single.replace("{price}", String(priceFor(singleClass, slot.service))) : t.pricing.single}
+      {priceShown(slot.service) ? t.confirm.single.replace("{price}", String(priceFor(singleClass, slot.service))) : t.pricing.single}
     </Link>
   );
   // Name and phone are asked once (first booking or waitlist), then remembered on this device.
@@ -191,12 +191,16 @@ export default function ClassDetail() {
           </div>
         </div>
 
-        {siteConfig.flags.showPrices ? (
+        {priceShown(slot.service) ? (
           <p className="single-price">
             <b>{t.pricing.singlePrice.replace("{price}", String(priceFor(singleClass, slot.service)))}</b>
             <Link to={href(`pricing?kind=${slot.service}&next=${slot.id}`)} className="link small">
               {t.pricing.singlePlan.replace("{price}", String(classPrices("adult", undefined, slot.service).plan))}
             </Link>
+          </p>
+        ) : siteConfig.flags.showPrices ? (
+          <p className="single-price">
+            <b>{t.pricing.comingSoon}</b>
           </p>
         ) : (
           <p className="single-price">

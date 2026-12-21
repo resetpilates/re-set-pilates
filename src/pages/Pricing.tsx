@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
-import { IntroOfferCard, PageHead, PricingList, effectivePrice, planName, pricesVisible } from "../components/blocks";
+import { IntroOfferCard, PageHead, PricingList, effectivePrice, planName, priceShown, pricesVisible } from "../components/blocks";
 import { Check, PayCards, Price } from "../components/ui";
 import { isClassKind, kindOnSale, planById } from "../config/pricing";
 import { RENEW_DAYS, checkPurchase, planEnd } from "../lib/plan";
@@ -271,7 +271,7 @@ export function Checkout() {
             {hold === "limit" && <p className="small hi">{t.launchWaitlist.holdLimit}</p>}
             <HealthNextStep profile={store.profile} next={next ? `class/${next}` : undefined} />
             <p className="small">
-              <b>{t.launchWaitlist.youChose}:</b> {[siteConfig.flags.showPrices ? `${planName(plan, t, slotLabel ? null : kind)} · ₪${effectivePrice(plan, kind)}` : planName(plan, t, slotLabel ? null : kind), slotLabel].filter(Boolean).join(" · ")}
+              <b>{t.launchWaitlist.youChose}:</b> {[priceShown(kind) ? `${planName(plan, t, slotLabel ? null : kind)} · ₪${effectivePrice(plan, kind)}` : planName(plan, t, slotLabel ? null : kind), slotLabel].filter(Boolean).join(" · ")}
             </p>
             <Link to={href("schedule")} className="btn btn--sand btn--block">
               {t.checkout.doneCta}
@@ -326,7 +326,7 @@ export function Checkout() {
                   </span>
                 )}
               </span>
-              <Price amount={effectivePrice(plan, kind)} was={launch && plan.launchPrice ? plan.price : null} />
+              <Price amount={effectivePrice(plan, kind)} was={launch && plan.launchPrice ? plan.price : null} soon={!priceShown(kind) && siteConfig.flags.showPrices} />
             </div>
             {activeUntil && (
               <div className="notice stack gap-8" role="alert">
@@ -356,7 +356,7 @@ export function Checkout() {
               <ContactFields id="co" profile={store.profile} />
               <HeardField id="co" profile={store.profile} />
             </fieldset>
-            {siteConfig.flags.showPrices && (
+            {priceShown(kind) && (
               <div className="kv" style={{ borderBottom: 0, fontSize: 16 }}>
                 <span>{t.checkout.total}</span>
                 <span style={{ direction: "ltr" }}>₪{effectivePrice(plan, kind)}</span>
