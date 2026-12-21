@@ -108,11 +108,11 @@ test("checkout prices from Airtable, saves Pending payment and terms date", asyn
   expect(db[T.members][0].fields[F.members.termsOn]).toMatch(/^\d{4}-\d{2}-\d{2}$/);
 });
 
-test("a Mat plan is charged ₪5 a class less than the Reformer price Airtable lists", async () => {
+test("a Mat plan can't be bought while Mat is coming soon", async () => {
   const r = await call("checkout", { lang: "en", contact: maya, planId: "m3x", kind: "mat", method: "card", consent: false, termsAccepted: true });
-  expect(r.status).toBe(200);
-  expect(db[T.payments][0].fields[F.payments.amount]).toBe(590 - 12 * 5); // 3×/week = 12 classes a month
-  expect(db[T.memberships][0].fields[F.memberships.pricePaid]).toBe(590 - 12 * 5);
+  expect(r.status).toBe(400);
+  expect(db[T.payments] ?? []).toEqual([]);
+  expect(db[T.memberships] ?? []).toEqual([]);
 });
 
 test("a class that already started, or an impossible date, can't be booked", async () => {

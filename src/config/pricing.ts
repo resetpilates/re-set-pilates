@@ -22,6 +22,11 @@ import { siteConfig } from "./site";
 export type ClassKind = "reformer" | "mat";
 export const classKinds: ClassKind[] = ["reformer", "mat"];
 export const isClassKind = (v: unknown): v is ClassKind => v === "reformer" || v === "mat";
+/** Kinds whose classes are not running yet (owner, 21 Dec 2026: Mat is "coming soon"). Their prices are shown, but nothing can
+ *  be bought: the price list sends to the request form, the checkout page and the Worker refuse. Empty the list when Mat opens
+ *  (and drop `comingSoon` in config/services.ts and the "(coming soon)" labels in en.ts / he.ts). */
+export const comingSoonKinds: ClassKind[] = ["mat"];
+export const kindOnSale = (k: ClassKind | null | undefined) => !k || !comingSoonKinds.includes(k);
 
 export interface PricingItem {
   id: string;

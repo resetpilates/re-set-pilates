@@ -4,7 +4,7 @@
 //   /api/studio/*      Orit's command center (worker/studio.ts): passcode sign-in, one Airtable snapshot, three small edits
 //   /go/<slug>         short links for flyers and QR codes
 //   pages              link-preview and search tags per language and page (see run_worker_first in wrangler.jsonc)
-import { planById, priceFor } from "../src/config/pricing";
+import { kindOnSale, planById, priceFor } from "../src/config/pricing";
 import { isTodo, mapsLink, siteConfig } from "../src/config/site";
 import { withPreview } from "./preview";
 import type {
@@ -454,6 +454,7 @@ const handlers: Record<RelayEvent, Handler> = {
     const orderId = isReceiptNumber(m.orderId) ? m.orderId : undefined;
     const p = await planByWebsiteId(at, text(m.planId, 12, true));
     const kind = oneOf(m.kind, ["reformer", "mat"] as const);
+    if (!kindOnSale(kind)) throw new BadRequest("not on sale yet"); // Mat is coming soon: no plan can be bought for it
     // Airtable lists the Reformer price. Mat is ₪5 a class less, taken from the site's own price list so the two never drift.
     const local = planById(p.websiteId);
     const matOff = kind === "mat" && local ? priceFor(local, "reformer") - priceFor(local, "mat") : 0;
