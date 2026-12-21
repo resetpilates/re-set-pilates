@@ -590,3 +590,90 @@ test("member-photo saves one photo on the member's row, replaces it, removes it,
   // Other forms keep their small limit
   expect((await call("lead", { lang: "he", contact: maya, interest: "reformer", consent: false, note: "x".repeat(9000) })).status).toBe(413);
 });
+
+// ---- Plan allowance, double booking and confirmation (paid plans) ----
+const S_ = F.memberships;
+const B_ = F.bookings;
+/** Maya with an Active membership on `plan` (a Plans & Prices row) and the given extra membership fields. */
+async function activeMember(plan: { id: string }, extra: Record<string, unknown> = {}) {
+  await call("lead", { lang: "he", contact: maya, interest: "reformer", prefTime: "Evening", consent: false });
+  const member = db[T.members][0];
+  db[T.memberships] = [{ id: "recMembBBBBBBBBBB", fields: { [S_.member]: [member.id], [S_.plan]: [plan.id], [S_.status]: "Active", [S_.start]: `${Y - 1}-12-01`, [S_.renews]: `${Y + 1}-01-01`, [S_.name]: "Maya Test · plan", ...extra } }];
+  member.fields[F.members.memberships] = ["recMembBBBBBBBBBB"];
+  member.fields[F.members.bookings] = [];
+  return member;
+}
+/** A booking row already on the membership, as the studio's table would hold it. */
+function onPlan(member: { fields: Record<string, unknown> }, date: string, status = "Booked") {
+  const r = { id: `recBook${String(++n).padStart(10, "0")}`, fields: { [B_.member]: [], [B_.membership]: ["recMembBBBBBBBBBB"], [B_.slotId]: `reformer_${date}_0800`, [B_.status]: status } };
+  (db[T.bookings] ??= []).push(r);
+  (member.fields[F.members.bookings] as string[]).push(r.id);
+  return r;
+}
+const bookOn = (date: string, time = "18:00") => call("booking", { lang: "he", contact: maya, slot: { ...slot, date, time }, bed: null });
+const errorOf = async (r: Response) => ((await r.json()) as { error?: string }).error;
+
+test("the same class can't be booked twice by one person: the second request gets the booking they have", async () => {
+  await call("lead", { lang: "he", contact: maya, interest: "reformer", prefTime: "Evening", consent: false });
+  const first = await (await bookOn(`${Y}-10-20`)).json() as { id: string };
+  db[T.members][0].fields[F.members.bookings] = [first.id];
+  const again = (await (await bookOn(`${Y}-10-20`)).json()) as { id: string; duplicate?: boolean };
+  expect(again).toMatchObject({ id: first.id, duplicate: true });
+  expect(db[T.bookings].filter((r) => r.fields[B_.slotId] === `reformer_${Y}-10-20_1800`).length).toBe(1);
+});
+
+test("a weekly membership is never booked past its weekly allowance; carried classes cover extra ones", async () => {
+  const member = await activeMember(PLAN); // m3x: 3 a week
+  // Sunday 18 Oct (next year) week: three classes already on the plan
+  const week = [`${Y}-10-18`, `${Y}-10-19`, `${Y}-10-20`].map((d) => onPlan(member, d));
+  const fourth = await bookOn(`${Y}-10-21`);
+  expect(fourth.status).toBe(409);
+  expect(await errorOf(fourth)).toBe("plan limit");
+  // another week is fine; a class cancelled in time gives the place back
+  expect((await bookOn(`${Y}-10-27`)).status).toBe(200);
+  week[0].fields[B_.status] = "Cancelled on time";
+  expect((await bookOn(`${Y}-10-21`, "09:00")).status).toBe(200);
+});
+
+test("carried-over classes let a membership go one class past the weekly allowance, once", async () => {
+  const member = await activeMember(PLAN, { [S_.name]: "Maya Test · 3× per week · +1 carried over" });
+  [`${Y}-10-18`, `${Y}-10-19`, `${Y}-10-20`].forEach((d) => onPlan(member, d));
+  expect((await bookOn(`${Y}-10-21`)).status).toBe(200);
+  const r = db[T.bookings].at(-1)!;
+  (member.fields[F.members.bookings] as string[]).push(r.id);
+  expect(await errorOf(await bookOn(`${Y}-10-22`))).toBe("plan limit");
+});
+
+test("a pass is never booked past its classes (with carried ones); attended and late-cancelled classes count", async () => {
+  const member = await activeMember(PASS, { [S_.name]: "Maya Test · 10 sessions · +2 carried over" }); // 10 + 2
+  for (let i = 0; i < 12; i++) onPlan(member, `${Y}-09-${String(i + 1).padStart(2, "0")}`, i % 3 === 0 ? "Attended" : i % 3 === 1 ? "Late cancel" : "Booked");
+  expect(await errorOf(await bookOn(`${Y}-10-20`))).toBe("plan limit");
+  // one cancelled in time frees a class
+  db[T.bookings][0].fields[B_.status] = "Cancelled on time";
+  expect((await bookOn(`${Y}-10-20`)).status).toBe(200);
+});
+
+test("a membership that has ended and does not renew takes no more classes; one that renews does", async () => {
+  await activeMember(PLAN, { [S_.renews]: `${Y}-10-01` });
+  expect(await errorOf(await bookOn(`${Y}-10-20`))).toBe("plan limit");
+  db[T.memberships][0].fields[S_.autoRenew] = true;
+  expect((await bookOn(`${Y}-10-20`)).status).toBe(200);
+});
+
+test("when the studio confirms the plan, the classes held while payment was pending become Booked on it", async () => {
+  await call("launch-waitlist", { lang: "he", contact: maya, classType: "Reformer", prefTime: "Adult morning", source: "Booking", planId: "m3x", consent: false });
+  const member = db[T.members][0];
+  await call("booking", { lang: "he", contact: maya, slot, bed: 0, held: true });
+  const held = db[T.bookings].at(-1)!;
+  expect(held.fields[B_.status]).toBe("Held");
+  member.fields[F.members.bookings] = [held.id];
+  const ask = { lang: "he", phone: "050-123-4567", lastName: "Test", planId: "m3x" };
+  // not paid yet: nothing changes
+  await call("plan-status", ask);
+  expect(held.fields[B_.status]).toBe("Held");
+  db[T.memberships] = [{ id: "recMembCCCCCCCCCC", fields: { [S_.member]: [member.id], [S_.plan]: [PLAN.id], [S_.status]: "Active", [S_.start]: `${Y - 1}-12-15`, [S_.renews]: `${Y}-12-15` } }];
+  member.fields[F.members.memberships] = ["recMembCCCCCCCCCC"];
+  await call("plan-status", ask);
+  expect(held.fields[B_.status]).toBe("Booked");
+  expect(held.fields[B_.membership]).toEqual(["recMembCCCCCCCCCC"]);
+});

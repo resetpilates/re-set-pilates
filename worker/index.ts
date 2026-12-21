@@ -332,6 +332,61 @@ async function activeMembership(at: Airtable, member: AirRecord): Promise<string
   return rows[0]?.id;
 }
 
+/** The member's own booking rows (their newest 100), read through the Members → Bookings link. */
+async function memberBookings(at: Airtable, member: AirRecord): Promise<AirRecord[]> {
+  const ids = linkIds(member.fields[F.members.bookings]).slice(-100); // newest links are last
+  if (!ids.length) return [];
+  return at.find(T.bookings, `OR(${ids.map((id) => `RECORD_ID()=${q(id)}`).join(",")})`, ids.length);
+}
+
+/** A booking that used a class: anything but a cancellation made in time (Booked, Held, Attended, No-show, Late cancel). */
+const usesClass = (r: AirRecord) => {
+  const st = String(r.fields[F.bookings.status] ?? "");
+  return st !== "" && st !== "Cancelled on time";
+};
+
+/** Sunday that starts the studio week of a YYYY-MM-DD date (Israeli week, Sunday to Saturday), as YYYY-MM-DD. */
+function weekStartOf(isoDate: string): string {
+  const [y, m, d] = isoDate.split("-").map(Number);
+  const day = new Date(Date.UTC(y, m - 1, d));
+  return addDays(isoDate, -day.getUTCDay());
+}
+const slotDate = (slotId: string) => slotId.split("_")[1] ?? "";
+
+/**
+ * Would booking `s` take the member past their Active membership? Passes: classes used against the pass (its
+ * sessions, plus bonus and classes carried over from the previous plan) — a pass bought with carried classes says
+ * "+N carried over" in its name. Monthly plans: the weekly allowance, with carried classes covering extra classes in
+ * any week. Unlimited: never. A membership that has ended and does not renew takes no more bookings.
+ */
+async function overAllowance(at: Airtable, membershipId: string, bookings: AirRecord[], s: SlotRef): Promise<boolean> {
+  const S = F.memberships;
+  const ms = await at.get(T.memberships, membershipId);
+  const [planRec] = linkIds(ms.fields[S.plan]);
+  if (!planRec) return false;
+  const local = planById(String((await at.get(T.plans, planRec)).fields[F.plans.websiteId] ?? ""));
+  if (!local) return false;
+  const renews = String(ms.fields[S.renews] ?? "");
+  if (renews && s.date >= renews && ms.fields[S.autoRenew] !== true) return true;
+  const carried = Number(/\+(\d+) carried over/.exec(String(ms.fields[S.name] ?? ""))?.[1] ?? 0);
+  const used = bookings.filter((r) => linkIds(r.fields[F.bookings.membership]).includes(membershipId) && usesClass(r) && r.fields[F.bookings.slotId] !== s.slotId);
+  if (local.billingType !== "monthly") {
+    const cap = (local.sessions ?? 0) + Number(ms.fields[S.bonus] ?? 0) + carried;
+    return used.length >= cap;
+  }
+  if (local.perWeek === "unlimited" || typeof local.perWeek !== "number") return false;
+  const cap = local.perWeek;
+  const perWeek = new Map<string, number>();
+  for (const r of used) {
+    const w = weekStartOf(slotDate(String(r.fields[F.bookings.slotId] ?? "")));
+    perWeek.set(w, (perWeek.get(w) ?? 0) + 1);
+  }
+  if ((perWeek.get(weekStartOf(s.date)) ?? 0) < cap) return false;
+  let overflow = 0; // carried classes already spent above the weekly allowance
+  perWeek.forEach((n) => (overflow += Math.max(0, n - cap)));
+  return overflow >= carried;
+}
+
 async function planByWebsiteId(at: Airtable, planId: string) {
   const P = F.plans;
   if (!/^[a-z0-9]{2,12}$/.test(planId)) throw new BadRequest("bad plan");
@@ -527,18 +582,24 @@ const handlers: Record<RelayEvent, Handler> = {
     const s = slot(m.slot);
     const B = F.bookings;
     let bed = typeof m.bed === "number" && m.bed >= 0 && m.bed < 5 ? String(m.bed + 1) : "Any";
+    const member = await upsertMember(at, c, { lang: lang(m.lang), attribution: attribution(m.attribution) });
+    const mine = await memberBookings(at, member);
+    // The same person can't hold two beds in one class: a repeat (second phone, double tap, outbox retry) gets the booking they have
+    const already = mine.find((r) => r.fields[B.slotId] === s.slotId && (r.fields[B.status] === "Booked" || r.fields[B.status] === "Held"));
+    if (already) return { ok: true, id: already.id, duplicate: true };
     // A full class can't take another booking; a bed someone else already holds becomes "any free bed"
     const taken = await at.find(T.bookings, `AND(${ACTIVE_BOOKING}, {${B.slotId}}=${q(s.slotId)})`, 20);
     if (s.capacity && taken.length >= s.capacity) throw new Conflict("full");
     if (bed !== "Any" && taken.some((r) => String(r.fields[B.bed] ?? "") === bed)) bed = "Any";
-    const member = await upsertMember(at, c, { lang: lang(m.lang), attribution: attribution(m.attribution) });
     // Before payment, one held class at a time per person, whichever phone or browser they book from
     if (m.held && (await heldElsewhere(at, member, s.slotId))) throw new Conflict("held limit");
     // The free trial is one per person, whichever phone or browser they book from
     const trial = m.trial === true && !m.held;
     if (trial && (await trialUsed(at, member))) throw new Conflict("trial used");
-    const klass = await findOrCreateClass(at, s);
     const membership = await activeMembership(at, member);
+    // A paid plan is never booked past its allowance (weekly cap, pass balance, end date), from any phone or browser
+    if (membership && !m.held && !trial && (await overAllowance(at, membership, mine, s))) throw new Conflict("plan limit");
+    const klass = await findOrCreateClass(at, s);
     const booking = await at.create(T.bookings, {
       [B.name]: `${fullName(c)} · ${slotLabel(s)}`,
       [B.member]: [member.id],
@@ -699,6 +760,11 @@ const handlers: Record<RelayEvent, Handler> = {
       .filter((r) => r.fields[S.status] === "Active" && linkIds(r.fields[S.plan]).includes(p.plan.id))
       .sort((a, z) => String(z.fields[S.start] ?? "").localeCompare(String(a.fields[S.start] ?? "")))[0];
     if (!ms) return { ok: true };
+    // Payment taken: the beds this person held while it was pending become paid bookings on the membership
+    const B = F.bookings;
+    for (const r of await memberBookings(at, member)) {
+      if (r.fields[B.status] === "Held") await at.update(T.bookings, r.id, { [B.status]: "Booked", [B.membership]: [ms.id] });
+    }
     return { ok: true, membership: { id: ms.id, until: String(ms.fields[S.renews] ?? ""), autoRenew: ms.fields[S.autoRenew] === true } };
   },
 

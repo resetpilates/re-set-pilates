@@ -172,7 +172,9 @@ export function Checkout() {
       validUntil: planEnd(plan, new Date().toISOString()),
     });
     store.addReceipt({ ...receipt, link: r.receiptUrl, sentVia: r.sentVia });
-    store.setPlan(plan.id, kind, carry);
+    // Paid at the provider's page: the plan works right away but stays "payment being confirmed" until the studio's
+    // record is Active (the plan-status sync then makes its held classes Booked and this receipt paid).
+    store.setPlan(plan.id, kind, carry, true, no);
     store.setRenewal(monthly && x.autoRenew, r.id);
     if (store.reminders) systemNotice(t.receipt.notice.replace("{no}", no), t.receipt.noticeSub, href(`receipt/${no}`));
     setReceiptNo(no);
