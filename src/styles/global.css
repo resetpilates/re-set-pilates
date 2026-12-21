@@ -3294,3 +3294,8 @@ html[lang="en"] .block--stats h2 span:last-child { font-style: italic; }
 }
 .steps--path > .step .step__n { font-variant-numeric: lining-nums; }
 @media (min-width: 900px) { .steps--path > .step .step__n { margin-inline: 0 auto; } }
+/* The three fact tiles open up (owner, 22 Dec 2026): light ivory tiles with ink text on the dark panel, like the rest of the page */
+.block--stats .facts3 > * { background: var(--hy-ivory); border: 0; border-top: 4px solid var(--hy-blush); box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22); backdrop-filter: none; -webkit-backdrop-filter: none; }
+.block--stats .facts3 > *:nth-child(2) { background: #efe6e2; }
+.block--stats .facts3 .d-sm { color: var(--hy-ink); }
+.block--stats .facts3 .small { color: rgba(63, 55, 51, 0.74); }
