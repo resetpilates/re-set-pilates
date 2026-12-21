@@ -226,7 +226,7 @@ export default function Home() {
 
       {/* Why */}
       <section className="section">
-        <div className="wrap block tone-raise block--sketch">
+        <div className="wrap block tone-raise block--sketch block--stats">
           <ReformerTopArt className="sketch sketch--small sketch--top" />
           <Reveal>
             <h2 className="display d-lg">
@@ -256,7 +256,7 @@ export default function Home() {
               <p className="eyebrow">{t.home.newHereEyebrow}</p>
               <h2 className="display d-lg">{t.home.newHereTitle}</h2>
             </Reveal>
-            <ol className="steps">
+            <ol className="steps steps--path">
               {t.home.firstSteps.map((st, i) => (
                 <Reveal as="li" key={st.t} delay={i * 90} className="step">
                   <span className="step__n">{i + 1}</span>
