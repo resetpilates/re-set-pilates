@@ -64,7 +64,7 @@ export const siteConfig = {
   },
   flags: {
     // Launch pricing overlay (never overwrites the core pricing model). Off: the price list carries no overlay
-    // any more, a class is never under ₪50 (see PRICE_FLOOR in pricing.ts).
+    // any more, a class is never under PRICE_FLOOR in pricing.ts.
     launchPricing: false,
     // Prototype: show unapproved prices with a "pending approval" marker.
     showUnapprovedPrices: true,

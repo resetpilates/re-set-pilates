@@ -1,20 +1,20 @@
 /**
  * PRICE LIST — single source of truth for the whole site (pricing page, Home cards, checkout, receipts, chat, schema.org).
- * Owner's rules (7 Nov 2026):
+ * Owner's price list (21 Dec 2026), replacing the 7 Nov 2026 ladder:
  *
- *   A Reformer class is never cheaper than ₪50 and a single class is ₪60. The per-class price steps down with the number of
- *   classes in the plan, the same ladder for monthly plans and passes (so 8 classes a month and a 10-pass sit next to each other):
- *     4–5 classes ₪60 · 8 classes ₪58 · 10–12 classes ₪55 · 15–16 classes ₪50
- *     Monthly (valid one month):  1×/wk 4 classes ₪240 · 2×/wk 8 ₪465 · 3×/wk 12 ₪660 · 4×/wk 16 ₪800 · Unlimited ₪1000
- *     Passes  (valid two months): 5 = ₪300 · 10 = ₪550 · 15 = ₪750
- *   Mat Pilates is ₪5 a class less than Reformer on every plan (single ₪55, passes ₪275 / ₪500 / ₪675, monthly ₪220 / ₪425 / ₪600 /
- *   ₪720, unlimited ₪900): see `priceFor`. The list below is the Reformer price; Mat is derived, never typed in twice.
+ *   A single Reformer class is ₪60. Every plan brings the class price down, monthly plans more than passes:
+ *     Passes  (valid two months): 5 classes ₪285 (₪57 a class) · 10 ₪550 (₪55) · 15 ₪750 (₪50)
+ *     Monthly (valid one month):  1×/wk 4 classes ₪220 (₪55) · 2×/wk 8 ₪424 (₪53) · 3×/wk 12 ₪588 (₪49) · 4×/wk 16 ₪750 (₪47)
+ *                                 · Unlimited ₪900
+ *   The cheapest Reformer class on any plan is ₪47 (16 a month, ₪46.875 exactly): `PRICE_FLOOR`.
+ *   Mat Pilates is ₪5 a class less than Reformer on every plan (single ₪55, passes ₪260 / ₪500 / ₪675, monthly ₪200 / ₪384 /
+ *   ₪528 / ₪670, unlimited ₪800): see `priceFor`. The list below is the Reformer price; Mat is derived, never typed in twice.
  *   Teens and active-duty soldiers never pay more than ₪50 a class, single or with a plan: teens ₪200/month (4 classes), single ₪50.
- *   Closed groups: private group ₪375, event package ₪750 (`packages.ts`). Gift cards sell the Reformer passes (₪300 / ₪550 / ₪750).
+ *   Closed groups: private group ₪375, event package ₪750 (`packages.ts`). Gift cards sell the Reformer passes (₪285 / ₪550 / ₪750).
  *
- * There is no launch overlay any more (it took a class under the floor): `launchPrice` / `bonusSessions` stay supported by the
- * code but no item carries them, and `siteConfig.flags.launchPricing` is off. The Worker charges what Airtable *Plans & Prices*
- * says, so that table must carry the same numbers (see LAUNCH-CHECKLIST.md "Pricing").
+ * There is no launch overlay any more: `launchPrice` / `bonusSessions` stay supported by the code but no item carries them, and
+ * `siteConfig.flags.launchPricing` is off. The Worker charges what Airtable *Plans & Prices* says, so that table must carry the
+ * same numbers (see LAUNCH-CHECKLIST.md "Pricing").
  */
 import { siteConfig } from "./site";
 
@@ -46,8 +46,8 @@ export interface PricingItem {
   approved: boolean; // false => shown with a "pending approval" note (or hidden)
 }
 
-/** A Reformer class never costs less than this, on any plan, for anyone (owner's rule). The tests pin every plan to it. */
-export const PRICE_FLOOR = 50;
+/** The cheapest a Reformer class gets on any plan (16 classes a month, owner 21 Dec 2026). The tests pin every plan to it. */
+export const PRICE_FLOOR = 47;
 /** Mat Pilates is this much less than Reformer, per class, on every general plan (owner, 7 Nov 2026). Unlimited: 20 classes' worth. */
 export const MAT_OFF_PER_CLASS = 5;
 export const MAT_OFF_UNLIMITED = 100;
@@ -64,12 +64,12 @@ export const introOffer = { classes: 3, price: 100, currency: "ILS", endsOn: "20
 
 export const pricing: { memberships: PricingItem[]; passes: PricingItem[] } = {
   memberships: [
-    // 4 classes a month per weekly slot: ₪60 → ₪58 → ₪55 → ₪50 a class (same ladder as the passes), then Unlimited.
-    { id: "m1x", tone: "cream", billingType: "monthly", perWeek: 1, price: 240, currency: "ILS", validityMonths: 1, active: true, approved: true },
-    { id: "m2x", tone: "sand", billingType: "monthly", perWeek: 2, price: 465, currency: "ILS", validityMonths: 1, active: true, approved: true },
-    { id: "m3x", tone: "sand", billingType: "monthly", perWeek: 3, price: 660, currency: "ILS", validityMonths: 1, popular: true, active: true, approved: true },
-    { id: "m4x", tone: "ink", billingType: "monthly", perWeek: 4, price: 800, currency: "ILS", validityMonths: 1, active: true, approved: true },
-    { id: "munl", tone: "ink", billingType: "monthly", perWeek: "unlimited", price: 1000, currency: "ILS", validityMonths: 1, active: true, approved: true },
+    // 4 classes a month per weekly slot: ₪55 → ₪53 → ₪49 → ₪47 a class, then Unlimited (owner, 21 Dec 2026).
+    { id: "m1x", tone: "cream", billingType: "monthly", perWeek: 1, price: 220, currency: "ILS", validityMonths: 1, active: true, approved: true },
+    { id: "m2x", tone: "sand", billingType: "monthly", perWeek: 2, price: 424, currency: "ILS", validityMonths: 1, active: true, approved: true },
+    { id: "m3x", tone: "sand", billingType: "monthly", perWeek: 3, price: 588, currency: "ILS", validityMonths: 1, popular: true, active: true, approved: true },
+    { id: "m4x", tone: "ink", billingType: "monthly", perWeek: 4, price: 750, currency: "ILS", validityMonths: 1, active: true, approved: true },
+    { id: "munl", tone: "ink", billingType: "monthly", perWeek: "unlimited", price: 900, currency: "ILS", validityMonths: 1, active: true, approved: true },
     // Teens (girls 12-17): once a week, 4 sessions a month, up to 5 girls, ₪50 a class (the teens / soldiers rate).
     { id: "teens", track: "teens", tone: "cream", billingType: "monthly", perWeek: 1, price: 200, currency: "ILS", validityMonths: 1, active: true, approved: true },
   ],
@@ -78,7 +78,7 @@ export const pricing: { memberships: PricingItem[]; passes: PricingItem[] } = {
     { id: "single", tone: "cream", billingType: "pass", sessions: 1, price: 60, currency: "ILS", validityMonths: 1, active: true, approved: true },
     // One class for the teens group (Airtable row `tsingle`).
     { id: "tsingle", track: "teens", tone: "cream", billingType: "pass", sessions: 1, price: 50, currency: "ILS", validityMonths: 1, active: true, approved: true },
-    { id: "p5", tone: "cream", billingType: "pass", sessions: 5, price: 300, currency: "ILS", validityMonths: 2, active: true, approved: true },
+    { id: "p5", tone: "cream", billingType: "pass", sessions: 5, price: 285, currency: "ILS", validityMonths: 2, active: true, approved: true },
     { id: "p10", tone: "sand", billingType: "pass", sessions: 10, price: 550, currency: "ILS", validityMonths: 2, popular: true, active: true, approved: true },
     { id: "p15", tone: "ink", billingType: "pass", sessions: 15, price: 750, currency: "ILS", validityMonths: 2, active: true, approved: true },
   ],
@@ -107,7 +107,7 @@ export const priceFor = (p: PricingItem, kind?: ClassKind | null, launch = siteC
   const n = planClasses(p, launch);
   return base - (n === null ? MAT_OFF_UNLIMITED : n * MAT_OFF_PER_CLASS);
 };
-/** What one class costs inside a plan (₪, rounded), e.g. 5-pass ₪60, 15-pass ₪50, Mat 15-pass ₪45. null = unlimited. */
+/** What one class costs inside a plan (₪, rounded), e.g. 5-pass ₪57, 15-pass ₪50, Mat 15-pass ₪45. null = unlimited. */
 export const perClass = (p: PricingItem, launch = siteConfig.flags.launchPricing, kind?: ClassKind | null): number | null => {
   const n = planClasses(p, launch);
   if (!n) return null;
@@ -119,7 +119,7 @@ const bestPerClass = (plans: PricingItem[], launch: boolean, kind?: ClassKind | 
 
 /**
  * Class-price strip (schedule, class rows, service pages): what one class costs on its own and, at best, with a plan.
- * Reformer: single ₪60, with a plan from ₪50 (15-pass). Mat: ₪55 / from ₪45. Teens and soldiers: ₪50 either way.
+ * Reformer: single ₪60, with a plan from ₪47 (16 a month). Mat: ₪55 / from ₪42. Teens and soldiers: ₪50 either way.
  * The "with a plan" figure is derived from the price list above so it can never drift from it.
  */
 export const classPrices = (who: "adult" | "teen", launch = siteConfig.flags.launchPricing, kind: ClassKind | null = "reformer") =>

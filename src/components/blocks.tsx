@@ -9,7 +9,7 @@ import { isTodo, mapsEmbedSrc, siteConfig } from "../config/site";
 import { reviews, roster, type Person } from "../config/team";
 import type { Content } from "../content/en";
 import { track } from "../lib/analytics";
-import { bookingProvider, fromISO, hasClasses, toISO, upcomingDays, type BookableService, type ClassSlot } from "../lib/booking";
+import { bookingProvider, fromISO, hasClasses, showsDay, toISO, upcomingDays, type BookableService, type ClassSlot } from "../lib/booking";
 import { useI18n } from "../lib/i18n";
 import type { PlanUsage } from "../lib/plan";
 import { relay } from "../lib/relay";
@@ -691,7 +691,7 @@ export function ScheduleBoard() {
   const { t, href } = useI18n();
   const [params, setParams] = useSearchParams();
   const service: BookableService = params.get("service") === "mat" && hasClasses("mat") ? "mat" : "reformer";
-  const days = upcomingDays(14); // two weeks ahead
+  const days = upcomingDays(16).filter(showsDay); // about two weeks ahead, without Friday and Saturday while they have no classes
   // Default to the first day that still has classes (today may already be over).
   const [firstOpen, setFirstOpen] = useState(toISO(days[0]));
   // A shared or bookmarked link with a past ?date= falls back to the first open day.
