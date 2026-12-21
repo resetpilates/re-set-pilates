@@ -1,7 +1,8 @@
 // Google Analytics 4, loaded straight from the site. Events go through track(); page
 // views are sent by <PageViews /> in App.tsx on every route change, because the app changes pages
-// without reloading. Google Tag Manager loads alongside for other tags (Meta, Google Ads…) and gets every
-// track() event as a dataLayer event; GA4 itself is not in the container, so nothing counts twice.
+// without reloading. Google Tag Manager loads alongside for the ad pixels (Meta, Google Ads, TikTok) on its
+// own data layer, `gtmDataLayer`, so GA4's gtag commands never reach it: it gets one `virtual_page_view` per
+// public page and one event per track() call, nothing else (setup and triggers: TAG-MANAGER.md).
 // Orit's studio hub (/he/studio, /en/studio) is never measured: neither script loads when she opens it
 // directly, and no page view or event is sent while she is in it.
 import { TODO, siteConfig } from "../config/site";
@@ -77,40 +78,77 @@ export function loadAnalytics(pathname: string): void {
   document.head.appendChild(s);
 }
 
-/** One page view per route change. Nothing is sent for the studio hub. */
+/** One page view per route change, to GA4 and to Tag Manager. Nothing is sent for the studio hub. */
 export function pageView(pathname: string): void {
-  if (!loaded || isStudioPath(pathname)) return;
-  (window as W).gtag?.("event", "page_view", {
+  if (isStudioPath(pathname)) return;
+  const page = {
     page_path: pathname,
     page_location: location.href,
     page_title: document.title,
     page_language: document.documentElement.lang,
-  });
+  };
+  // Tag Manager's page trigger: use this, never "History Change" (that one also fires inside the studio hub).
+  gtmPush({ event: "virtual_page_view", ...page });
+  if (loaded) (window as W).gtag?.("event", "page_view", page);
 }
+
+/**
+ * Never sent to Tag Manager, so never to an ad pixel (Meta, Google Ads, TikTok): anything about a visitor's
+ * health, body or training profile, and the chat (its topic can be a health question). Ad platforms forbid
+ * health data and Israeli privacy law treats it as sensitive.
+ */
+export const NOT_FOR_AD_PIXELS: ReadonlySet<AnalyticsEvent> = new Set<AnalyticsEvent>([
+  "health_declared",
+  "progress_view",
+  "onboarding_step",
+  "onboarding_complete",
+  "checkin_submit",
+  "milestone_earned",
+  "progress_export",
+  "recommendation_view",
+  "chat_open",
+  "chat_question",
+]);
 
 export function track(event: AnalyticsEvent, params: Params = {}) {
   if (import.meta.env.DEV) console.debug("[analytics]", event, params);
   if (isStudioPath(location.pathname)) return;
-  // Tag Manager reads plain { event } objects from dataLayer (gtag's own pushes are not GTM events).
-  if (tagManagerLoaded) (window as W).dataLayer!.push({ event, ...params });
+  if (!NOT_FOR_AD_PIXELS.has(event)) gtmPush({ event, ...params });
   if (loaded) (window as W).gtag?.("event", event, params);
 }
 
 /**
- * Google Tag Manager. The standard snippet, run from our own bundle rather than inline in index.html,
- * so the strict CSP in public/_headers stays free of 'unsafe-inline'. Production only, never the studio hub.
- * In-app page changes reach GTM through its built-in "History Change" trigger.
+ * Google Tag Manager, for the ad pixels. The standard snippet, run from our own bundle rather than inline in
+ * index.html, so the strict CSP in public/_headers stays free of 'unsafe-inline'. Production only, never the
+ * studio hub.
+ * - Own data layer (`gtmDataLayer`, the snippet's `l=` option): GA4's gtag commands on `dataLayer` never reach
+ *   the container, so no GA4 call can fire a Tag Manager trigger or be counted twice.
+ * - Loads after the page has finished loading, when the browser is idle (owner, 21 Dec 2026), so it never
+ *   competes with the first screen on a phone. Events from before that wait in the data layer and are
+ *   processed in order once it arrives; a visitor who leaves in the first seconds is not seen by the pixels.
  */
-let tagManagerLoaded = false;
+const GTM_LAYER = "gtmDataLayer";
+let tagManagerOn = false;
+
+function gtmPush(entry: Record<string, unknown>): void {
+  if (tagManagerOn) ((window as unknown as Record<string, unknown[]>)[GTM_LAYER]).push(entry);
+}
+
 export function loadTagManager(): void {
   const id = siteConfig.analytics.gtmContainerId;
-  if (tagManagerLoaded || !import.meta.env.PROD || !id || isStudioPath(location.pathname)) return;
-  tagManagerLoaded = true;
-  const w = window as W;
-  w.dataLayer = w.dataLayer ?? [];
-  w.dataLayer.push({ "gtm.start": Date.now(), event: "gtm.js" });
-  const s = document.createElement("script");
-  s.async = true;
-  s.src = `https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(id)}`;
-  document.head.appendChild(s);
+  if (tagManagerOn || !import.meta.env.PROD || !id || isStudioPath(location.pathname)) return;
+  tagManagerOn = true;
+  const w = window as unknown as Record<string, unknown[]>;
+  w[GTM_LAYER] = w[GTM_LAYER] ?? [];
+  w[GTM_LAYER].push({ "gtm.start": Date.now(), event: "gtm.js" });
+  const inject = () => {
+    const s = document.createElement("script");
+    s.async = true;
+    s.src = `https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(id)}&l=${GTM_LAYER}`;
+    document.head.appendChild(s);
+  };
+  const whenIdle = () =>
+    "requestIdleCallback" in window ? requestIdleCallback(inject, { timeout: 3000 }) : setTimeout(inject, 200);
+  if (document.readyState === "complete") whenIdle();
+  else addEventListener("load", whenIdle, { once: true });
 }

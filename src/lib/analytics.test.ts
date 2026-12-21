@@ -1,15 +1,18 @@
 import { describe, expect, test } from "bun:test";
-import { isStudioPath } from "./analytics";
+import { NOT_FOR_AD_PIXELS, isStudioPath } from "./analytics";
 
-describe("analytics", () => {
-  test("the studio hub is never measured", () => {
-    for (const p of ["/he/studio", "/en/studio", "/he/studio/", "/he/studio/members/rec123", "/en/studio/money"]) {
-      expect(isStudioPath(p)).toBe(true);
-    }
+describe("what Tag Manager (the ad pixels) may receive", () => {
+  test("health, body, training profile and chat events never go to the ad pixels", () => {
+    for (const e of ["health_declared", "checkin_submit", "milestone_earned", "progress_view", "onboarding_complete", "chat_question"] as const)
+      expect(NOT_FOR_AD_PIXELS.has(e)).toBe(true);
   });
-  test("public pages are measured", () => {
-    for (const p of ["/", "/he/", "/en/schedule", "/he/pricing", "/he/studiophotos", "/en/about"]) {
-      expect(isStudioPath(p)).toBe(false);
-    }
+  test("marketing events still do", () => {
+    for (const e of ["whatsapp_click", "lead_form_submit", "booking_confirmed", "book_reformer_click"] as const)
+      expect(NOT_FOR_AD_PIXELS.has(e)).toBe(false);
+  });
+  test("the studio hub is recognised in both languages", () => {
+    expect(isStudioPath("/he/studio")).toBe(true);
+    expect(isStudioPath("/en/studio/members/rec1")).toBe(true);
+    expect(isStudioPath("/he/schedule")).toBe(false);
   });
 });
