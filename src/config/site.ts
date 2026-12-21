@@ -66,6 +66,10 @@ export const siteConfig = {
     // Launch pricing overlay (never overwrites the core pricing model). Off: the price list carries no overlay
     // any more, a class is never under PRICE_FLOOR in pricing.ts.
     launchPricing: false,
+    // Prices on the public site. Off (owner, 21 Dec 2026: "don't post prices just yet"): every price the
+    // visitor would see reads "Price on request" with a WhatsApp / contact link instead. Checkout still records
+    // the real price on the lead, and the year-end intro offer (config/promo.ts) keeps its own dates.
+    showPrices: false,
     // Prototype: show unapproved prices with a "pending approval" marker.
     showUnapprovedPrices: true,
     // Prototype: member/visitor switch on the profile screen. Remove in production.

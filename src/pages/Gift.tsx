@@ -22,7 +22,7 @@ export default function Gift() {
   const passes = pricing.passes.filter((p) => (p.sessions ?? 0) > 1 && pricesVisible(p));
   const live = siteConfig.flags.paymentsLive;
   const [choice, setChoice] = useState<string>(passes[0]?.id ?? "custom");
-  const [amount, setAmount] = useState(passes[0] ? effectivePrice(passes[0]) : 0);
+  const [amount, setAmount] = useState(siteConfig.flags.showPrices && passes[0] ? effectivePrice(passes[0]) : 300);
   const [to, setTo] = useState("");
   const [from, setFrom] = useState("");
   const [note, setNote] = useState("");
@@ -97,10 +97,15 @@ export default function Gift() {
             <div className="gift-card" aria-label={t.gift.preview}>
               <div className="gift-card__top">
                 <Logo />
-                <span className="gift-card__amount">
-                  <small>₪</small>
-                  {value || 0}
-                </span>
+                {pass && !siteConfig.flags.showPrices ? (
+                  // Prices off: a pass shows its name, never its price
+                  <span className="gift-card__amount gift-card__amount--name">{label}</span>
+                ) : (
+                  <span className="gift-card__amount">
+                    <small>₪</small>
+                    {value || 0}
+                  </span>
+                )}
               </div>
               <span className="gift-card__chip" aria-hidden />
               <div className="gift-card__bottom">

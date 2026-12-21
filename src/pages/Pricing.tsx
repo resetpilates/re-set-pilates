@@ -271,7 +271,7 @@ export function Checkout() {
             {hold === "limit" && <p className="small hi">{t.launchWaitlist.holdLimit}</p>}
             <HealthNextStep profile={store.profile} next={next ? `class/${next}` : undefined} />
             <p className="small">
-              <b>{t.launchWaitlist.youChose}:</b> {[`${planName(plan, t, slotLabel ? null : kind)} · ₪${effectivePrice(plan, kind)}`, slotLabel].filter(Boolean).join(" · ")}
+              <b>{t.launchWaitlist.youChose}:</b> {[siteConfig.flags.showPrices ? `${planName(plan, t, slotLabel ? null : kind)} · ₪${effectivePrice(plan, kind)}` : planName(plan, t, slotLabel ? null : kind), slotLabel].filter(Boolean).join(" · ")}
             </p>
             <Link to={href("schedule")} className="btn btn--sand btn--block">
               {t.checkout.doneCta}
@@ -356,10 +356,12 @@ export function Checkout() {
               <ContactFields id="co" profile={store.profile} />
               <HeardField id="co" profile={store.profile} />
             </fieldset>
-            <div className="kv" style={{ borderBottom: 0, fontSize: 16 }}>
-              <span>{t.checkout.total}</span>
-              <span style={{ direction: "ltr" }}>₪{effectivePrice(plan, kind)}</span>
-            </div>
+            {siteConfig.flags.showPrices && (
+              <div className="kv" style={{ borderBottom: 0, fontSize: 16 }}>
+                <span>{t.checkout.total}</span>
+                <span style={{ direction: "ltr" }}>₪{effectivePrice(plan, kind)}</span>
+              </div>
+            )}
             <div className="stack gap-12">
               <p className="tiny key-terms">{keyTerms}</p>
               {monthly && (

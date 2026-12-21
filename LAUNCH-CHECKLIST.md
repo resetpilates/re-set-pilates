@@ -3,6 +3,8 @@
 Everything below works on screen as a demo. This is what each flow still needs before real customers use it.
 
 ## Pricing — the owner's price list (21 Dec 2026) is the source of truth
+
+- [ ] **Prices are hidden on the site for now** (owner, 21 Dec 2026). Visitors see "Price on request" and are asked to message the studio. To publish the prices again, set `flags.showPrices: true` in `src/config/site.ts`.
 `src/config/pricing.ts` holds the whole list and every page, the checkout, receipts, the chat and the schema.org data read from it (`src/config/pricing.test.ts` pins it to the rules below).
 
 Rules: a single class is ₪60; every plan brings the class price down, monthly plans more than passes; a Reformer class is never under ₪47 on any plan (`PRICE_FLOOR`); teens and active-duty soldiers never pay over ₪50 a class, single or with a plan.

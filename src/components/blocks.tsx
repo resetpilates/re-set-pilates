@@ -5,7 +5,7 @@ import { classPrices, generalPlans, kindOnSale, perClass, planClasses, priceFor,
 import { packages } from "../config/packages";
 import { scheduleConfig } from "../config/schedule";
 import { services, type ServiceConfig, type ServiceId } from "../config/services";
-import { isTodo, mapsEmbedSrc, siteConfig } from "../config/site";
+import { isTodo, mapsEmbedSrc, siteConfig, waLink } from "../config/site";
 import { reviews, roster, type Person } from "../config/team";
 import type { Content } from "../content/en";
 import { track } from "../lib/analytics";
@@ -291,9 +291,9 @@ export function SlotRow({ slot, index = 0, roster }: { slot: ClassSlot; index?: 
         {t.home.withInstructor} {instructorName(slot.instructorId, isHe)}
       </span>
       {freeTrial && !mine && !full && <span className="pill slot2__trial">{t.trial.tag}</span>}
-      <span className="slot2__price">
+      {siteConfig.flags.showPrices && <span className="slot2__price">
         <b>₪{classPrices("adult", undefined, slot.service).single}</b> {t.schedule.introSingle} <i aria-hidden>·</i> {t.schedule.introFrom}<b>₪{classPrices("adult", undefined, slot.service).plan}</b> {t.schedule.introPlan}
-      </span>
+      </span>}
       {beds && <BedsRow beds={beds} />}
       <span className="row between gap-12" style={{ marginTop: 6 }}>
         <span className="small muted">
@@ -369,6 +369,7 @@ export function PricingList({ next, limit, initialKind }: { next?: string; limit
     return str ? `?${str}` : "";
   };
 
+  const shown = siteConfig.flags.showPrices;
   if (![...pricing.memberships, ...pricing.passes].some(pricesVisible)) {
     return <p className="card muted">{t.pricing.hidden}</p>;
   }
@@ -385,6 +386,8 @@ export function PricingList({ next, limit, initialKind }: { next?: string; limit
       </div>
 
       {!limit && <PlanPhoto tab={tab} />}
+
+      {!shown && <PriceAsk />}
 
       {(tab === "monthly" || tab === "passes") && (
         <>
@@ -409,7 +412,7 @@ export function PricingList({ next, limit, initialKind }: { next?: string; limit
             {rows.map((p, i) => (
               <Link
                 key={p.id}
-                to={kindOnSale(kind) ? href(`checkout/${p.id}${query({ kind, next })}`) : href(`request?type=${kind}`)}
+                to={!shown ? href("contact") : kindOnSale(kind) ? href(`checkout/${p.id}${query({ kind, next })}`) : href(`request?type=${kind}`)}
                 className={`price-row ${p.popular ? "is-pop" : ""}`}
                 style={{ "--i": i } as CSSProperties}
                 onClick={() => track("membership_click", { plan: p.id, kind })}
@@ -424,18 +427,20 @@ export function PricingList({ next, limit, initialKind }: { next?: string; limit
                     {p.sessions === 1 || p.perWeek === "unlimited"
                       ? t.pricing.validMonth
                       : p.billingType === "monthly"
-                        ? `${t.pricing.validMonth} · ${t.pricing.classes.replace("{n}", String(planClasses(p, launch)))} · ₪${perClass(p, launch, kind)} ${t.pricing.perSession}`
-                        : `${t.pricing.classes.replace("{n}", String(planClasses(p, launch)))} · ₪${perClass(p, launch, kind)} ${t.pricing.perSession}${launch && p.bonusSessions ? ` · ${t.pricing.bonus}` : ""}`}
+                        ? `${t.pricing.validMonth} · ${t.pricing.classes.replace("{n}", String(planClasses(p, launch)))}${shown ? ` · ₪${perClass(p, launch, kind)} ${t.pricing.perSession}` : ""}`
+                        : `${t.pricing.classes.replace("{n}", String(planClasses(p, launch)))}${shown ? ` · ₪${perClass(p, launch, kind)} ${t.pricing.perSession}` : ""}${launch && p.bonusSessions ? ` · ${t.pricing.bonus}` : ""}`}
                   </span>
                 </span>
                 <Price amount={effectivePrice(p, kind)} was={launch && p.launchPrice ? p.price : null} />
               </Link>
             ))}
           </div>
-          <p className="tiny">
-            {t.pricing.validity} {t.pricing.concession}
-            {launch ? ` ${t.pricing.launchNote}` : ""}
-          </p>
+          {shown && (
+            <p className="tiny">
+              {t.pricing.validity} {t.pricing.concession}
+              {launch ? ` ${t.pricing.launchNote}` : ""}
+            </p>
+          )}
           {anyUnapproved && (
             <p className="small" style={{ color: "var(--accent)" }}>
               ● {t.pricing.pendingApproval}
@@ -474,22 +479,22 @@ export function TeensPlan({ plan, next, brief }: { plan: PricingItem; next?: str
   return (
     <div className="stack gap-12 list-in">
       <Link
-        to={href(`checkout/${plan.id}${next ? `?next=${next}` : ""}`)}
+        to={siteConfig.flags.showPrices ? href(`checkout/${plan.id}${next ? `?next=${next}` : ""}`) : href("contact")}
         className="price-row is-pop"
         onClick={() => track("membership_click", { plan: plan.id })}
       >
         <span className="stack gap-4" style={{ flex: 1 }}>
           <span className="row gap-8 key">{planName(plan, t)}</span>
           <span className="tiny">{t.pricing.teensNote}</span>
-          <span className="tiny">
+          {siteConfig.flags.showPrices && <span className="tiny">
             {classPrices("teen").single <= classPrices("teen").plan
               ? t.pricing.concession
               : `${t.pricing.singlePrice.replace("{price}", String(classPrices("teen").single))} · ${t.pricing.singlePlan.replace("{price}", String(classPrices("teen").plan))}`}
-          </span>
+          </span>}
         </span>
         <span className="stack" style={{ alignItems: "flex-end", gap: 2 }}>
           <Price amount={effectivePrice(plan)} />
-          <span className="tiny">{t.pricing.perMonth}</span>
+          {siteConfig.flags.showPrices && <span className="tiny">{t.pricing.perMonth}</span>}
         </span>
       </Link>
       {!brief && (
@@ -798,6 +803,25 @@ export function ScheduleBoard() {
 }
 
 /** Class prices: one class on its own against one class with a plan, adults and teens/soldiers, and the saving (when there is one). */
+/** While prices are off: a quiet card asking the visitor to message the studio for prices. */
+export function PriceAsk({ topic }: { topic?: string }) {
+  const { t, href } = useI18n();
+  return (
+    <div className="card price-ask-card stack gap-12">
+      <span className="eyebrow">{t.pricing.askTitle}</span>
+      <p className="small" style={{ margin: 0 }}>{t.pricing.askSub}</p>
+      <div className="row gap-8" style={{ flexWrap: "wrap" }}>
+        <a href={waLink(topic ? `${t.pricing.askTitle}: ${topic}` : t.pricing.askTitle)} target="_blank" rel="noreferrer" className="btn btn--primary btn--sm" onClick={() => track("whatsapp_click", { source: "price_ask", topic: topic ?? "pricing" })}>
+          {t.pricing.askWhatsApp}
+        </a>
+        <Link to={href("contact")} className="btn btn--secondary btn--sm">
+          {t.pricing.askContact}
+        </Link>
+      </div>
+    </div>
+  );
+}
+
 export function IntroPrices() {
   const { t, href } = useI18n();
   const rows: { who: "adult" | "teen"; kind: ClassKind | null; label: string }[] = [

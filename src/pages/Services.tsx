@@ -6,7 +6,7 @@ import { classPrices, teensPlan } from "../config/pricing";
 const SINGLE_CLASS = ["reformer", "mat", "teens"];
 import { serviceBySlug, services, type ServiceId } from "../config/services";
 import { packages } from "../config/packages";
-import { waLink } from "../config/site";
+import { siteConfig, waLink } from "../config/site";
 import { track } from "../lib/analytics";
 import { useI18n } from "../lib/i18n";
 import { useSeo } from "../lib/seo";
@@ -14,7 +14,7 @@ import { useSeo } from "../lib/seo";
 /** The price line a service shows on its card and page: single class and plan price, a group package price, or "price on request". */
 function ServicePrice({ id }: { id: ServiceId }) {
   const { t } = useI18n();
-  if (SINGLE_CLASS.includes(id)) {
+  if (siteConfig.flags.showPrices && SINGLE_CLASS.includes(id)) {
     const cp = classPrices(id === "teens" ? "teen" : "adult", undefined, id === "mat" ? "mat" : "reformer");
     if (cp.plan >= cp.single)
       return (
@@ -35,7 +35,7 @@ function ServicePrice({ id }: { id: ServiceId }) {
       </span>
     );
   }
-  if (id === "groups") {
+  if (siteConfig.flags.showPrices && id === "groups") {
     const from = Math.min(...packages.filter((p) => p.approved).map((p) => p.price));
     return (
       <span className="svc__price">
@@ -64,7 +64,7 @@ export function Services() {
           <div className="svcs">
             {services.map((s) => {
               const c = t.services.items[s.id];
-              const ask = !SINGLE_CLASS.includes(s.id) && s.id !== "groups";
+              const ask = !siteConfig.flags.showPrices || (!SINGLE_CLASS.includes(s.id) && s.id !== "groups");
               return (
                 <article key={s.id} className="svc">
                   <figure className="svc__photo" aria-hidden>
@@ -147,7 +147,7 @@ export function ServiceDetail() {
                 {s.minutes} {t.common.min}
               </span>
             </div>
-            {SINGLE_CLASS.includes(s.id) && (
+            {siteConfig.flags.showPrices && SINGLE_CLASS.includes(s.id) && (
               <div>
                 <span className="muted">{t.pricing.single}</span>
                 <span className="stack" style={{ alignItems: "flex-end", gap: 2, paddingBlock: 10 }}>
@@ -158,7 +158,7 @@ export function ServiceDetail() {
                 </span>
               </div>
             )}
-            {!SINGLE_CLASS.includes(s.id) && s.id !== "groups" && (
+            {(!siteConfig.flags.showPrices || (!SINGLE_CLASS.includes(s.id) && s.id !== "groups")) && (
               <div>
                 <span className="muted">{t.services.price}</span>
                 <span className="stack" style={{ alignItems: "flex-end", gap: 2, paddingBlock: 10 }}>
