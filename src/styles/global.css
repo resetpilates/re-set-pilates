@@ -3306,3 +3306,53 @@ html[lang="en"] .block--stats h2 span:last-child { font-style: italic; }
 .price-ask-card { border-top: 3px solid var(--hy-blush, var(--blush)); }
 .price-ask-card .eyebrow { margin: 0; }
 .gift-card__amount--name { font-size: clamp(22px, 8cqw, 32px); direction: inherit; white-space: normal; }
+
+/* ============ v5.7 · The "five beds" look on the app screens (owner, 21 Dec 2026) ============ */
+/* Profile and My classes pick up the home page's dark panel and soft step cards: an ink gradient panel with ivory words and a
+   faint Reformer drawing for the one thing to do next, hairline cards with a soft shadow for everything else. */
+.panel-ink, .card.panel-ink, .card--signedout.panel-ink {
+  position: relative; overflow: hidden; isolation: isolate; padding: 26px 22px 22px; border: 0; border-radius: 28px;
+  background: linear-gradient(150deg, #4a403b 0%, #2f2926 100%); color: var(--hy-ivory); box-shadow: 0 24px 48px rgba(63, 55, 51, 0.22);
+}
+.panel-ink > * { position: relative; z-index: 1; }
+.panel-ink .display { color: var(--hy-ivory); font-size: clamp(32px, 8.6vw, 40px); line-height: 1.04; }
+.panel-ink .small { color: rgba(246, 242, 238, 0.8); }
+.panel-ink > .panel-ink__art { position: absolute; z-index: 0; inset-block-start: 50%; inset-inline-end: -34px; width: 150px; height: auto; color: var(--hy-ivory); opacity: 0.16; transform: translateY(-50%) rotate(8deg); pointer-events: none; }
+[dir="rtl"] .panel-ink > .panel-ink__art { transform: translateY(-50%) rotate(-8deg); }
+/* on the dark panel the main button is ivory, the second one an ivory outline */
+.panel-ink .btn--primary, .panel-ink .btn--dark, .card--signedout.panel-ink .btn--dark { background: var(--hy-ivory); color: var(--hy-ink); border: 2px solid var(--hy-ivory); }
+.panel-ink .btn--secondary, .panel-ink .btn--blue, .card--signedout.panel-ink .btn--blue { background: transparent; color: var(--hy-ivory); border: 2px solid rgba(246, 242, 238, 0.6); box-shadow: none; }
+.panel-ink .btn:focus-visible { outline-color: var(--hy-ivory); }
+@media (hover: hover) and (pointer: fine) {
+  .panel-ink .btn--primary:hover, .panel-ink .btn--dark:hover { background: #fff; }
+  .panel-ink .btn--secondary:hover, .panel-ink .btn--blue:hover { background: rgba(246, 242, 238, 0.1); border-color: var(--hy-ivory); }
+}
+
+/* Profile: hairline cards like the first-class steps; the three progress figures become the fact tiles */
+.profile-v2 > .card:not(.panel-ink), .profile-v2 > .stack > .card, .profile-v2 > .payfolder, .profile-v2 .pgcard, .profile-v2 .nextstep--progress.pgcard {
+  border: 1px solid rgba(63, 55, 51, 0.16); border-radius: 24px; box-shadow: 0 14px 30px rgba(63, 55, 51, 0.1);
+}
+.profile-v2 > .card:not(.panel-ink), .profile-v2 > .stack > .card { background: #fffdfb; }
+.profile-v2 .pgcard, .profile-v2 .nextstep--progress.pgcard { padding: 18px 16px 16px; gap: 14px; }
+.profile-v2 .pgcard__stat { padding: 12px 6px 10px; border: 0; border-top: 3px solid var(--hy-blush); border-radius: 16px; background: var(--hy-ivory); box-shadow: 0 8px 18px rgba(63, 55, 51, 0.1); }
+.profile-v2 .pgcard__stat:nth-child(2) { background: #efe6e2; }
+.profile-v2 .pgcard__stat b { font-family: "Cormorant Garamond", "Frank Ruhl Libre", Georgia, serif; font-size: 38px; font-weight: 600; letter-spacing: 0; font-variant-numeric: lining-nums; }
+.profile-v2 .pgcard__next { padding: 14px 16px; border-radius: 18px; background: linear-gradient(150deg, #4a403b 0%, #2f2926 100%); box-shadow: 0 12px 24px rgba(63, 55, 51, 0.22); }
+.profile-v2 .rows > * { border-bottom-color: rgba(63, 55, 51, 0.1); }
+
+/* My classes, nothing booked: the same dark panel, with the studio clip on top */
+.my-empty.my-empty--ink { padding: 12px 12px 22px; border-radius: 28px; text-align: start; background: linear-gradient(150deg, #4a403b 0%, #2f2926 100%); color: var(--hy-ivory); box-shadow: 0 24px 48px rgba(63, 55, 51, 0.22); }
+.my-empty--ink > *:not(.my-empty__film) { padding-inline: 10px; }
+.my-empty--ink .my-empty__film { aspect-ratio: 4 / 5; border-radius: 20px; background: #2f2926; }
+.my-empty--ink .display { color: var(--hy-ivory); font-size: clamp(32px, 8.6vw, 40px); line-height: 1.04; }
+.my-empty--ink .small { color: rgba(246, 242, 238, 0.8); }
+.my-empty--ink .btn { width: 100%; max-width: none; }
+.my-empty--ink .btn--primary { background: var(--hy-ivory); color: var(--hy-ink); border: 2px solid var(--hy-ivory); }
+.my-empty--ink .btn--secondary { background: transparent; color: var(--hy-ivory); border: 2px solid rgba(246, 242, 238, 0.6); box-shadow: none; }
+.my-empty--ink .my-empty__more { color: var(--hy-blush); text-decoration: underline; text-underline-offset: 4px; text-align: center; }
+@media (min-width: 720px) {
+  .my-empty.my-empty--ink { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr); align-items: center; column-gap: 20px; padding: 14px 24px 14px 14px; }
+  [dir="rtl"] .my-empty.my-empty--ink { padding: 14px 14px 14px 24px; }
+  .my-empty--ink .my-empty__film { grid-row: 1 / span 3; aspect-ratio: 9 / 16; }
+  .my-empty--ink > *:not(.my-empty__film) { grid-column: 2; padding-inline: 0; }
+}

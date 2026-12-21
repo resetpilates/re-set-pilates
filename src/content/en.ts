@@ -534,6 +534,7 @@ export const en = {
     upcoming: "Upcoming",
     emptyTitle: "No classes booked yet",
     emptySub: "Pick a class from the schedule and save yourself a Reformer.",
+    emptyFilmAlt: "Two women training side by side on Reformers in the studio",
     cancel: "Cancel",
     cancelAsk: "Cancel this class?",
     cancelYes: "Yes, cancel",
