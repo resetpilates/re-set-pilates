@@ -17,7 +17,7 @@ import { relay } from "../lib/relay";
 import { SHOW_AS, scheduleName, type Contact, type ShowAs, type SlotRef } from "../lib/relayTypes";
 import { useStore } from "../lib/store";
 import { ContactFields, readContact, TermsField } from "../components/forms";
-import { siteConfig } from "../config/site";
+import { siteConfig, waLink } from "../config/site";
 import { scheduleConfig } from "../config/schedule";
 import { healthValid } from "../lib/health";
 
@@ -106,7 +106,7 @@ export default function ClassDetail() {
         track("membership_click", { plan: singleClass.id, kind: slot.service });
       }}
     >
-      {t.confirm.single.replace("{price}", String(priceFor(singleClass, slot.service)))}
+      {siteConfig.flags.showPrices ? t.confirm.single.replace("{price}", String(priceFor(singleClass, slot.service))) : t.pricing.single}
     </Link>
   );
   // Name and phone are asked once (first booking or waitlist), then remembered on this device.
@@ -191,12 +191,21 @@ export default function ClassDetail() {
           </div>
         </div>
 
-        <p className="single-price">
-          <b>{t.pricing.singlePrice.replace("{price}", String(priceFor(singleClass, slot.service)))}</b>
-          <Link to={href(`pricing?kind=${slot.service}&next=${slot.id}`)} className="link small">
-            {t.pricing.singlePlan.replace("{price}", String(classPrices("adult", undefined, slot.service).plan))}
-          </Link>
-        </p>
+        {siteConfig.flags.showPrices ? (
+          <p className="single-price">
+            <b>{t.pricing.singlePrice.replace("{price}", String(priceFor(singleClass, slot.service)))}</b>
+            <Link to={href(`pricing?kind=${slot.service}&next=${slot.id}`)} className="link small">
+              {t.pricing.singlePlan.replace("{price}", String(classPrices("adult", undefined, slot.service).plan))}
+            </Link>
+          </p>
+        ) : (
+          <p className="single-price">
+            <b>{t.pricing.onRequest}</b>
+            <a href={waLink(`${t.pricing.askTitle}: ${t.services.items[slot.service].name}`)} target="_blank" rel="noreferrer" className="link small">
+              {t.pricing.askWhatsApp}
+            </a>
+          </p>
+        )}
 
         <p className="muted" style={{ fontSize: 14 }}>
           {copy.desc}

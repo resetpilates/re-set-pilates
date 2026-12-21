@@ -103,7 +103,7 @@ export const localBusinessLd = (lang: string) => {
     currenciesAccepted: "ILS",
     knowsLanguage: ["he", "en"],
     founder: { "@type": "Person", name: he ? founder.nameHe : founder.nameEn },
-    makesOffer: allPlans.filter((p) => p.active && p.approved).flatMap((p) => (p.track ? [offer(p)] : [offer(p, "reformer"), offer(p, "mat")])),
+    makesOffer: !siteConfig.flags.showPrices ? undefined : allPlans.filter((p) => p.active && p.approved).flatMap((p) => (p.track ? [offer(p)] : [offer(p, "reformer"), offer(p, "mat")])),
     // Booking is built into the site (no outside booking system).
     potentialAction: { "@type": "ReserveAction", target: `${origin || siteConfig.siteUrl}/${lang}/schedule`, name: he ? "הזמנת שיעור" : "Book a class" },
     sameAs: [s.instagram, s.tiktok, s.facebook, known(s.googleBusiness)].filter(Boolean),

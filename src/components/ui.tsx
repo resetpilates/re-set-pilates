@@ -9,7 +9,7 @@ import {
   type ElementType,
   type ReactNode,
 } from "react";
-import { isTodo } from "../config/site";
+import { isTodo, siteConfig } from "../config/site";
 
 import { useI18n } from "../lib/i18n";
 
@@ -287,6 +287,8 @@ export function Verified({ value }: { value?: string }) {
 }
 
 export function Price({ amount, was }: { amount: number; was?: number | null }) {
+  const { t } = useI18n();
+  if (!siteConfig.flags.showPrices) return <span className="price-ask">{t.pricing.onRequest}</span>;
   return (
     <span className="stack" style={{ alignItems: "flex-end", gap: 2 }}>
       {was ? <span className="was">₪{was}</span> : null}
