@@ -1,7 +1,7 @@
 import { motion } from "motion/react";
 import { useEffect, useState, type CSSProperties, type FormEvent } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { classPrices, generalPlans, perClass, planClasses, priceFor, pricing, teensPlan, type ClassKind, type PricingItem } from "../config/pricing";
+import { classPrices, generalPlans, kindOnSale, perClass, planClasses, priceFor, pricing, teensPlan, type ClassKind, type PricingItem } from "../config/pricing";
 import { packages } from "../config/packages";
 import { scheduleConfig } from "../config/schedule";
 import { services, type ServiceConfig, type ServiceId } from "../config/services";
@@ -227,7 +227,7 @@ export function ServiceCard({ s, delay = 0 }: { s: ServiceConfig; delay?: number
   return (
     <Link to={href(`services/${s.slug}`)} className="svc-card" onClick={() => track("service_view", { service: s.id })}>
       <MaskImg src={s.image} pos={s.pos} delay={delay} zoom>
-        {!s.bookable && <span className="badge badge--blush svc-card__badge">{t.common.byRequest}</span>}
+        {!s.bookable && !s.comingSoon && <span className="badge badge--blush svc-card__badge">{t.common.byRequest}</span>}
       </MaskImg>
       <div className="svc-card__cap">
         <span className="eyebrow">{c.meta}</span>
@@ -403,11 +403,13 @@ export function PricingList({ next, limit, initialKind }: { next?: string; limit
             />
           </div>
           {launch && <div className="notice">{t.common.announcement}</div>}
+          {/* Not running yet (Mat): the prices show, but a row opens the request form instead of checkout */}
+          {!kindOnSale(kind) && <div className="notice">{t.pricing.kindSoon}</div>}
           <div className="stack gap-12 list-in" key={`${tab}-${kind}`}>
             {rows.map((p, i) => (
               <Link
                 key={p.id}
-                to={href(`checkout/${p.id}${query({ kind, next })}`)}
+                to={kindOnSale(kind) ? href(`checkout/${p.id}${query({ kind, next })}`) : href(`request?type=${kind}`)}
                 className={`price-row ${p.popular ? "is-pop" : ""}`}
                 style={{ "--i": i } as CSSProperties}
                 onClick={() => track("membership_click", { plan: p.id, kind })}

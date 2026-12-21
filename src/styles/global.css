@@ -3233,3 +3233,15 @@ html[lang="he"] .promo-strip__label { letter-spacing: 0.02em; font-size: 12.5px;
 .media--page { height: clamp(240px, 30vw, 340px); }
 .media__cap { position: absolute; inset-block-end: 18px; inset-inline: 20px; color: var(--ivory); }
 .media--page .media__cap .display { font-size: clamp(24px, 2.8vw, 34px); line-height: 1.08; }
+
+/* ───────── v6.x · 21 Dec 2026 · home first screen: the headline is "Welcome to" + the re:set logo ───────── */
+.home-hero__title--welcome { display: flex; flex-direction: column; align-items: center; gap: 0.28em; }
+.home-hero__title--welcome > span { font-size: 0.5em; font-weight: 500; line-height: 1.1; letter-spacing: 0; }
+.home-hero__wordmark { display: block; width: min(72vw, 5.4em); height: auto; }
+@media (min-aspect-ratio: 1/1) { .home-hero--still .home-hero__title--welcome { align-items: flex-start; } .home-hero__wordmark { width: min(100%, 4.2em); } }
+.home-hero__title--welcome > span { font-weight: 600; }
+/* Upright screens: the taller headline needs the ivory fade to start higher, so "Welcome to" stays readable on the clip */
+@media (max-aspect-ratio: 1/1) {
+  .home-hero__wordmark { width: min(60vw, 4.6em); }
+  .home-hero--still .home-hero__frame::after { height: 66%; background: linear-gradient(180deg, rgba(246, 242, 238, 0) 0%, rgba(246, 242, 238, 0.74) 34%, rgba(246, 242, 238, 0.96) 100%); }
+}

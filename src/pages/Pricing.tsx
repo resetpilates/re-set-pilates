@@ -2,7 +2,7 @@ import { useState, type FormEvent } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { IntroOfferCard, PageHead, PricingList, effectivePrice, planName, pricesVisible } from "../components/blocks";
 import { Check, PayCards, Price } from "../components/ui";
-import { isClassKind, planById } from "../config/pricing";
+import { isClassKind, kindOnSale, planById } from "../config/pricing";
 import { RENEW_DAYS, checkPurchase, planEnd } from "../lib/plan";
 import { buildReceipt, systemNotice } from "../lib/purchase";
 import { ReceiptNotify } from "../components/ReceiptNotify";
@@ -66,6 +66,22 @@ export function Checkout() {
   // Reformer or Mat (Mat is ₪5 a class less). Teens plans carry no kind; a general plan defaults to Reformer.
   const kindParam = params.get("kind");
   const kind = plan?.track ? null : isClassKind(kindParam) ? kindParam : "reformer";
+
+  // Mat is coming soon: its plans are shown on the price list but cannot be bought (or waitlisted) yet
+  if (plan && !kindOnSale(kind))
+    return (
+      <div className="page page--app tone-dark has-tabbar">
+        <div className="wrap wrap--app stack gap-16 center">
+          <p className="muted">{t.checkout.kindSoon}</p>
+          <Link to={href(`request?type=${kind}`)} className="btn btn--primary">
+            {t.checkout.kindSoonCta}
+          </Link>
+          <Link to={href("pricing")} className="btn btn--secondary">
+            {t.nav.pricing}
+          </Link>
+        </div>
+      </div>
+    );
 
   if (!plan || !pricesVisible(plan))
     return (
