@@ -41,5 +41,7 @@ bun run build        # tsc (app + worker) + vite build; run before every PR
 
 - Mobile first: most visitors are on phones. Check every change at 390px wide and in both languages (Hebrew is RTL: use logical properties, `inset-inline`, `margin-inline-start`).
 - Keep the aesthetic: Cormorant Garamond display, Inter / Heebo UI, warm ivory background, blush accent with a touch of sage (the "Hygge Haven" palette, `--hy-*` tokens in the v5.0 section of `global.css`), rounded cards. Reuse `.card`, `.btn`, `.pill`, `.eyebrow`, `.tiny`.
+- Mat Pilates is not running yet (owner, 21 Dec 2026): wherever it is named it says "coming soon" / "בקרוב". The service name, short name and price-list switch carry the label in `en.ts` / `he.ts` (`comingSoon` in `config/services.ts`); keep it in any new copy until Mat classes open.
+- The home headline is "Welcome to" + the re:set logo (`home.heroWelcome`, `.home-hero__title--welcome`).
 - Business facts marked `TODO_VERIFY` are unresolved, never guessed.
 - Branch per task (`claude/<topic>`), PR into `main`. Commit messages say what changed for the owner, not which files.

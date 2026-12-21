@@ -227,7 +227,7 @@ export function ServiceCard({ s, delay = 0 }: { s: ServiceConfig; delay?: number
   return (
     <Link to={href(`services/${s.slug}`)} className="svc-card" onClick={() => track("service_view", { service: s.id })}>
       <MaskImg src={s.image} pos={s.pos} delay={delay} zoom>
-        {!s.bookable && <span className="badge badge--blush svc-card__badge">{t.common.byRequest}</span>}
+        {!s.bookable && !s.comingSoon && <span className="badge badge--blush svc-card__badge">{t.common.byRequest}</span>}
       </MaskImg>
       <div className="svc-card__cap">
         <span className="eyebrow">{c.meta}</span>

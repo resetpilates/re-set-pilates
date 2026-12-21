@@ -75,8 +75,8 @@ export const localBusinessLd = (lang: string) => {
     alternateName: ["RE:SET Pilates", "reset pilates", "ריסט פילאטיס"],
     slogan: siteConfig.brand.tagline,
     description: he
-      ? "סטודיו בוטיק לפילאטיס מכשירים (רפורמר) בהוד השרון. קבוצות של עד 5 מתאמנות, פילאטיס מזרן, אימונים אישיים ודואו."
-      : "Boutique Reformer Pilates studio in Hod Hasharon. Groups of up to 5, plus Mat Pilates, private and duo sessions.",
+      ? "סטודיו בוטיק לפילאטיס מכשירים (רפורמר) בהוד השרון. קבוצות של עד 5 מתאמנות, פילאטיס מזרן (בקרוב), אימונים אישיים ודואו."
+      : "Boutique Reformer Pilates studio in Hod Hasharon. Groups of up to 5, plus Mat Pilates (coming soon), private and duo sessions.",
     url: `${origin}/`,
     logo: abs(siteConfig.studioMedia.ogImage), // Google business logo: the new RE:SET logo on white
     image: [abs(siteConfig.studioMedia.real.lead), abs(siteConfig.studioMedia.ogStudio), abs(siteConfig.studioMedia.ogImage)],

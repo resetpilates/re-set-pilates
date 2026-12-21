@@ -8,6 +8,7 @@ export interface ServiceConfig {
   thumb: string; // small square-ish photo for tabs and class cards (assets/class/*-sm.webp)
   thumbPos?: string;
   bookable: boolean; // bookable in the schedule vs. by request
+  comingSoon?: boolean; // not running yet, advertised as "coming soon"
   capacity?: number;
   minutes: number;
   approved: boolean; // launch-approved to present as bookable
@@ -17,7 +18,7 @@ export interface ServiceConfig {
 // style of the single Reformer under the arch. Rendered or real stills of the space; replace with shoot photos when there are any.
 export const services: ServiceConfig[] = [
   { id: "reformer", slug: "reformer-groups", image: "/assets/real/room.webp", pos: "50% 55%", thumb: "/assets/real/room-sm.webp", bookable: true, capacity: 5, minutes: 50, approved: true },
-  { id: "mat", slug: "mat-pilates", image: "/assets/real/flatlay.webp", pos: "50% 45%", thumb: "/assets/real/flatlay.webp", thumbPos: "50% 45%", bookable: false, minutes: 50, approved: true }, // by request until Mat instructors join (then true + slots in lib/booking.ts)
+  { id: "mat", slug: "mat-pilates", image: "/assets/real/flatlay.webp", pos: "50% 45%", thumb: "/assets/real/flatlay.webp", thumbPos: "50% 45%", bookable: false, comingSoon: true, minutes: 50, approved: true }, // labelled "coming soon" everywhere (owner, 21 Dec 2026: the name and short name in en.ts / he.ts carry it); by request until Mat instructors join (then true + slots in lib/booking.ts)
   { id: "private", slug: "private-1to1", image: "/assets/welcome/arch.webp", pos: "50% 62%", thumb: "/assets/welcome/arch.webp", thumbPos: "50% 62%", bookable: false, minutes: 50, approved: true },
   { id: "duo", slug: "duo", image: "/assets/real/entry.webp", pos: "50% 72%", thumb: "/assets/real/entry.webp", thumbPos: "50% 72%", bookable: false, minutes: 50, approved: true },
   { id: "women", slug: "women-only", image: "/assets/real/detail.webp", pos: "50% 32%", thumb: "/assets/real/detail.webp", thumbPos: "50% 32%", bookable: false, minutes: 50, approved: false },

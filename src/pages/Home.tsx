@@ -94,12 +94,15 @@ export default function Home() {
   // The welcome, the one headline and the two buttons: the same on every version of the first screen
   const heroOver = (
     <div className="home-hero__over">
-      <p className="home-hero__greet fade-up" style={d(100)}>
-        {t.home.greetingGuest}
-        {profile.firstName && <b>{profile.firstName}</b>}
-      </p>
-      <h1 className="home-hero__title fade-up" style={d(200)}>
-        {t.home.heroLine}
+      {profile.firstName && (
+        <p className="home-hero__greet fade-up" style={d(100)}>
+          <b>{profile.firstName}</b>
+        </p>
+      )}
+      {/* The headline is the welcome itself: "Welcome to" and the studio's logo (always the English mark) */}
+      <h1 className="home-hero__title home-hero__title--welcome fade-up" style={d(200)}>
+        <span>{t.home.heroWelcome}</span>
+        <Logo className="home-hero__wordmark" />
       </h1>
       <div className="home-hero__cta fade-up" style={d(320)}>
         <a href="#schedule" className="btn home-hero__book" onClick={() => track("book_reformer_click", { source: "hero" })}>
@@ -151,13 +154,14 @@ export default function Home() {
             {/* The same shot in motion: silent, looping, never with sound. The still above shows first and stays if the film cannot play. */}
             <HeroVideo />
             <div className="home-hero__card">
-              <Logo className="home-hero__logo fade-up" />
-              <p className="home-hero__greet fade-up" style={d(100)}>
-                {t.home.greetingGuest}
-                {profile.firstName && <b>{profile.firstName}</b>}
-              </p>
-              <h1 className="home-hero__title fade-up" style={d(200)}>
-                {t.home.heroLine}
+              {profile.firstName && (
+                <p className="home-hero__greet fade-up" style={d(100)}>
+                  <b>{profile.firstName}</b>
+                </p>
+              )}
+              <h1 className="home-hero__title home-hero__title--welcome fade-up" style={d(200)}>
+                <span>{t.home.heroWelcome}</span>
+                <Logo className="home-hero__wordmark" />
               </h1>
               <div className="home-hero__cta fade-up" style={d(320)}>
                 <a href="#schedule" className="btn home-hero__book" onClick={() => track("book_reformer_click", { source: "hero" })}>
