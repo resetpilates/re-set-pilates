@@ -3356,3 +3356,31 @@ html[lang="en"] .block--stats h2 span:last-child { font-style: italic; }
   .my-empty--ink .my-empty__film { grid-row: 1 / span 3; aspect-ratio: 9 / 16; }
   .my-empty--ink > *:not(.my-empty__film) { grid-column: 2; padding-inline: 0; }
 }
+
+/* ============ v5.8 · Services as one numbered list, no photos (owner, 21 Dec 2026) ============ */
+.svl { padding-block: clamp(28px, 5vw, 64px) clamp(40px, 6vw, 80px); }
+.svl__head { display: grid; gap: 10px; }
+.svl__head .lede { max-width: 30ch; margin: 0; }
+.svl__group { margin-top: 38px; }
+.svl__grouphead { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--hy-ink); }
+.svl__grouphead h2 { margin: 0; }
+.svl__list { list-style: none; margin: 0; padding: 0; }
+.svl__row { position: relative; display: grid; grid-template-columns: 30px minmax(0, 1fr); column-gap: 10px; padding-block: 20px; border-bottom: 1px solid rgba(63, 55, 51, 0.13); }
+.svl__n { font-family: "Cormorant Garamond", Georgia, serif; font-size: 17px; color: var(--hy-taupe); padding-top: 6px; }
+.svl__title { font-size: 30px; line-height: 1.05; margin: 0; }
+html[lang="en"] .svl__title { font-family: "Cormorant Garamond", "Frank Ruhl Libre", Georgia, serif; font-weight: 500; letter-spacing: -0.01em; }
+html[lang="he"] .svl__title { font-size: 26px; line-height: 1.15; }
+.svl__row--soon .svl__title { color: var(--hy-mushroom); }
+.svl__link { color: inherit; text-decoration: none; }
+.svl__link::after { content: ""; position: absolute; inset: 0; z-index: 1; }
+.svl__link:focus-visible { outline: none; }
+.svl__row:has(.svl__link:focus-visible) { outline: 2px solid var(--hy-blush-deep); outline-offset: 4px; border-radius: 8px; }
+.svl__desc { margin: 6px 0 0; font-size: 15px; line-height: 1.5; color: var(--hy-mushroom); max-width: 46ch; }
+.svl__meta { margin: 9px 0 0; font-size: 12px; font-weight: 500; color: var(--hy-blush-deep); }
+.svl__foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; color: var(--hy-blush-deep); }
+.svl__cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 40px; }
+@media (hover: hover) { .svl__row:hover .svl__title { color: var(--hy-blush-deep); } }
+@media (min-width: 900px) {
+  .svl__cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 40px; align-items: start; }
+  .svl__row { grid-template-columns: 26px minmax(0, 1fr); }
+}
