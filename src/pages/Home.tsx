@@ -330,12 +330,12 @@ export default function Home() {
                     {p.popular && <span className="badge">{t.pricing.popular}</span>}
                   </span>
                   <span className="plan__price">
-                    <b>₪{effectivePrice(p)}</b>
-                    {launch && p.launchPrice ? <s>₪{p.price}</s> : null}
+                    {siteConfig.flags.showPrices ? <b>₪{effectivePrice(p)}</b> : <b>{t.pricing.onRequest}</b>}
+                    {siteConfig.flags.showPrices && launch && p.launchPrice ? <s>₪{p.price}</s> : null}
                     <span className="small muted">· {t.pricing.validMonth}</span>
                   </span>
                   <Link
-                    to={href(`checkout/${p.id}`)}
+                    to={siteConfig.flags.showPrices ? href(`checkout/${p.id}`) : href("contact")}
                     className={`btn btn--block ${p.popular ? "btn--primary" : "btn--secondary"} btn--arrow`}
                     onClick={() => track("membership_click", { plan: p.id })}
                   >

@@ -5,6 +5,7 @@ import { PageHead, useTurnstile } from "../components/blocks";
 import { ConsentField, ContactFields, profileFrom, readContact, readExtras } from "../components/forms";
 import { Check } from "../components/ui";
 import { packageById } from "../config/packages";
+import { siteConfig } from "../config/site";
 import { services, type ServiceId } from "../config/services";
 import { track } from "../lib/analytics";
 import { useI18n } from "../lib/i18n";
@@ -107,7 +108,7 @@ export default function Request() {
               </div>
               {pkg && (
                 <p className="small muted" style={{ margin: 0 }}>
-                  {t.request.package}: <b>{t.services.packages[pkg.id].name}</b> · ₪{pkg.price}
+                  {t.request.package}: <b>{t.services.packages[pkg.id].name}</b>{siteConfig.flags.showPrices ? ` · ₪${pkg.price}` : ""}
                 </p>
               )}
             </fieldset>

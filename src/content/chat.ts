@@ -1,6 +1,6 @@
 // Scripted studio assistant. Answers are built from the same config the site uses, so prices,
 // address and policies never drift. Swap `answer()` for an AI call later without touching the UI.
-import { MAT_OFF_PER_CLASS, planClasses, pricing, singleClass, teenSingleClass, teensPlan } from "../config/pricing";
+import { planClasses, pricing, singleClass, teenSingleClass, teensPlan } from "../config/pricing";
 import { packageById } from "../config/packages";
 import { isTodo, mapsLink, siteConfig } from "../config/site";
 import { founder, instructors } from "../config/team";
@@ -28,6 +28,10 @@ const maps = mapsLink();
 const launch = siteConfig.flags.launchPricing;
 const price = (p: (typeof pricing.memberships)[number]) => (launch && p.launchPrice ? p.launchPrice : p.price);
 const H = siteConfig.policies.cancelHours;
+// Prices off on the public site (flags.showPrices): the assistant hands price questions to the studio.
+const shown = siteConfig.flags.showPrices;
+const askHe = "את המחירים אנחנו משתפות כרגע באופן אישי. שלחי לנו הודעה ונשלח לך הכל.";
+const askEn = "We share our prices personally for now. Message us and we'll send you everything.";
 const group = packageById("group")!;
 const event = packageById("event")!;
 
@@ -92,8 +96,8 @@ export const intents: Intent[] = [
     keys: ["type", "kind", "what classes", "which classes", "reformer", "mat ", "difference", "what do you offer", "offer", "סוג", "סוגי", "אילו שיעורים", "איזה שיעורים", "רפורמר", "מזרן", "מכשירים", "ההבדל", "מה יש"],
     reply: (he) => ({
       text: he
-        ? "יש לנו:\n• רפורמר בקבוצות של עד 5 (50 דק׳)\n• פילאטיס מזרן בקבוצה קטנה (בקרוב)\n• אימון פרטי 1:1\n• אימון זוגי\n• פילאטיס לנערות 12–17\n• קבוצות סגורות ואירועים: סוגרים את הסטודיו בשבילכן\n• קבוצת נשים בלבד, בתיאום\nרפורמר הוא מיטה עם קפיצים שמוסיפים התנגדות או תמיכה, ומזרן מתמקד בליבה ובגמישות. פילאטיס מזרן נפתח בקרוב, ויהיה זול ב־₪5 לשיעור מרפורמר."
-        : "We offer:\n• Reformer in groups of up to 5 (50 min)\n• Mat Pilates in a small group (coming soon)\n• Private 1:1\n• Duo training\n• Teen Pilates (girls 12–17)\n• Closed groups & events: the studio is yours\n• Women-only groups, by request\nThe Reformer uses springs for resistance or support; Mat focuses on core and mobility. Mat Pilates is coming soon, and will be ₪5 a class less than Reformer.",
+        ? `יש לנו:\n• רפורמר בקבוצות של עד 5 (50 דק׳)\n• פילאטיס מזרן בקבוצה קטנה (בקרוב)\n• אימון פרטי 1:1\n• אימון זוגי\n• פילאטיס לנערות 12–17\n• קבוצות סגורות ואירועים: סוגרים את הסטודיו בשבילכן\n• קבוצת נשים בלבד, בתיאום\nרפורמר הוא מיטה עם קפיצים שמוסיפים התנגדות או תמיכה, ומזרן מתמקד בליבה ובגמישות. פילאטיס מזרן נפתח בקרוב.`
+        : `We offer:\n• Reformer in groups of up to 5 (50 min)\n• Mat Pilates in a small group (coming soon)\n• Private 1:1\n• Duo training\n• Teen Pilates (girls 12–17)\n• Closed groups & events: the studio is yours\n• Women-only groups, by request\nThe Reformer uses springs for resistance or support; Mat focuses on core and mobility. Mat Pilates is coming soon.`,
       actions: [{ label: he ? "לכל השירותים" : "All services", to: "services" }, book(he)],
     }),
   },
@@ -113,8 +117,8 @@ export const intents: Intent[] = [
     keys: ["teen", "teens", "girl", "daughter", "12", "13", "14", "15", "16", "17", "נערות", "נערה", "ילדה", "בת שלי", "הבת", "לנוער"],
     reply: (he) => ({
       text: he
-        ? `פילאטיס לנערות בגילאי 12–17: קבוצה קבועה של עד 5 נערות, 50 דקות. ${teensPlan?.price ?? ""} ₪ לחודש (4 אימונים), שיעור בודד ${teenSingleClass.price} ₪. חיזוק הגוף, יציבה נכונה, גמישות וביטחון עצמי.`
-        : `Teen Pilates for girls aged 12–17: a fixed group of up to 5, 50 minutes. ₪${teensPlan?.price ?? ""} a month (4 sessions), ₪${teenSingleClass.price} for a single class. Strength, posture, mobility and confidence.`,
+        ? `פילאטיס לנערות בגילאי 12–17: קבוצה קבועה של עד 5 נערות, 50 דקות.${shown ? ` ${teensPlan?.price ?? ""} ₪ לחודש (4 אימונים), שיעור בודד ${teenSingleClass.price} ₪.` : ""} חיזוק הגוף, יציבה נכונה, גמישות וביטחון עצמי.`
+        : `Teen Pilates for girls aged 12–17: a fixed group of up to 5, 50 minutes.${shown ? ` ₪${teensPlan?.price ?? ""} a month (4 sessions), ₪${teenSingleClass.price} for a single class.` : ""} Strength, posture, mobility and confidence.`,
       actions: [{ label: he ? "לפרטים ולהרשמה" : "Details & sign up", to: "services/teens" }],
     }),
   },
@@ -123,8 +127,8 @@ export const intents: Intent[] = [
     keys: ["event", "party", "birthday", "bachelorette", "hen", "team", "group", "close the studio", "אירוע", "מסיבה", "יום הולדת", "רווקות", "צוות", "גיבוש", "קבוצה סגורה", "קבוצה פרטית", "לסגור את הסטודיו"],
     reply: (he) => ({
       text: he
-        ? `סוגרים את הסטודיו רק בשבילכן, עד ${group.capacity} משתתפות:\n• קבוצה פרטית: אימון מכשירים של ${group.minutes} דק׳, ${group.price} ₪ לקבוצה\n• חבילת אירוע: ${event.minutes} דק׳ עם זמן חופשי, מתיחות, 50 דק׳ פילאטיס מכשירים וכיבוד מפנק, ${event.price} ₪ לקבוצה\nבתיאום מראש. שלחי לנו את התאריך ונשריין.`
-        : `We close the studio just for you, up to ${group.capacity} people:\n• Private group: a ${group.minutes}-min equipment session, ₪${group.price} per group\n• Event package: ${event.minutes} min with free time, stretching, 50 min of equipment Pilates and light refreshments, ₪${event.price} per group\nBy appointment. Send us your date and we'll hold it.`,
+        ? `סוגרים את הסטודיו רק בשבילכן, עד ${group.capacity} משתתפות:\n• קבוצה פרטית: אימון מכשירים של ${group.minutes} דק׳${shown ? `, ${group.price} ₪ לקבוצה` : ""}\n• חבילת אירוע: ${event.minutes} דק׳ עם זמן חופשי, מתיחות, 50 דק׳ פילאטיס מכשירים וכיבוד מפנק${shown ? `, ${event.price} ₪ לקבוצה` : ""}\nבתיאום מראש. שלחי לנו את התאריך ונשריין.`
+        : `We close the studio just for you, up to ${group.capacity} people:\n• Private group: a ${group.minutes}-min equipment session${shown ? `, ₪${group.price} per group` : ""}\n• Event package: ${event.minutes} min with free time, stretching, 50 min of equipment Pilates and light refreshments${shown ? `, ₪${event.price} per group` : ""}\nBy appointment. Send us your date and we'll hold it.`,
       actions: [{ label: he ? "לחבילות" : "See the packages", to: "services/closed-groups" }, { label: he ? "לשריין תאריך" : "Book a date", to: "contact?interest=groups" }],
       handoff: true,
     }),
@@ -170,10 +174,16 @@ export const intents: Intent[] = [
   {
     id: "price",
     keys: ["price", "cost", "how much", "membership", "pass", "package", "monthly", "card", "punch", "מחיר", "עלות", "כמה עולה", "מנוי", "כרטיסייה", "חבילה", "חודשי"],
-    reply: (he) => ({
+    reply: (he) => !shown ? {
       text: he
-        ? `שיעור בודד: ₪${singleClass.price}\n\nמנוי חודשי (בתוקף לחודש)${launch ? ", מחירי השקה" : ""}:\n${monthly(he)}\n\nכרטיסיות (בתוקף חודשיים):\n${passes(he)}\n\nהמחירים לרפורמר; מזרן (בקרוב) זול ב־₪${MAT_OFF_PER_CLASS} לשיעור. נערות: ${teensPlan?.price ?? ""} ₪ לחודש.${launch ? "\nמחירי ההשקה תקפים לרכישות במהלך חודש ההשקה בלבד." : ""}`
-        : `Single class: ₪${singleClass.price}\n\nMonthly (valid one month)${launch ? ", launch prices" : ""}:\n${monthly(he)}\n\nPasses (valid 2 months):\n${passes(he)}\n\nReformer prices; Mat (coming soon) is ₪${MAT_OFF_PER_CLASS} a class less. Teens: ₪${teensPlan?.price ?? ""} a month.${launch ? "\nLaunch prices are for purchases during the launch month only." : ""}`,
+        ? `${askHe}\n\nיש לנו שיעור בודד, מנויים חודשיים (בתוקף לחודש) וכרטיסיות (בתוקף חודשיים), ולנערות מנוי חודשי משלהן.`
+        : `${askEn}\n\nWe have single classes, monthly memberships (valid one month) and passes (valid two months), plus a monthly plan for teens.`,
+      actions: [{ label: he ? "לשליחת הודעה" : "Message us", to: "contact" }],
+      handoff: true,
+    } : ({
+      text: he
+        ? `שיעור בודד: ₪${singleClass.price}\n\nמנוי חודשי (בתוקף לחודש)${launch ? ", מחירי השקה" : ""}:\n${monthly(he)}\n\nכרטיסיות (בתוקף חודשיים):\n${passes(he)}\n\nהמחירים לרפורמר; פילאטיס מזרן: בקרוב. נערות: ${teensPlan?.price ?? ""} ₪ לחודש.${launch ? "\nמחירי ההשקה תקפים לרכישות במהלך חודש ההשקה בלבד." : ""}`
+        : `Single class: ₪${singleClass.price}\n\nMonthly (valid one month)${launch ? ", launch prices" : ""}:\n${monthly(he)}\n\nPasses (valid 2 months):\n${passes(he)}\n\nReformer prices; Mat Pilates: coming soon. Teens: ₪${teensPlan?.price ?? ""} a month.${launch ? "\nLaunch prices are for purchases during the launch month only." : ""}`,
       actions: [prices(he)],
     }),
   },

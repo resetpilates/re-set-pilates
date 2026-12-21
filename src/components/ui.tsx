@@ -9,7 +9,7 @@ import {
   type ElementType,
   type ReactNode,
 } from "react";
-import { isTodo } from "../config/site";
+import { isTodo, siteConfig } from "../config/site";
 
 import { useI18n } from "../lib/i18n";
 
@@ -286,7 +286,11 @@ export function Verified({ value }: { value?: string }) {
   return isTodo(value) ? <span className="badge badge--outline">{t.common.pending}</span> : <>{value}</>;
 }
 
-export function Price({ amount, was }: { amount: number; was?: number | null }) {
+/** `soon`: a kind not on sale yet (Mat Pilates) reads "Coming soon" instead of its price. */
+export function Price({ amount, was, soon }: { amount: number; was?: number | null; soon?: boolean }) {
+  const { t } = useI18n();
+  if (!siteConfig.flags.showPrices) return <span className="price-ask">{t.pricing.onRequest}</span>;
+  if (soon) return <span className="price-ask">{t.pricing.comingSoon}</span>;
   return (
     <span className="stack" style={{ alignItems: "flex-end", gap: 2 }}>
       {was ? <span className="was">₪{was}</span> : null}

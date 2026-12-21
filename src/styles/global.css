@@ -3299,3 +3299,10 @@ html[lang="en"] .block--stats h2 span:last-child { font-style: italic; }
 .block--stats .facts3 > *:nth-child(2) { background: #efe6e2; }
 .block--stats .facts3 .d-sm { color: var(--hy-ink); }
 .block--stats .facts3 .small { color: rgba(63, 55, 51, 0.74); }
+
+/* ============ v5.6 · Prices on request (owner, 21 Dec 2026: "don't post prices just yet") ============ */
+/* flags.showPrices off: a quiet italic "Price on request" sits where the amount was, and the price list opens with a card asking visitors to message us */
+.price-ask { font-family: var(--font-display); font-style: italic; font-size: 17px; line-height: 1.15; white-space: nowrap; color: var(--hy-blush-deep, var(--accent)); }
+.price-ask-card { border-top: 3px solid var(--hy-blush, var(--blush)); }
+.price-ask-card .eyebrow { margin: 0; }
+.gift-card__amount--name { font-size: clamp(22px, 8cqw, 32px); direction: inherit; white-space: normal; }
