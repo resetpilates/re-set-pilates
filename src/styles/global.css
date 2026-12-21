@@ -3245,3 +3245,52 @@ html[lang="he"] .promo-strip__label { letter-spacing: 0.02em; font-size: 12.5px;
   .home-hero__wordmark { width: min(60vw, 4.6em); }
   .home-hero--still .home-hero__frame::after { height: 66%; background: linear-gradient(180deg, rgba(246, 242, 238, 0) 0%, rgba(246, 242, 238, 0.74) 34%, rgba(246, 242, 238, 0.96) 100%); }
 }
+
+/* ───────── v6.x · 22 Dec 2026 · three places that needed to stand out (owner): the offer strip, the "five beds" block and
+   the first-class steps. Copy unchanged; only the frame around it. ───────── */
+/* Offer strip: black and white, a little taller, a bigger white "Claim it" button */
+:root { --promo-h: 46px; }
+.promo-strip { background: #14110f; color: #fff; font-size: 14px; font-weight: 500; }
+.promo-strip__label, html[lang="he"] .promo-strip__label { font-size: 13px; font-weight: 800; }
+.promo-strip__run > span::after { opacity: 0.85; font-size: 10px; margin-inline: 16px; }
+.promo-strip__cta { background: #fff; color: #14110f; padding: 8px 18px; font-size: 13.5px; font-weight: 800; box-shadow: 0 0 0 1px #fff; }
+.promo-strip__x { opacity: 1; width: 44px; font-size: 22px; }
+.promo-strip__link:focus-visible { outline-color: #fff; }
+@media (min-width: 1000px) { :root { --promo-h: 52px; } .promo-strip { font-size: 15px; } .promo-strip__cta { padding: 9px 22px; font-size: 14.5px; } }
+
+/* "Five beds. Your full attention.": a dark panel, the second line in blush, each fact a tile with a big figure */
+.block--stats, .tone-dark .block--stats { --bg: var(--hy-ink); background: linear-gradient(150deg, #4a403b 0%, #2f2926 100%); color: var(--hy-ivory); box-shadow: 0 24px 48px rgba(63, 55, 51, 0.22); gap: clamp(24px, 3.4vw, 44px); }
+.block--stats h2 { color: var(--hy-ivory); font-size: clamp(38px, 6.4vw, 76px); line-height: 1.02; }
+.block--stats h2 span:last-child { color: var(--hy-blush); }
+html[lang="en"] .block--stats h2 span:last-child { font-style: italic; }
+.block--stats .sketch--top { color: var(--hy-ivory); opacity: 0.2; }
+.block--stats .facts3 { gap: 10px; }
+.block--stats .facts3 > * { padding: 16px 18px; border-radius: 18px; background: rgba(246, 242, 238, 0.08); border: 1px solid rgba(246, 242, 238, 0.2); border-top: 3px solid var(--hy-blush); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+.block--stats .facts3 .d-sm { color: var(--hy-ivory); font-size: clamp(28px, 3.4vw, 40px); line-height: 1.05; }
+.block--stats .facts3 .small { color: rgba(246, 242, 238, 0.78); }
+@media (min-width: 720px) { .block--stats .facts3 { gap: 16px; } .block--stats .facts3 > * { padding: 22px 24px; } }
+
+/* First-class steps: a path. Big numbered discs joined by a line, the first step filled dark as the place to start */
+.steps--path { gap: 16px; counter-reset: none; }
+.steps--path > .step, .steps--path > .step:nth-child(n) {
+  --step-bg: #fffdfb; position: relative; align-items: center; gap: 18px; padding: 20px 20px 20px 18px;
+  border: 1px solid rgba(63, 55, 51, 0.16); border-radius: 24px; background: var(--step-bg); box-shadow: 0 14px 30px rgba(63, 55, 51, 0.1);
+}
+[dir="rtl"] .steps--path > .step { padding: 20px 18px 20px 20px; }
+.steps--path > .step .step__n { width: 58px; height: 58px; font-family: "Cormorant Garamond", "Frank Ruhl Libre", Georgia, serif; font-size: 30px; font-weight: 600; line-height: 1; background: var(--hy-blush); color: var(--hy-ink); box-shadow: 0 0 0 5px rgba(205, 186, 182, 0.35); }
+.steps--path > .step .d-sm { font-size: 24px; }
+.steps--path > .step:first-child { --step-bg: var(--hy-ink); border-color: var(--hy-ink); box-shadow: 0 18px 36px rgba(63, 55, 51, 0.28); }
+.steps--path > .step:first-child .d-sm { color: var(--hy-ivory); }
+.steps--path > .step:first-child .small { color: rgba(246, 242, 238, 0.8); }
+.steps--path > .step:first-child .step__n { background: var(--hy-ivory); box-shadow: 0 0 0 5px rgba(246, 242, 238, 0.22); }
+/* the line from one disc to the next */
+.steps--path > .step:not(:last-child)::after { content: ""; position: absolute; inset-inline-start: 46px; top: 100%; width: 2px; height: 17px; background: var(--hy-ink); opacity: 0.55; }
+@media (min-width: 900px) {
+  .steps--path { grid-template-columns: repeat(3, 1fr); gap: 28px; }
+  .steps--path > .step, [dir="rtl"] .steps--path > .step { flex-direction: column; align-items: flex-start; gap: 18px; padding: 28px; }
+  .steps--path > .step .step__n { width: 68px; height: 68px; font-size: 36px; }
+  .steps--path > .step .d-sm { font-size: 28px; }
+  .steps--path > .step:not(:last-child)::after { inset-inline-start: 100%; top: 61px; width: 29px; height: 2px; }
+}
+.steps--path > .step .step__n { font-variant-numeric: lining-nums; }
+@media (min-width: 900px) { .steps--path > .step .step__n { margin-inline: 0 auto; } }
