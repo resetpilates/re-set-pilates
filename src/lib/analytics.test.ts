@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { NOT_FOR_AD_PIXELS, isStudioPath } from "./analytics";
+import { NOT_FOR_AD_PIXELS, isStudioPath, sendableParams } from "./analytics";
 
 describe("what Tag Manager (the ad pixels) may receive", () => {
   test("health, body, training profile and chat events never go to the ad pixels", () => {
@@ -14,5 +14,15 @@ describe("what Tag Manager (the ad pixels) may receive", () => {
     expect(isStudioPath("/he/studio")).toBe(true);
     expect(isStudioPath("/en/studio/members/rec1")).toBe(true);
     expect(isStudioPath("/he/schedule")).toBe(false);
+  });
+});
+
+describe("what GA4 may receive", () => {
+  test("a health declaration is counted with no details, whatever the caller passes", () => {
+    expect(sendableParams("health_declared", { clearance: true })).toEqual({});
+    expect(sendableParams("checkin_submit", { pain: 3 })).toEqual({});
+  });
+  test("other events keep their details", () => {
+    expect(sendableParams("class_way", { way: "group" })).toEqual({ way: "group" });
   });
 });
