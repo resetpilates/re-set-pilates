@@ -14,6 +14,12 @@ import { useSeo } from "../lib/seo";
 /** The price line a service shows on its card and page: single class and plan price, a group package price, or "price on request". */
 function ServicePrice({ id }: { id: ServiceId }) {
   const { t } = useI18n();
+  if (siteConfig.flags.showPrices && id === "mat")
+    return (
+      <span className="svc__price svc__price--ask">
+        <small>{t.pricing.comingSoon}</small>
+      </span>
+    );
   if (siteConfig.flags.showPrices && SINGLE_CLASS.includes(id)) {
     const cp = classPrices(id === "teens" ? "teen" : "adult", undefined, id === "mat" ? "mat" : "reformer");
     if (cp.plan >= cp.single)
@@ -147,7 +153,13 @@ export function ServiceDetail() {
                 {s.minutes} {t.common.min}
               </span>
             </div>
-            {siteConfig.flags.showPrices && SINGLE_CLASS.includes(s.id) && (
+            {siteConfig.flags.showPrices && s.id === "mat" && (
+              <div>
+                <span className="muted">{t.services.price}</span>
+                <b style={{ paddingBlock: 12 }}>{t.pricing.comingSoon}</b>
+              </div>
+            )}
+            {siteConfig.flags.showPrices && SINGLE_CLASS.includes(s.id) && s.id !== "mat" && (
               <div>
                 <span className="muted">{t.pricing.single}</span>
                 <span className="stack" style={{ alignItems: "flex-end", gap: 2, paddingBlock: 10 }}>

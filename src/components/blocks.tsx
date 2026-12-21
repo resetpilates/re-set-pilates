@@ -128,6 +128,8 @@ export const listName = (p: PricingItem, t: Content) =>
 export const pricesVisible = (p: PricingItem) => p.active && (p.approved || siteConfig.flags.showUnapprovedPrices);
 /** The price to show and charge: the Reformer price, or ₪5 a class less for Mat (`kind`). */
 export const effectivePrice = (p: PricingItem, kind?: ClassKind | null) => priceFor(p, kind);
+/** Whether a class kind shows its price: prices on, and the kind on sale (Mat Pilates reads "Coming soon" until it opens). */
+export const priceShown = (kind?: ClassKind | null) => siteConfig.flags.showPrices && kindOnSale(kind);
 
 /** Where a service's primary CTA leads. */
 export const serviceTarget = (s: ServiceConfig, href: (p?: string) => string) =>
@@ -291,7 +293,7 @@ export function SlotRow({ slot, index = 0, roster }: { slot: ClassSlot; index?: 
         {t.home.withInstructor} {instructorName(slot.instructorId, isHe)}
       </span>
       {freeTrial && !mine && !full && <span className="pill slot2__trial">{t.trial.tag}</span>}
-      {siteConfig.flags.showPrices && <span className="slot2__price">
+      {priceShown(slot.service) && <span className="slot2__price">
         <b>₪{classPrices("adult", undefined, slot.service).single}</b> {t.schedule.introSingle} <i aria-hidden>·</i> {t.schedule.introFrom}<b>₪{classPrices("adult", undefined, slot.service).plan}</b> {t.schedule.introPlan}
       </span>}
       {beds && <BedsRow beds={beds} />}
@@ -369,7 +371,7 @@ export function PricingList({ next, limit, initialKind }: { next?: string; limit
     return str ? `?${str}` : "";
   };
 
-  const shown = siteConfig.flags.showPrices;
+  const shown = priceShown(kind);
   if (![...pricing.memberships, ...pricing.passes].some(pricesVisible)) {
     return <p className="card muted">{t.pricing.hidden}</p>;
   }
@@ -387,7 +389,7 @@ export function PricingList({ next, limit, initialKind }: { next?: string; limit
 
       {!limit && <PlanPhoto tab={tab} />}
 
-      {!shown && <PriceAsk />}
+      {!siteConfig.flags.showPrices && <PriceAsk />}
 
       {(tab === "monthly" || tab === "passes") && (
         <>
@@ -412,7 +414,7 @@ export function PricingList({ next, limit, initialKind }: { next?: string; limit
             {rows.map((p, i) => (
               <Link
                 key={p.id}
-                to={!shown ? href("contact") : kindOnSale(kind) ? href(`checkout/${p.id}${query({ kind, next })}`) : href(`request?type=${kind}`)}
+                to={!siteConfig.flags.showPrices ? href("contact") : kindOnSale(kind) ? href(`checkout/${p.id}${query({ kind, next })}`) : href(`request?type=${kind}`)}
                 className={`price-row ${p.popular ? "is-pop" : ""}`}
                 style={{ "--i": i } as CSSProperties}
                 onClick={() => track("membership_click", { plan: p.id, kind })}
@@ -431,11 +433,11 @@ export function PricingList({ next, limit, initialKind }: { next?: string; limit
                         : `${t.pricing.classes.replace("{n}", String(planClasses(p, launch)))}${shown ? ` · ₪${perClass(p, launch, kind)} ${t.pricing.perSession}` : ""}${launch && p.bonusSessions ? ` · ${t.pricing.bonus}` : ""}`}
                   </span>
                 </span>
-                <Price amount={effectivePrice(p, kind)} was={launch && p.launchPrice ? p.price : null} />
+                <Price amount={effectivePrice(p, kind)} was={launch && p.launchPrice ? p.price : null} soon={!kindOnSale(kind)} />
               </Link>
             ))}
           </div>
-          {shown && (
+          {siteConfig.flags.showPrices && (
             <p className="tiny">
               {t.pricing.validity} {t.pricing.concession}
               {launch ? ` ${t.pricing.launchNote}` : ""}
