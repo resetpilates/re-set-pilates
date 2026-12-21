@@ -16,7 +16,7 @@ export type AnalyticsEvent =
   | "class_way" // In a group / Personal / Whole studio switch in "Our classes" on the home page
   | "package_request" // "Book your date" on a closed-group package
   | "terms_accepted" // studio terms (תקנון) ticked on the terms page
-  | "health_declared" // health declaration sent (with whether a doctor's approval is needed)
+  | "health_declared" // health declaration sent; no details ever (not its answers, not the doctor-approval result)
   | "service_view"
   | "schedule_view"
   | "contact_click"
@@ -110,7 +110,19 @@ export const NOT_FOR_AD_PIXELS: ReadonlySet<AnalyticsEvent> = new Set<AnalyticsE
   "chat_question",
 ]);
 
-export function track(event: AnalyticsEvent, params: Params = {}) {
+/**
+ * Events that may say only that they happened: no details at all, to GA4 or anywhere else.
+ * health_declared once carried whether a doctor's approval is needed; health data never goes to analytics.
+ */
+export const NO_DETAILS: ReadonlySet<AnalyticsEvent> = new Set<AnalyticsEvent>(["health_declared", "checkin_submit"]);
+
+/** The details that may be sent with an event: none for NO_DETAILS events, whatever a caller passes. */
+export function sendableParams(event: AnalyticsEvent, params: Params): Params {
+  return NO_DETAILS.has(event) ? {} : params;
+}
+
+export function track(event: AnalyticsEvent, rawParams: Params = {}) {
+  const params = sendableParams(event, rawParams);
   if (import.meta.env.DEV) console.debug("[analytics]", event, params);
   if (isStudioPath(location.pathname)) return;
   if (!NOT_FOR_AD_PIXELS.has(event)) gtmPush({ event, ...params });

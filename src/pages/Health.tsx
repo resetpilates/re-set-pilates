@@ -106,7 +106,8 @@ export default function Health() {
       health: { at: now.toISOString(), version: HEALTH_VERSION, validUntil: validUntil(now), clearance: needsClearance(answers), answers, ref, ...(r.queued ? { queued: true } : {}) },
     });
     setQueued(!!r.queued);
-    track("health_declared", { clearance: needsClearance(answers) });
+    // Only that a declaration was sent: never its answers or whether a doctor's approval is needed (health data).
+    track("health_declared");
     setDone(true);
     scrollTo({ top: 0 });
   };
