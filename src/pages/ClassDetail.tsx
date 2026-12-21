@@ -31,6 +31,7 @@ export default function ClassDetail() {
   const [sheet, setSheet] = useState(false);
   const [confirmed, setConfirmed] = useState(false);
   const [refused, setRefused] = useState(false); // the studio refused the hold: another class is already held before payment
+  const [planRefused, setPlanRefused] = useState(false); // the studio says the plan has no class left for this one
   const [trialRefused, setTrialRefused] = useState(false); // the studio says this person already had her free trial
   const [remind, setRemind] = useState(store.reminders);
   useSeo(t.meta.schedule);
@@ -85,6 +86,17 @@ export default function ClassDetail() {
   const trial = scheduleConfig.freeTrial && !store.planId && !trialRefused && !store.bookings.some((b) => b.trial && b.slotId !== slot.id);
   const otherHeld = !trial && holdsUnpaid && store.held && store.held.slotId !== slot.id ? store.held : undefined;
   // One class bought on its own: a visitor's way in, and a member's when the plan is used up
+  // Used up (pass) or ended: buy the same plan again in one tap, or pick another one
+  const renewable = !!plan && !!usage && atLimit && (plan.billingType !== "monthly" || usage.expired) && !plan.track;
+  const renewLink = plan && (
+    <Link
+      to={href(`checkout/${plan.id}?kind=${store.planKind ?? slot.service}&next=${slot.id}`)}
+      className="btn btn--sand btn--block"
+      onClick={() => rememberBed(slot.id, isReformer ? bed : null)}
+    >
+      {t.confirm.renew.replace("{plan}", planName(plan, t, store.planKind))}
+    </Link>
+  );
   const singleLink = (primary: boolean) => (
     <Link
       to={href(`checkout/${singleClass.id}?kind=${slot.service}&next=${slot.id}`)}
@@ -131,6 +143,10 @@ export default function ClassDetail() {
         store.cancel(local.id);
         setConfirmed(false);
         setRefused(true);
+      } else if (r.error === "plan limit") {
+        store.cancel(local.id);
+        setConfirmed(false);
+        setPlanRefused(true);
       }
     });
     track("booking_confirmed", { service: slot.service, ...(trial ? { trial: true } : {}) });
@@ -316,6 +332,16 @@ export default function ClassDetail() {
               <div className="notice" role="alert">
                 <span className="small">{t.confirm.holdLimitStudio}</span>
               </div>
+            ) : planRefused ? (
+              <>
+                <div className="notice" role="alert">
+                  <span className="small">{t.confirm.planLimitStudio}</span>
+                </div>
+                {plan && !plan.track && renewLink}
+                <Link to={href(`pricing?kind=${slot.service}&next=${slot.id}`)} className="btn btn--secondary btn--block">
+                  {t.confirm.upgrade}
+                </Link>
+              </>
             ) : otherHeld ? (
               <div className="notice stack gap-8" role="status">
                 <span className="small">
@@ -328,7 +354,8 @@ export default function ClassDetail() {
             ) : plan && usage && atLimit ? (
               <>
                 <p className="small muted center">{plan.billingType === "monthly" && !usage.expired ? t.confirm.limitHint : t.confirm.limitPassHint}</p>
-                <Link to={href(`pricing?kind=${slot.service}&next=${slot.id}`)} className="btn btn--sand btn--block" onClick={() => rememberBed(slot.id, isReformer ? bed : null)}>
+                {renewable && renewLink}
+                <Link to={href(`pricing?kind=${slot.service}&next=${slot.id}`)} className={`btn ${renewable ? "btn--secondary" : "btn--sand"} btn--block`} onClick={() => rememberBed(slot.id, isReformer ? bed : null)}>
                   {t.confirm.upgrade}
                 </Link>
                 {singleLink(false)}
@@ -350,7 +377,7 @@ export default function ClassDetail() {
                     <button className="btn btn--sand btn--block">
                       {plan && usage ? redeemLabel(plan, usage, t) : t.trial.reserve}
                     </button>
-                    {store.planPending && <p className="tiny center">{t.confirm.pending}</p>}
+                    {store.planPending && <p className="tiny center">{siteConfig.flags.paymentsLive ? t.confirm.pendingLive : t.confirm.pending}</p>}
                   </>
                 ) : (
                   <div className="notice stack gap-8" role="status">

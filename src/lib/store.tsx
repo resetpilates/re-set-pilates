@@ -57,7 +57,8 @@ interface Persisted {
   memberSince: string | null;
   planStart: string | null; // when the current plan was bought; pass balances and validity count from here
   carry?: number; // classes carried over from the previous plan into the current one
-  planPending?: boolean; // plan chosen at checkout while online payment is closed: usable in the app, payment still owed
+  planPending?: boolean; // plan ordered but its payment not confirmed by the studio yet: usable in the app (one held class at a time)
+  pendingReceipt?: string; // receipt number of that order: marked paid when the studio confirms the payment
   autoRenew?: boolean; // monthly membership renews every month (opted in at checkout, switched on/off in the profile)
   membershipId?: string; // Airtable record of the current membership, so the profile switch can update it
   receipts?: ReceiptData[]; // newest first
@@ -87,7 +88,7 @@ interface Store extends Persisted {
   leaveWaitlist: (slotId: string) => void;
   /** `carry` = unused classes moved over from the previous plan (see checkPurchase in plan.ts). */
   /** `pending` = ordered while online payment is closed: the plan works in the app, the studio still takes payment. */
-  setPlan: (planId: string | null, kind?: ClassKind | null, carry?: number, pending?: boolean) => void;
+  setPlan: (planId: string | null, kind?: ClassKind | null, carry?: number, pending?: boolean, receiptNo?: string) => void;
   /** The studio took payment for the pending plan: drop "payment pending" and link the studio's membership record. */
   /** `planId` = the plan the studio confirmed; ignored if the device has since ordered another one. */
   confirmPlan: (planId: string, membershipId: string, autoRenew: boolean) => void;
@@ -195,11 +196,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const joinWaitlist = useCallback((id: string) => setS((p) => ({ ...p, waitlist: [...new Set([...p.waitlist, id])] })), []);
   const leaveWaitlist = useCallback((id: string) => setS((p) => ({ ...p, waitlist: p.waitlist.filter((w) => w !== id) })), []);
   const setPlan = useCallback(
-    (planId: string | null, kind: ClassKind | null = null, carry = 0, pending = false) => {
+    (planId: string | null, kind: ClassKind | null = null, carry = 0, pending = false, receiptNo?: string) => {
       // Every purchase starts a fresh plan period (carrying unused classes over); "member since" keeps the first one.
       // The clock is read here, not inside the update, so a class booked right after the purchase counts on the new plan.
       const now = new Date().toISOString();
-      const next = (p: Persisted): Persisted => ({ ...p, planId, planKind: planId ? kind : null, planStart: planId ? now : null, carry: planId ? carry : 0, planPending: !!planId && pending, memberSince: planId ? (p.memberSince ?? now) : null, autoRenew: false, membershipId: undefined });
+      const next = (p: Persisted): Persisted => ({ ...p, planId, planKind: planId ? kind : null, planStart: planId ? now : null, carry: planId ? carry : 0, planPending: !!planId && pending, pendingReceipt: planId && pending ? receiptNo : undefined, memberSince: planId ? (p.memberSince ?? now) : null, autoRenew: false, membershipId: undefined });
       // book() checks the allowance before React has re-rendered: let it see the new plan straight away
       latest.current = next(latest.current);
       setS(next);
@@ -210,7 +211,16 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     (planId: string, membershipId: string, autoRenew: boolean) =>
       setS((p) =>
         p.planPending && p.planId === planId
-          ? { ...p, planPending: false, membershipId, autoRenew, bookings: p.bookings.map((b) => (b.held && !b.single ? { ...b, held: undefined } : b)) }
+          ? {
+              ...p,
+              planPending: false,
+              pendingReceipt: undefined,
+              membershipId,
+              autoRenew,
+              // The studio moved the held classes to Booked when it confirmed the payment; the order's receipt is now paid
+              bookings: p.bookings.map((b) => (b.held && !b.single ? { ...b, held: undefined } : b)),
+              receipts: p.receipts?.map((r) => (r.no === p.pendingReceipt ? { ...r, paid: true } : r)),
+            }
           : p,
       ),
     [],
@@ -274,9 +284,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     const onReply = (e: Event) => {
       const { event, ref, reply } = (e as CustomEvent<RelayReplyDetail>).detail;
       if (event !== "booking" || !ref) return;
-      // Sent later from the outbox and refused (class full, or another class already held before payment): drop it here too
+      // Sent later from the outbox and refused (class full, another class already held before payment, or the plan used up): drop it here too
       if (!reply.ok) {
-        if (reply.error === "full" || reply.error === "held limit") setS((p) => ({ ...p, bookings: p.bookings.filter((b) => b.id !== ref) }));
+        if (reply.error === "full" || reply.error === "held limit" || reply.error === "plan limit") setS((p) => ({ ...p, bookings: p.bookings.filter((b) => b.id !== ref) }));
         return;
       }
       if (!reply.id) return;

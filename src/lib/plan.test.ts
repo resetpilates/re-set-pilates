@@ -1,7 +1,7 @@
 // Plan balances, carry-over and the one-membership-at-a-time rule. Run with `bun test src/`.
 import { expect, test } from "bun:test";
 import { planById, type PricingItem } from "../config/pricing";
-import { carryOver, checkPurchase, heldClass, planCovers, planSeat, planUsage } from "./plan";
+import { carryOver, checkPurchase, heldClass, planCovers, planDate, planSeat, planUsage } from "./plan";
 import type { Booking } from "./store";
 
 const p5 = planById("p5")!; // 5 classes (no launch bonus any more)
@@ -128,4 +128,13 @@ test("before payment one class can be held at a time; a class that is over or la
   expect(heldClass([held, paid], now)?.id).toBe(held.id);
   expect(heldClass([{ ...held, date: "2026-10-18" }], now)).toBeUndefined(); // already taken place
   expect(heldClass([{ ...held, cancelledLate: true }], now)).toBeUndefined();
+});
+
+test("an auto-renewing membership shows its next renewal; one that doesn't renew, or a pass, shows its last day", () => {
+  const start = new Date(2026, 7, 10, 10); // bought 10 Aug 2026; `now` is 19 Oct
+  const end = planDate(m2x, iso(start), false, now);
+  expect([end.getMonth(), end.getDate()]).toEqual([8, 10]); // 10 Sep: ended
+  const next = planDate(m2x, iso(start), true, now);
+  expect([next.getMonth(), next.getDate()]).toEqual([10, 10]); // 10 Sep and 10 Oct have passed: next is 10 Nov
+  expect(planDate(p5, iso(start), true, now).getTime()).toBe(planDate(p5, iso(start), false, now).getTime());
 });

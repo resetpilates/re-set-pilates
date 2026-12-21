@@ -84,6 +84,17 @@ export function planUsage(plan: PricingItem, bookings: Booking[], forDate: Date,
 }
 
 /**
+ * The date shown on the plan card: when a pass stops being valid or a membership ends, or, for a membership that
+ * renews by itself, its next renewal (rolled forward month by month once the first period is over).
+ */
+export function planDate(plan: PricingItem, planStart: string | null, renews: boolean, now = new Date()) {
+  const end = planEnd(plan, planStart);
+  if (!renews || plan.billingType !== "monthly") return end;
+  while (end <= now) end.setMonth(end.getMonth() + (plan.validityMonths || 1));
+  return end;
+}
+
+/**
  * Which class of the plan a booking is: "class 2 of 5" on a pass, "class 1 of 3 this week" on a monthly plan,
  * numbered in class order (the order My classes lists them).
  * null when it was not redeemed from this plan (a visitor's or single class, or an earlier plan) or the plan is unlimited.

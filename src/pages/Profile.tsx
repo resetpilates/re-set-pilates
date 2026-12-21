@@ -11,7 +11,7 @@ import { planById } from "../config/pricing";
 import { addressLine, siteConfig } from "../config/site";
 import { useI18n } from "../lib/i18n";
 import { useSeo } from "../lib/seo";
-import { planEnd, planUsage } from "../lib/plan";
+import { planDate, planUsage } from "../lib/plan";
 import { trainerConfig } from "../config/trainer";
 import { useTrainerCopy } from "../content/trainer";
 import { allWeeks, buildWeeks, goalFor, nextAction, streaks, weekStart, type NextAction } from "../lib/trainer";
@@ -54,7 +54,7 @@ export default function Profile() {
   const usage = plan ? planUsage(plan, store.bookings, new Date(), store.planStart, store.carry ?? 0, !!store.autoRenew && !store.planPending) : null;
   const pct = usage && usage.cap ? Math.min(1, usage.used / usage.cap) : 1;
   const since = store.memberSince ? new Date(store.memberSince) : null;
-  const until = plan ? planEnd(plan, store.planStart) : new Date();
+  const until = plan ? planDate(plan, store.planStart, !!store.autoRenew && !store.planPending) : new Date();
   const monthly = plan?.billingType === "monthly";
   const renews = monthly && !!store.autoRenew;
   // Auto-renew is part of the membership: on or off any time. The studio's Airtable record follows when we know it.
@@ -158,7 +158,7 @@ export default function Profile() {
                 </span>
               </div>
             </div>
-            {store.planPending && <p className="tiny">{t.confirm.pending}</p>}
+            {store.planPending && <p className="tiny">{siteConfig.flags.paymentsLive ? t.confirm.pendingLive : t.confirm.pending}</p>}
             {/* The renewal switch updates the studio's membership record, which an unpaid order does not have yet */}
             {monthly && !store.planPending && (
               <div className="card rows renew-row" style={{ paddingBlock: 4 }}>

@@ -6,7 +6,7 @@ import { Sheet } from "../components/ui";
 import { mapsLink, siteConfig } from "../config/site";
 import { HealthNextStep } from "../components/forms";
 import { planById } from "../config/pricing";
-import { planEnd, planSeat, planUsage } from "../lib/plan";
+import { planDate, planSeat, planUsage } from "../lib/plan";
 import { fromISO, hasClasses, israelNow, slotStart } from "../lib/booking";
 import { useI18n } from "../lib/i18n";
 import { useSeo } from "../lib/seo";
@@ -26,7 +26,7 @@ export default function My() {
   // One dot per class of the week (monthly) or of the pass; hollow = already booked
   const total = usage?.cap ?? null;
   const dotsUsed = !usage || total === null ? 0 : plan?.billingType === "monthly" ? Math.min(usage.used, total) : total - usage.left;
-  const until = plan ? planEnd(plan, store.planStart) : null;
+  const until = plan ? planDate(plan, store.planStart, !!store.autoRenew && !store.planPending) : null;
   const passDone = !!usage && usage.left <= 0 && (usage.expired || plan?.billingType === "pass");
   const seatLabel = (b: Booking) => {
     const seat = plan ? planSeat(plan, store.bookings, b, store.planStart, store.carry ?? 0) : null;
@@ -67,12 +67,29 @@ export default function My() {
                 ))}
               </span>
             )}
-            {store.planPending && <p className="tiny">{t.confirm.pending}</p>}
-            {store.upcoming.length > 0 && (
-              // A used-up pass needs a new plan; a full week on a membership still has next week to book
-              <Link to={href(passDone ? "pricing" : "schedule?service=reformer")} className="btn btn--secondary btn--sm" style={{ alignSelf: "flex-start" }}>
-                {passDone ? t.confirm.upgrade : t.my.bookNext}
-              </Link>
+            {store.planPending && <p className="tiny">{siteConfig.flags.paymentsLive ? t.confirm.pendingLive : t.confirm.pending}</p>}
+            {passDone ? (
+              // Used up or ended: renew the same plan in one tap, or pick another one
+              <div className="stack gap-8">
+                <p className="tiny">{t.my.renewOrChoose}</p>
+                <div className="row gap-8" style={{ flexWrap: "wrap" }}>
+                  {!plan.track && (
+                    <Link to={href(`checkout/${plan.id}${store.planKind ? `?kind=${store.planKind}` : ""}`)} className="btn btn--sand btn--sm">
+                      {t.confirm.renew.replace("{plan}", planName(plan, t, store.planKind))}
+                    </Link>
+                  )}
+                  <Link to={href("pricing")} className="btn btn--secondary btn--sm">
+                    {t.confirm.upgrade}
+                  </Link>
+                </div>
+              </div>
+            ) : (
+              store.upcoming.length > 0 && (
+                // A full week on a membership still has next week to book
+                <Link to={href("schedule?service=reformer")} className="btn btn--secondary btn--sm" style={{ alignSelf: "flex-start" }}>
+                  {t.my.bookNext}
+                </Link>
+              )
             )}
           </section>
         )}
