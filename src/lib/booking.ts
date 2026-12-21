@@ -98,6 +98,17 @@ export const upcomingDays = (count = 10) =>
     return d;
   });
 
+/**
+ * Days the schedule's day strip shows (owner, 21 Dec 2026): never Saturday, and Friday only once the timetable has a
+ * Friday class, so adding one to `scheduleConfig.week` brings Friday back by itself.
+ */
+export const showsDay = (d: Date) => {
+  const dow = d.getDay();
+  if (dow === 6) return false;
+  if (dow === 5) return scheduleConfig.week.some((c) => c.day === 5);
+  return true;
+};
+
 /** The bed picked on a class page, kept for this tab until checkout holds it (it may pass through the pricing page). */
 export function rememberBed(slotId: string, bed: number | null) {
   try {

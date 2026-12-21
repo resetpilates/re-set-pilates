@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { bookingProvider, hasClasses } from "./booking";
+import { bookingProvider, hasClasses, showsDay } from "./booking";
 
 // The timetable is the trial week poster (22–26 Nov 2026), repeated weekly: config/schedule.ts.
 const at = (date: string, time: string) => bookingProvider.getSlot(`reformer_${date}_${time.replace(":", "")}`);
@@ -34,4 +34,11 @@ test("the week repeats until a new poster replaces it; Mat has no classes yet", 
   expect((await at("2026-12-01", "19:00"))?.instructorId).toBe("shenhav"); // the Tuesday after
   expect(hasClasses("reformer")).toBe(true);
   expect(hasClasses("mat")).toBe(false);
+});
+
+test("the day strip hides Saturday, and Friday while the timetable has no Friday class", () => {
+  const day = (iso: string) => showsDay(new Date(`${iso}T12:00:00`));
+  expect(day("2026-12-25")).toBe(false); // Friday
+  expect(day("2026-12-26")).toBe(false); // Saturday
+  for (const iso of ["2026-12-20", "2026-12-21", "2026-12-22", "2026-12-23", "2026-12-24"]) expect(day(iso)).toBe(true);
 });

@@ -2,30 +2,30 @@
 
 Everything below works on screen as a demo. This is what each flow still needs before real customers use it.
 
-## Pricing — the owner's rules (7 Nov 2026) are the source of truth
+## Pricing — the owner's price list (21 Dec 2026) is the source of truth
 `src/config/pricing.ts` holds the whole list and every page, the checkout, receipts, the chat and the schema.org data read from it (`src/config/pricing.test.ts` pins it to the rules below).
 
-Rules: a single class is ₪60; a class is never under ₪50 on any plan (`PRICE_FLOOR`); plans step the price down slowly; teens and active-duty soldiers never pay over ₪50 a class, single or with a plan.
+Rules: a single class is ₪60; every plan brings the class price down, monthly plans more than passes; a Reformer class is never under ₪47 on any plan (`PRICE_FLOOR`); teens and active-duty soldiers never pay over ₪50 a class, single or with a plan.
 
-**Year-end intro offer (owner, 20 Dec 2026):** 3 Reformer classes for ₪100 in total, new customers only, bought by 31 Dec 2026, used within a month (`introOffer` in `pricing.ts`). It is the one dated exception to the ₪50 floor. It is claimed on WhatsApp and paid to the studio directly: it is **not** in checkout or Airtable *Plans & Prices*. The scrolling strip and offer cards switch off by themselves after 31 Dec. The free first class (`freeTrial`) ended the same day.
+**Year-end intro offer (owner, 20 Dec 2026):** 3 Reformer classes for ₪100 in total, new customers only, bought by 31 Dec 2026, used within a month (`introOffer` in `pricing.ts`). It is the one dated exception to the floor. It is claimed on WhatsApp and paid to the studio directly: it is **not** in checkout or Airtable *Plans & Prices*. The scrolling strip and offer cards switch off by themselves after 31 Dec. The free first class (`freeTrial`) ended the same day.
 
 | Plan | Reformer | Per class | Mat (−₪5 a class) | Valid |
 | --- | --- | --- | --- | --- |
 | Single class | ₪60 (teens / soldiers ₪50) | | ₪55 | |
-| 1× a week (4 classes) | ₪240 | ₪60 | ₪220 | 1 month from purchase |
-| 2× a week (8) | ₪465 | ₪58 | ₪425 | 1 month |
-| 3× a week (12) | ₪660 | ₪55 | ₪600 | 1 month |
-| 4× a week (16) | ₪800 | ₪50 | ₪720 | 1 month |
-| Unlimited | ₪1000 | | ₪900 | 1 month |
-| 5-class pass | ₪300 | ₪60 | ₪275 | 2 months from purchase |
+| 1× a week (4 classes) | ₪220 | ₪55 | ₪200 | 1 month from purchase |
+| 2× a week (8) | ₪424 | ₪53 | ₪384 | 1 month |
+| 3× a week (12) | ₪588 | ₪49 | ₪528 | 1 month |
+| 4× a week (16) | ₪750 | ₪47 | ₪670 | 1 month |
+| Unlimited | ₪900 | | ₪800 | 1 month |
+| 5-class pass | ₪285 | ₪57 | ₪260 | 2 months from purchase |
 | 10-class pass | ₪550 | ₪55 | ₪500 | 2 months |
 | 15-class pass | ₪750 | ₪50 | ₪675 | 2 months |
 | Teens monthly (4 classes) | ₪200 | ₪50 | | 1 month |
 | Private group / event package | ₪375 / ₪750 per group | | | by request |
 
-Monthly plans and passes share one ladder by class count: 4–5 classes ₪60, 8 ₪58, 10–12 ₪55, 15–16 ₪50. Mat is derived in code (`priceFor`), never typed in twice.
-Gift cards sell the three Reformer passes (₪300 / ₪550 / ₪750) or a custom amount. There is no launch overlay any more (`flags.launchPricing` is off and no item carries `launchPrice` / `bonusSessions`): the old "+1 class" took the 15-pass to ₪47, under the floor. Reformer and Mat share this list.
-- [x] **Airtable *Plans & Prices* is what the Worker charges** (updated 7 Nov 2026, incl. the new `tsingle` row): these numbers (m1x 240, m2x 465, m3x 660, m4x 800, munl 1000, teens 200, single 60, tsingle 50, p5 300, p10 550, p15 750) and clear the *Launch price* and *Bonus* columns. Mat is ₪5 a class less: the Worker's charge must take the chosen class into account (today it charges one price per plan id), so either add Mat rows or deduct per class in the Worker before payments go live. Until then the site shows one price and the Worker charges another.
+Per class: passes ₪57 / ₪55 / ₪50 (5 / 10 / 15 classes); monthly ₪55 / ₪53 / ₪49 / ₪47 (4 / 8 / 12 / 16 classes). Mat is derived in code (`priceFor`), never typed in twice.
+Gift cards sell the three Reformer passes (₪285 / ₪550 / ₪750) or a custom amount. There is no launch overlay any more (`flags.launchPricing` is off and no item carries `launchPrice` / `bonusSessions`). Reformer and Mat share this list.
+- [ ] **Airtable *Plans & Prices* is what the Worker charges** (new list 21 Dec 2026, not yet copied there): set these numbers (m1x 220, m2x 424, m3x 588, m4x 750, munl 900, teens 200, single 60, tsingle 50, p5 285, p10 550, p15 750) and clear the *Launch price* and *Bonus* columns. Mat is ₪5 a class less: the Worker's charge must take the chosen class into account (today it charges one price per plan id), so either add Mat rows or deduct per class in the Worker before payments go live. Until then the site shows one price and the Worker charges another.
 
 ## Launch prep decisions (owner review, 20 Oct 2026)
 - **No Arbox.** The booking system is built in-house (site + Cloudflare Worker + Airtable). Arbox was removed from checkout, config, chat answers, receipts and the schema.
@@ -34,13 +34,13 @@ Gift cards sell the three Reformer passes (₪300 / ₪550 / ₪750) or a custom
 - **Confirming a waitlist plan after taking payment:** in Airtable **Memberships**, add a row linked to the member with the plan they ordered (Plan = the *Plans & Prices* row), Start, Renews and **Status = Active**. The customer's app then clears "Payment pending" by itself the next time it is opened, and their next bookings arrive as Booked instead of Held. Beds they already held stay Held: switch those to Booked by hand.
 - [ ] **Choose the payment provider** for Bit + credit card (not chosen yet; e.g. Grow/Meshulam, PayPlus, Cardcom, Tranzila). Then add the links in `siteConfig.payments`, set `paymentsLive: true`, and call everyone on the Launch Waitlist.
 - [ ] Airtable: create an automation "New Launch Waitlist row → email Orit" (same as the lead email) and a view sorted by Submitted, filtered on Contacted = off.
-- **Class-price strip** (schedule, class rows, service pages): adults ₪60 a single class / from ₪50 per class with a plan; teens and soldiers ₪50 either way (`intro` in `src/config/pricing.ts`; derived from the price list).
+- **Class-price strip** (schedule, class rows, service pages): adults ₪60 a single class / from ₪47 per class with a plan; teens and soldiers ₪50 either way (`intro` in `src/config/pricing.ts`; derived from the price list).
 - **Requests (private, duo, closed groups):** the `/request` page (type tiles, preferred days and times, name, phone, note) replaces the old contact-form link; it arrives as a lead whose message carries the type, days, times and package. The "Private or Duo session" card under the schedule is gone.
 - **Team:** only Orit is listed; every class shows "with Orit". Add instructors in `src/config/team.ts` when they join.
 - **Hero (21 Oct):** greeting, headline and two buttons only, centred; the facts line, the sub-line and the launch note were removed at the owner's request. The photo/motion stays until a new hero asset exists.
 - **Hero (18 Nov):** the first screen is a silent 10-second video of Orit in a plank with a leg lift on a Reformer in the real studio room (arches, sheer curtains), over a still of its first frame, with a cream card on it: the RE:SET logo, welcome, one headline ("Get strong." / "להיות חזקה.") and the two buttons. Phones get a tall video, wide screens a wide one (`public/media/hero-orit-tall.mp4`, `hero-orit-wide.mp4`; stills `public/assets/hero-orit-*.webp`). Rendered from the owner's real room and portrait photos; replace all four files with real footage after the shoot (the `compress-hero` workflow re-encodes them).
 - **Single class: ₪60** (teens / soldiers ₪50). Shown on every Reformer class page next to time/length/instructor, on the Reformer, Mat and Teens service pages, at the top of the punch-card list, and in the booking sheet. Airtable *Plans & Prices* rows `single` and `teens` must be updated to ₪60 and ₪200.
-- **Schedule (planned):** 50-minute classes on the hour, 10-minute changeover (owner, 21 Oct). Sun–Fri mornings 08:00, 09:00, 10:00, 11:00 = adults (Reformer for now). Sun–Thu evenings 17:00–20:00 = teens (by request until the teen timetable is set). Closed Saturday; no Friday evening. Final timetable is set closer to opening (`src/lib/booking.ts`).
+- **Schedule (planned):** 50-minute classes on the hour, 10-minute changeover (owner, 21 Oct). Sun–Fri mornings 08:00, 09:00, 10:00, 11:00 = adults (Reformer for now). Sun–Thu evenings 17:00–20:00 = teens (by request until the teen timetable is set). Closed Saturday; no Friday classes for now (owner, 21 Dec 2026): the schedule's day strip hides Friday and Saturday until a Friday class is added to `src/config/schedule.ts`. Final timetable is set closer to opening (`src/lib/booking.ts`).
 - [ ] **Mat:** no Mat slots until Mat instructors join, so the Mat schedule tab is hidden and Mat shows "By request". When it starts: up to 8 people, set `bookable: true` in `src/config/services.ts` and add slots in `src/lib/booking.ts` (Mat capacity is not modelled yet).
 - [ ] **Circuit class (idea):** 5 reformers + 3 mat stations, up to 8 people, each station a different exercise. Not on the site yet; decide name, price and slots before adding it.
 - [ ] **For Orit:** create the workout routines and the levels (e.g. beginner / intermediate / advanced) for Reformer, Mat and the circuit. Studio planning only, no site change yet.

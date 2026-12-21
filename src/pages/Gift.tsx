@@ -22,7 +22,7 @@ export default function Gift() {
   const passes = pricing.passes.filter((p) => (p.sessions ?? 0) > 1 && pricesVisible(p));
   const live = siteConfig.flags.paymentsLive;
   const [choice, setChoice] = useState<string>(passes[0]?.id ?? "custom");
-  const [amount, setAmount] = useState(300);
+  const [amount, setAmount] = useState(passes[0] ? effectivePrice(passes[0]) : 0);
   const [to, setTo] = useState("");
   const [from, setFrom] = useState("");
   const [note, setNote] = useState("");
