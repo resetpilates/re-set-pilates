@@ -529,6 +529,7 @@ export const he: Content = {
     upcoming: "שיעורים קרובים",
     emptyTitle: "עדיין לא שריינת שיעור",
     emptySub: "בחרי שיעור בלוח ושמרי לעצמך רפורמר.",
+    emptyFilmAlt: "שתי מתאמנות זו לצד זו על רפורמרים בסטודיו",
     cancel: "ביטול",
     cancelAsk: "לבטל את השיעור?",
     cancelYes: "כן, לבטל",

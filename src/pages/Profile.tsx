@@ -7,6 +7,7 @@ import { daysUntil, fmtValid, healthStatus, RENEW_NOTICE_DAYS } from "../lib/hea
 import { LangToggle, Logo } from "../components/Shell";
 import { Sheet, Switch } from "../components/ui";
 import { CameraIcon, PhotoField } from "../components/Photo";
+import { ReformerTopArt } from "../components/art";
 import { planById } from "../config/pricing";
 import { addressLine, siteConfig } from "../config/site";
 import { useI18n } from "../lib/i18n";
@@ -65,7 +66,7 @@ export default function Profile() {
 
   return (
     <div className="page page--app tone-dark has-tabbar">
-      <div className="wrap wrap--app stack gap-24 screen">
+      <div className="wrap wrap--app stack gap-24 screen profile-v2">
         <div className="row gap-16 profile-hello">
           {signedIn ? (
             <button type="button" className={`avatar-btn${photo ? " avatar-btn--photo" : ""}`} onClick={() => setPhotoSheet(true)} aria-label={t.profile.photoEdit}>
@@ -104,9 +105,12 @@ export default function Profile() {
         ))}
 
         {!signedIn && (
-          <div className="card card--signedout stack gap-12">
-            <h2 className="display d-sm">{t.profile.signedOut}</h2>
-            <p className="small muted">{t.profile.signedOutSub}</p>
+          <div className="card card--signedout panel-ink stack gap-16">
+            <ReformerTopArt className="panel-ink__art" />
+            <div className="stack gap-8">
+              <h2 className="display d-md">{t.profile.signedOut}</h2>
+              <p className="small">{t.profile.signedOutSub}</p>
+            </div>
             <div className="row gap-8" style={{ flexWrap: "wrap" }}>
               <button className="btn btn--blue" style={{ flex: 1 }} onClick={() => setSignIn(true)}>
                 {t.profile.signIn}

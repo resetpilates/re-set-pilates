@@ -2,7 +2,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { PageHead, instructorName, planLeft, planName } from "../components/blocks";
-import { Sheet } from "../components/ui";
+import { LoopVideo, Sheet } from "../components/ui";
 import { mapsLink, siteConfig } from "../config/site";
 import { HealthNextStep } from "../components/forms";
 import { planById } from "../config/pricing";
@@ -95,20 +95,22 @@ export default function My() {
         )}
 
         {store.upcoming.length === 0 ? (
-          <div className="my-empty stack gap-12 center">
-            <div className="media media--bare my-empty__img" aria-hidden>
-              <img src={siteConfig.studioMedia.real.detail} alt="" style={{ objectPosition: "50% 55%" }} />
+          <div className="my-empty my-empty--ink stack gap-16">
+            <LoopVideo className="my-empty__film" src={siteConfig.studioMedia.duoFilm.video} poster={siteConfig.studioMedia.duoFilm.poster} alt={t.my.emptyFilmAlt} focus="50% 62%" labels={t.home.motion} />
+            <div className="stack gap-8">
+              <h2 className="display d-md">{t.my.emptyTitle}</h2>
+              <p className="small">{t.my.emptySub}</p>
             </div>
-            <h2 className="display d-sm">{t.my.emptyTitle}</h2>
-            <p className="small muted">{t.my.emptySub}</p>
-            <Link to={href("schedule?service=reformer")} className="btn btn--primary">
-              {t.common.book}
-            </Link>
-            {/* Mat is by request until Mat classes are on the schedule; then the button opens the Mat tab */}
-            <Link to={href(hasClasses("mat") ? "schedule?service=mat" : "request?type=mat")} className="btn btn--primary">
-              {t.common.bookMat}
-            </Link>
-            <Link to={href("#first-class")} className="small hi" style={{ textDecoration: "underline", textUnderlineOffset: 4 }}>
+            <div className="stack gap-8">
+              <Link to={href("schedule?service=reformer")} className="btn btn--primary">
+                {t.common.book}
+              </Link>
+              {/* Mat is by request until Mat classes are on the schedule; then the button opens the Mat tab */}
+              <Link to={href(hasClasses("mat") ? "schedule?service=mat" : "request?type=mat")} className="btn btn--secondary">
+                {t.common.bookMat}
+              </Link>
+            </div>
+            <Link to={href("#first-class")} className="small my-empty__more">
               {t.home.heroSecondary}
             </Link>
           </div>
