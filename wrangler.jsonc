@@ -1,5 +1,7 @@
 // Cloudflare deployment settings. The site is a static single-page app built into ./dist.
-// Unknown paths (e.g. /he/schedule opened directly) fall back to index.html so the app's router handles them.
+// Pages (e.g. /he/schedule opened directly) get index.html from the Worker (worker/shell.ts) so the app's router handles them.
+// There is no automatic "unknown path = index.html" fallback: a missing file (an old build's /app/index-xxxx.css) must be a 404,
+// never the app's HTML, or browsers and the service worker keep the HTML as if it were the stylesheet.
 // worker/index.ts runs for /api/* (forms → Airtable relay), /go/* (short links for flyers and QR codes)
 // and the pages themselves (adds link-preview tags; files under /assets, /media, /icons are served directly).
 // Secrets are not in this file: set AIRTABLE_TOKEN and TURNSTILE_SECRET in the dashboard (encrypted) or with `bunx wrangler secret put`.
@@ -16,7 +18,7 @@
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
-    "not_found_handling": "single-page-application",
+    // No "not_found_handling": anything that is not a file reaches the Worker, which serves the page or a 404.
     "run_worker_first": ["/api/*", "/go/*", "/r/*", "/", "/he", "/he/*", "/en", "/en/*"]
   },
   "routes": [

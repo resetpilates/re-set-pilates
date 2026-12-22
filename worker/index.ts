@@ -38,6 +38,7 @@ import { channelsFor, receiptLink, sendReceipt, serveReceipt } from "./notify";
 import { bucketOf } from "./docs";
 import { googleConfigured } from "./google";
 import { studio, syncCalendar } from "./studio";
+import { pageOrFile } from "./shell";
 
 declare global {
   interface Env {
@@ -1094,7 +1095,8 @@ export default {
       return json({ ok: true, airtable: Boolean(env.AIRTABLE_TOKEN), turnstile: Boolean(env.TURNSTILE_SECRET), studio: (env.STUDIO_PASSCODE ?? "").trim().length >= 8, documents: Boolean(bucketOf(env)), google: googleConfigured(env) } as RelayReply);
     }
     // Pages: add link-preview and search tags for the language and page being served.
-    if (!url.pathname.startsWith("/api/")) return withPreview(await env.ASSETS.fetch(req), url);
+    // A path that names a file is that file or a 404, never the app's HTML (worker/shell.ts).
+    if (!url.pathname.startsWith("/api/")) return withPreview(await pageOrFile(req, env.ASSETS, url), url);
 
     const event = url.pathname.slice(5) as RelayEvent;
     if (!(event in handlers)) return json({ ok: false, error: "not found" }, 404);
