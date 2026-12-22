@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useLocation } from "react-router-dom";
 import { useEffect, useRef, useState, type FormEvent } from "react";
@@ -14,7 +15,7 @@ interface Msg extends ChatReply {
   from: "me" | "studio";
 }
 
-const AVATAR = siteConfig.studioMedia.chatAvatar;
+const FACE = siteConfig.studioMedia.chatFace;
 export const OPEN_CHAT = "reset:open-chat";
 export const openChat = () => window.dispatchEvent(new CustomEvent(OPEN_CHAT));
 
@@ -120,7 +121,7 @@ export function ChatWidget() {
             transition={{ duration: 0.2, ease: [0.2, 0.7, 0.2, 1] }}
           >
             <header className="chat__head">
-              <img src={AVATAR} alt="" className="chat__ava" />
+              <img src={FACE} alt="" className="chat__ava chat__ava--face" />
               <span className="stack" style={{ flex: 1, minWidth: 0 }}>
                 <b>{t.chat.title}</b>
                 <span className="chat__status">{t.chat.status}</span>
@@ -233,8 +234,12 @@ export function ChatWidget() {
         }}
         aria-label={open ? t.common.close : t.chat.open}
         aria-expanded={open}
+        style={{ "--face": `url(${FACE})` } as CSSProperties}
       >
-        <img src={AVATAR} alt="" />
+        <span className="chat-fab__disc" aria-hidden>
+          <img src="/assets/reset-wordmark.svg" alt="" />
+        </span>
+        <span className="chat-fab__pop" aria-hidden />
         <span className="chat-fab__badge" aria-hidden>
           <svg viewBox="0 0 16 16" width="14" height="14">
             <path d="M3 3.5h10a1 1 0 0 1 1 1v5.5a1 1 0 0 1-1 1H7l-3 2.5V11H3a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1z" fill="currentColor" />
