@@ -181,6 +181,7 @@ export const en = {
   services: {
     title: "Our services",
     sub: "Boutique Pilates, in small groups or one to one.",
+    bannerAlt: "The re:set studio: Reformer beds in a row, lit arches and white curtains",
     forWho: "Who it is for",
     format: "Format",
     duration: "Length",
