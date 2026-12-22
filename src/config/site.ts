@@ -150,7 +150,7 @@ export const siteConfig = {
     // Link preview (WhatsApp, Instagram, Facebook, Google): the RE:SET logo on white, 1200×630 (new file name so WhatsApp drops its cached preview). og-studio-real.jpg (a real studio
     // photo) is for the schema.org photo list only; the owner asked that a shared link shows the logo, not the studio.
     ogImage: "/assets/og-logo-v2.jpg",
-    ogStudio: "/assets/og-studio-real.jpg", // real photo (17 Nov 2026): the two arches and the coffee corner
+    ogStudio: "/assets/og-studio-real.jpg", // real photo (17 Nov 2026): the Reformers and the two arches
     // Real photos of the studio (owner, 17 Nov 2026), Instagram header and captions cropped off. `lead` opens "The space"
     // on Home and About with a slow zoom; `shots` is the swipeable strip under it, in the order of content `space.shots`.
     real: {
@@ -159,8 +159,7 @@ export const siteConfig = {
       aisle: "/assets/welcome/aisle.webp", // down the centre aisle: opens "The space" on About
       entry: "/assets/real/entry.webp",
       detail: "/assets/real/detail.webp",
-      coffee: "/assets/real/coffee.webp",
-      shots: ["/assets/real/arches.webp", "/assets/real/entry.webp", "/assets/real/detail.webp", "/assets/real/coffee.webp"],
+      shots: ["/assets/real/arches.webp", "/assets/real/entry.webp", "/assets/real/detail.webp"],
     },
     // Chat launcher and chat header avatar: the same logo on white, sized to sit inside a circle.
     chatAvatar: "/icons/icon-chat-512.png",

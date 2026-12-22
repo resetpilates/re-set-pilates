@@ -47,11 +47,11 @@ export function About() {
               </div>
             </div>
           </Reveal>
-          <MaskImg src={siteConfig.studioMedia.real.coffee} alt={t.space.shots[3]} ratio="4 / 5" pos="38% 50%" delay={120} />
+          <MaskImg src={siteConfig.studioMedia.real.arches} alt={t.space.shots[0]} ratio="4 / 5" pos="42% 50%" delay={120} />
         </div>
       </section>
 
-      <SpaceGallery lead={siteConfig.studioMedia.real.aisle} omit={[siteConfig.studioMedia.real.arches, siteConfig.studioMedia.real.coffee]} />
+      <SpaceGallery lead={siteConfig.studioMedia.real.aisle} omit={[siteConfig.studioMedia.real.arches]} />
 
       <section className="section tone-dark tone-raise">
         <div className="wrap stack gap-32">

@@ -463,7 +463,7 @@ const PLAN_PHOTOS: Record<PriceTab, { src: string; pos: string }> = {
   monthly: { src: "/assets/real/room.webp", pos: "50% 32%" },
   passes: { src: "/assets/real/detail.webp", pos: "50% 55%" },
   teens: { src: "/assets/real/entry.webp", pos: "50% 65%" },
-  groups: { src: "/assets/real/coffee.webp", pos: "50% 55%" },
+  groups: { src: "/assets/real/arches.webp", pos: "50% 45%" },
 };
 function PlanPhoto({ tab }: { tab: PriceTab }) {
   const p = PLAN_PHOTOS[tab];

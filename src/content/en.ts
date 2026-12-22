@@ -624,10 +624,9 @@ export const en = {
       "Reformers in a row, seen through the two lit arches",
     ],
     shots: [
-      "Reformers in a row with the coffee corner behind the arches",
+      "Reformers in a row, seen through the two lit arches",
       "The view from the studio door",
       "A Reformer up close: shoulder rest, rope and headrest",
-      "The coffee corner: coffee, dates, walnuts and almonds",
     ],
   },
   about: {
