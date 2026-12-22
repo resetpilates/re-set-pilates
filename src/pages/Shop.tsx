@@ -26,68 +26,78 @@ export default function Shop() {
   const saves = bundleSinglesTotal() - teenBundle.price;
   const bundleName = c.items["teen-set"].name;
   const open = (p: Pick) => setPick(p);
+  const active = shopItems.filter((i) => i.active);
+  const openSet = () => open({ id: teenBundle.id, name: bundleName, price: teenBundle.price });
+  const stats = [
+    { n: String(active.length), l: c.statPieces },
+    { n: `₪${Math.min(...active.map((i) => i.price))}`, l: c.statFrom },
+    { n: `₪${teenBundle.price}`, l: c.statSet },
+  ];
 
   return (
-    <div className="page tone-dark has-tabbar shop">
-      <header className="phead shop-head">
-        <div className="wrap shop-head__in screen">
-          <span className="shop-head__eyebrow">{c.comingSoon}</span>
-          <h1 className="shop-head__title">{c.title}</h1>
-        </div>
-      </header>
-
-      {/* Hero: the real RE:SET flat-lay (ball, ring, wrist weights, band) */}
-      <section className="wrap shop-hero">
-        <Reveal className="shop-hero__media shop-hero__media--tall">
-          <img src={shopMedia.hero.src} alt="" style={{ objectPosition: shopMedia.hero.pos }} loading="eager" decoding="async" />
-          <span className="shop-tag">{c.comingSoon}</span>
-        </Reveal>
-        <Reveal className="shop-hero__body" delay={80}>
-          <span className="eyebrow">{c.heroEyebrow}</span>
-          <h2 className="display d-lg">{c.heroTitle}</h2>
-          <p className="lede">{c.heroBody}</p>
-          <button className="btn btn--blue" onClick={() => open({ id: teenBundle.id, name: bundleName, price: teenBundle.price })}>
+    <div className="page page--bleed tone-dark has-tabbar shp">
+      {/* First screen: the real flat-lay of the equipment as one wide banner, then headline, facts and the waitlist button */}
+      <figure className="shp-banner">
+        <img src={shopMedia.hero.src} alt="" loading="eager" decoding="async" />
+        <span className="shp-tag">{c.comingSoon}</span>
+      </figure>
+      <section className="shp-hero">
+        <div className="wrap shp-hero__text">
+          <p className="eyebrow fade-up">{c.eyebrow}</p>
+          <h1 className="display d-xl fade-up">{c.heroTitle}</h1>
+          <p className="lede fade-up">{c.heroBody}</p>
+          <ul className="abt-stats shp-stats fade-up">
+            {stats.map((s) => (
+              <li key={s.l}>
+                <b dir="ltr">{s.n}</b>
+                <span>{s.l}</span>
+              </li>
+            ))}
+          </ul>
+          <button type="button" className="btn btn--primary fade-up" onClick={openSet}>
             {c.notify}
           </button>
-        </Reveal>
+        </div>
       </section>
 
-      {/* The teen set */}
-      <section className="section--tight">
-        <div className="wrap shop-set">
-          <Reveal className="shop-set__media">
+      {/* The team set, on ink */}
+      <section className="section--tight fill-ink shp-set">
+        <div className="wrap shp-set__in">
+          <Reveal className="shp-set__photo">
             <img src={teenBundle.image} alt="" style={{ objectPosition: teenBundle.pos }} loading="lazy" decoding="async" />
-            <span className="shop-tag">{c.comingSoon}</span>
+            <span className="shp-tag">{c.comingSoon}</span>
           </Reveal>
-          <Reveal className="shop-set__body" delay={80}>
-            <span className="eyebrow">{c.setEyebrow}</span>
-            <h2 className="display d-md">{c.setTitle}</h2>
-            <p className="muted">{c.setBody}</p>
-            <div className="shop-set__list">
-              <span className="eyebrow">{c.setIncludes}</span>
+          <Reveal className="shp-set__body" delay={80}>
+            <div>
+              <p className="eyebrow">{c.setEyebrow}</p>
+              <h2 className="display d-lg">{c.setTitle}</h2>
+            </div>
+            <p className="lede">{c.setBody}</p>
+            <div className="shp-set__list">
+              <span className="shp-label">{c.setIncludes}</span>
               <ul>
                 {teenBundle.items.map((id) => {
                   const it = shopItem(id);
                   return (
                     <li key={id}>
                       <span>{c.items[id].name}</span>
-                      {it && <span className="tiny nums">₪{it.price}</span>}
+                      {it && <b dir="ltr">₪{it.price}</b>}
                     </li>
                   );
                 })}
               </ul>
             </div>
-            <div className="shop-set__price">
+            <div className="shp-set__price">
               <div className="stack gap-4">
-                <span className="tiny">{c.setPrice}</span>
-                <span className="price">
+                <span className="shp-label">{c.setPrice}</span>
+                <b className="shp-set__fig" dir="ltr">
                   <small>₪</small>
                   {teenBundle.price}
-                </span>
+                </b>
               </div>
-              {saves > 0 && <span className="badge badge--blush">{c.setSaves.replace("{amount}", String(saves))}</span>}
+              {saves > 0 && <span className="shp-save">{c.setSaves.replace("{amount}", String(saves))}</span>}
             </div>
-            <button className="btn btn--blue btn--block" onClick={() => open({ id: teenBundle.id, name: bundleName, price: teenBundle.price })}>
+            <button type="button" className="btn btn--primary btn--block" onClick={openSet}>
               {c.notify}
             </button>
           </Reveal>
@@ -95,52 +105,67 @@ export default function Shop() {
       </section>
 
       {/* Catalog */}
-      <section className="section--tight">
-        <div className="wrap stack gap-24">
-          <div className="row between gap-12 shop-cat">
-            <h2 className="display d-md">{c.catalogTitle}</h2>
-            <div className="row gap-8" style={{ flexWrap: "wrap" }}>
-              <button type="button" className="pill" aria-pressed={cat === "all"} onClick={() => setCat("all")}>
-                {c.all}
+      <section className="section">
+        <div className="wrap shp-cat">
+          <Reveal className="stack gap-8 sec-title">
+            <p className="eyebrow">{c.comingSoon}</p>
+            <h2 className="display d-lg">{c.catalogTitle}</h2>
+          </Reveal>
+          <div className="shp-filter" role="group" aria-label={c.catalogTitle}>
+            <button type="button" className="pill" aria-pressed={cat === "all"} onClick={() => setCat("all")}>
+              {c.all}
+            </button>
+            {shopCategories.map((k) => (
+              <button type="button" key={k} className="pill" aria-pressed={cat === k} onClick={() => setCat(k)}>
+                {c.cats[k]}
               </button>
-              {shopCategories.map((k) => (
-                <button type="button" key={k} className="pill" aria-pressed={cat === k} onClick={() => setCat(k)}>
-                  {c.cats[k]}
-                </button>
-              ))}
-            </div>
+            ))}
           </div>
-          <div className="shop-grid list-in">
+          <div className="shp-grid list-in">
             {items.map((it, i) => (
               <ProductCard key={it.id} it={it} index={i} onNotify={() => open({ id: it.id, name: c.items[it.id].name, price: it.price, sizes: it.sizes })} />
             ))}
           </div>
-          <p className="tiny">{c.priceNote}</p>
+          <p className="tiny shp-note">{c.priceNote}</p>
         </div>
       </section>
 
-      {/* A quiet moment before class */}
-      <section className="section--tight">
-        <div className="wrap shop-moment">
-          <Reveal className="shop-moment__media">
-            <img src={shopMedia.moment.src} alt="" style={{ objectPosition: shopMedia.moment.pos }} loading="lazy" decoding="async" />
-          </Reveal>
-          <Reveal className="shop-moment__body" delay={80}>
-            <span className="eyebrow">{c.momentEyebrow}</span>
-            <h2 className="display d-md">{c.momentTitle}</h2>
-            <p className="muted">{c.momentBody}</p>
+      {/* A quiet moment before class, on blush: words only */}
+      <section className="section fill-blush">
+        <div className="wrap shp-moment">
+          <Reveal className="shp-moment__text stack gap-16" delay={80}>
+            <div>
+              <p className="eyebrow">{c.momentEyebrow}</p>
+              <h2 className="display d-lg">{c.momentTitle}</h2>
+            </div>
+            <p className="lede">{c.momentBody}</p>
           </Reveal>
         </div>
       </section>
 
       {/* Good to know */}
-      <section className="section--tight">
-        <div className="wrap wrap--narrow stack gap-16">
-          <h2 className="display d-md">{c.faqTitle}</h2>
+      <section className="section">
+        <div className="wrap shp-faq">
+          <Reveal className="stack gap-8 sec-title">
+            <h2 className="display d-lg">{c.faqTitle}</h2>
+          </Reveal>
           <Accordion items={c.faq} />
-          <p className="tiny center" style={{ marginTop: 8 }}>
+          <p className="tiny center" style={{ marginTop: 16 }}>
             <a href={href("faq")}>{t.nav.faq}</a>
           </p>
+        </div>
+      </section>
+
+      {/* Closing invitation */}
+      <section className="section--tight fill-sage">
+        <div className="wrap">
+          <Reveal className="stack gap-16 sec-title shp-cta">
+            <h2 className="display d-lg">{c.ctaTitle}</h2>
+            <p className="lede">{c.ctaSub}</p>
+            <button type="button" className="btn btn--primary" onClick={openSet}>
+              {c.notify}
+            </button>
+          </Reveal>
         </div>
       </section>
 
@@ -156,17 +181,19 @@ function ProductCard({ it, index, onNotify }: { it: ShopItem; index: number; onN
   const c = t.shop;
   const copy = c.items[it.id];
   return (
-    <article className="shop-card" style={{ "--i": index } as CSSProperties}>
-      <button type="button" className="shop-card__media" onClick={onNotify} aria-label={`${copy.name} · ${c.notifyShort}`}>
+    <article className="shp-card" style={{ "--i": index } as CSSProperties}>
+      <button type="button" className="shp-card__media" onClick={onNotify} aria-label={`${copy.name} · ${c.notifyShort}`}>
         <img src={it.image} alt="" style={{ objectPosition: it.pos }} loading="lazy" decoding="async" />
-        <span className="shop-tag">{c.comingSoon}</span>
+        <span className="shp-tag">{c.comingSoon}</span>
       </button>
-      <div className="shop-card__body">
-        <div className="row between gap-8" style={{ alignItems: "flex-start" }}>
-          <h3 className="shop-card__name">{copy.name}</h3>
-          <span className="shop-card__price nums">₪{it.price}</span>
+      <div className="shp-card__body">
+        <div className="shp-card__top">
+          <h3 className="shp-card__name">{copy.name}</h3>
+          <b className="shp-card__price" dir="ltr">
+            ₪{it.price}
+          </b>
         </div>
-        <p className="small muted">{copy.blurb}</p>
+        <p className="shp-card__blurb">{copy.blurb}</p>
         <span className="tiny">{it.sizes?.length ? `${c.sizes}: ${it.sizes.join(" · ")}` : c.oneSize}</span>
         <button type="button" className="btn btn--secondary btn--sm" onClick={onNotify}>
           {c.notifyShort}

@@ -875,6 +875,11 @@ export const en = {
     momentEyebrow: "Before class",
     momentTitle: "Grip socks on, towel in the bag, five minutes early.",
     momentBody: "Everything in the shop was chosen with the girls in the teens class in mind: easy to wear, easy to wash, and nice enough to keep wearing.",
+    statPieces: "pieces",
+    statFrom: "prices from",
+    statSet: "the team set",
+    ctaTitle: "Be the first to know.",
+    ctaSub: "Leave your number once and we'll message you the day the pieces land. Nothing is charged.",
     faqTitle: "Good to know",
     faq: [
       { q: "When does the shop open?", a: "Soon after the studio opens. Leave your number and we'll message you the day the pieces land." },
