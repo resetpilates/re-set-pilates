@@ -135,6 +135,9 @@ export const siteConfig = {
     spaceFilm: { video: "/media/real/room.mp4", poster: "/assets/real/motion/room-film.webp" },
     // Two on the Reformers, side by side (owner's clip, 21 Dec 2026: denoised, sharpened, silent). Shown on "My classes" while nothing is booked.
     duoFilm: { video: "/media/real/duo-reformer.mp4", poster: "/assets/real/motion/duo-reformer.webp" },
+    // Home "Our classes", the Personal tab (owner's clip, 22 Dec 2026: two on the Reformers with the straps; denoised, sharpened,
+    // lifted a touch brighter, silent). Upright, so the tab's frame turns upright with it instead of stretching the clip.
+    personalFilm: { video: "/media/real/personal-session.mp4", poster: "/assets/real/motion/personal-session.webp" },
     spaceTiles: [
       { src: "/assets/real/room.webp", wide: true, focus: "50% 60%" },
       { src: "/assets/real/entry.webp" },

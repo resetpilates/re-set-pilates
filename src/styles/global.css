@@ -3635,7 +3635,17 @@ html[lang="he"] main .page .eyebrow:has(+ h1), html[lang="he"] main .page .eyebr
   radial-gradient(70% 520px at 100% 8200px, rgba(205, 186, 182, 0.5), transparent 70%),
   var(--hy-ivory); }
 
-/* ───────── v6.1 · A little moving Reformer over each service number (owner, 22 Dec 2026) ─────────
+/* ===== v6.1 · Personal tab film (22 Dec 2026) =====
+   Owner: the real clip of a session on the Reformers replaces the rendered photo in "Our classes" > Personal. The clip is
+   upright (576x1024), so its frame is upright too (4:5, trimming only ceiling and floor) and never wider than the clip can
+   fill sharply; nothing is stretched. The chip sits above the film; the pause button keeps its own corner. */
+.ways__photo--film { aspect-ratio: 4 / 5; width: 100%; max-width: 460px; margin-inline: auto; }
+.ways__photo--film .loopv { position: absolute; inset: 0; }
+.ways__photo--film figcaption { z-index: 2; }
+@media (min-width: 720px) { .ways__photo--film { aspect-ratio: 4 / 5; } }
+@media (min-width: 1000px) { #classes .ways__photo--film { aspect-ratio: 4 / 5; max-width: 500px; } }
+
+/* ───────── v6.2 · A little moving Reformer over each service number (owner, 22 Dec 2026) ─────────
    The services list: `ReformerMini` (art.tsx) sits where the number was, the number under it. Same line-and-fill
    drawing as the schedule's little reformers, seen at an angle; the carriage pushes out, the springs stretch,
    it comes home, each row a beat after the last. Mirrored in Hebrew, still under reduced motion. */

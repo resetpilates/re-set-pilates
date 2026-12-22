@@ -138,9 +138,10 @@ export const serviceTarget = (s: ServiceConfig, href: (p?: string) => string) =>
 /** Home "Our classes": three ways to train (in a group, personal, the whole studio). One photo per way, its classes as short
  *  rows that open the class page, one action per way, and a line naming what the other two tabs hold. */
 type WayId = "group" | "personal" | "studio";
-const WAYS: { id: WayId; photo: string; pos: string; classes: ServiceId[] }[] = [
+/** `film`: a real clip instead of the photo (upright, so the frame turns upright too: `.ways__photo--film`). */
+const WAYS: { id: WayId; photo: string; pos: string; classes: ServiceId[]; film?: { video: string; poster: string } }[] = [
   { id: "group", photo: "/assets/real/arches.webp", pos: "50% 45%", classes: ["reformer", "mat", "teens", "women"] },
-  { id: "personal", photo: "/assets/class/private.webp", pos: "50% 50%", classes: ["private", "duo"] },
+  { id: "personal", photo: "/assets/class/private.webp", pos: "50% 50%", classes: ["private", "duo"], film: siteConfig.studioMedia.personalFilm },
   { id: "studio", photo: "/assets/class/groups.webp", pos: "50% 80%", classes: [] }, // rows are the two packages
 ];
 
@@ -191,8 +192,12 @@ export function ClassWays() {
         ))}
       </p>
       <div className="ways__panel" role="tabpanel" key={way}>
-        <figure className="ways__photo">
-          <img src={w.photo} alt="" style={{ objectPosition: w.pos }} loading="lazy" decoding="async" />
+        <figure className={`ways__photo${w.film ? " ways__photo--film" : ""}`}>
+          {w.film ? (
+            <LoopVideo src={w.film.video} poster={w.film.poster} alt="" focus={w.pos} labels={t.home.motion} />
+          ) : (
+            <img src={w.photo} alt="" style={{ objectPosition: w.pos }} loading="lazy" decoding="async" />
+          )}
           <figcaption>{copy.chip}</figcaption>
         </figure>
         <div className="ways__body">
