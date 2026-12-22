@@ -162,6 +162,22 @@ function Header({ section }: { section: string }) {
             </button>
           )}
         </div>
+        {/* Wide screens: the main pages sit in the header itself; phones keep the tab bar and the menu */}
+        <nav className="hdr__links" aria-label={t.common.menu}>
+          {(
+            [
+              ["schedule", t.nav.scheduleTab],
+              ["services", t.nav.classes],
+              ["pricing", t.nav.pricing],
+              ["about", t.nav.about],
+              ["contact", t.nav.contact],
+            ] as [string, string][]
+          ).map(([to, label]) => (
+            <NavLink key={to} to={href(to)}>
+              {label}
+            </NavLink>
+          ))}
+        </nav>
         <Link to={href()} className="hdr__brand">
           <img className="hdr__logo" src={siteConfig.studioMedia.wordmark} alt="re:set pilates" />
         </Link>
