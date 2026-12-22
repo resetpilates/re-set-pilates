@@ -1,5 +1,5 @@
 import { Link, useSearchParams } from "react-router-dom";
-import { LeadForm, MapEmbed, PageHead } from "../components/blocks";
+import { ClosingBand, LeadForm, MapEmbed, PageHead } from "../components/blocks";
 import { packageById } from "../config/packages";
 import type { Content } from "../content/en";
 import { Verified } from "../components/ui";
@@ -110,6 +110,7 @@ export default function Contact() {
           </div>
         </div>
       </div>
+      <ClosingBand source="contact" talk={false} />
     </div>
   );
 }
