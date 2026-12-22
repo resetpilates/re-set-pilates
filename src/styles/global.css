@@ -3790,7 +3790,16 @@ html[dir="rtl"] .mini { transform: scaleX(-1); }
   .closing__go { justify-content: center; }
 }
 
-/* ───────── v6.7 · The shop in the new look (owner, 22 Dec 2026) ─────────
+/* ───────── v6.7 · Home photos: only the studio's own footage (owner, 22 Dec 2026) ─────────
+   "The space" is the film plus two upright stills from the same 20 Dec footage (config/site.ts spaceTiles): phones side
+   by side under the film, wide screens standing beside it at the film's height. All three "Our classes" tabs now play
+   a real clip, so the upright frame (.ways__photo--film, v6.1) is the same on every tab. */
+@media (min-width: 900px) {
+  .mosaic__film { grid-row: auto; aspect-ratio: 4 / 5; }
+  .mosaic__tile { min-height: 0; }
+}
+
+/* ───────── v6.8 · The shop in the new look (owner, 22 Dec 2026) ─────────
    Shop.tsx, everything under `.shp` (the old `.shop-*` rules of v2.3 are no longer used). Same build as the Studio
    page: first screen photo · headline, facts and button · photo; the team set on ink; the pieces as hairline cards
    with heading-sans prices; "Before class" on blush; a closing sage band. Phones: one column, pieces two across. */

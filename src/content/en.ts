@@ -613,13 +613,12 @@ export const en = {
     leadAlt: "The re:set studio: Reformers facing two arched, back-lit mirrors and sheer white curtains",
     // Home: the room as a short film inside a mosaic of real photos (config/site.ts spaceFilm, spaceTiles in the same order)
     motionTitle: "Step inside.",
-    motionSub: "Five Reformers, two lit arches and a coffee corner. Filmed and photographed in our studio in Hod Hasharon.",
+    motionSub: "Five Reformers, two lit arches and sheer curtains. Filmed by us, in our studio in Hod Hasharon.",
     filmAlt: "A slow sweep across the re:set studio: the two lit arches, the sheer curtains and the Reformers in a row",
     filmTag: "The room, in motion",
     tiles: [
-      "Reformers facing two arched, back-lit mirrors and sheer white curtains",
-      "The view from the studio door",
-      "Reformers in a row with the coffee corner behind the arches",
+      "The props wall: balls, rings, rollers and weights",
+      "Sheer curtains and soft light over the Reformers",
     ],
   },
   about: {
