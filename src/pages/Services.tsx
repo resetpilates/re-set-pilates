@@ -246,7 +246,7 @@ export function ServiceDetail() {
         </div>
       </section>
       {s.id === "reformer" && <MeetReformer />}
-      <ClosingBand source={`service_${s.id}`} />
+      <ClosingBand source={`service_${s.id}`} soon={s.id === "mat" && !!s.comingSoon} />
     </div>
   );
 }
