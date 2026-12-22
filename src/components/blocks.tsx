@@ -932,6 +932,36 @@ export function IntroOfferCard({ source }: { source: string }) {
 
 /** "Meet the Reformer": the studio's own short film of the bed, part by part (its captions are in the film), beside a
  *  few words and the list of parts in the page's language. Home and the Reformer class page. */
+/** The dark closing band of a marketing page (same words as Home's last section): "Your Reformer is waiting", book, say hello.
+ * `talk={false}` leaves out "Say hello" (the Contact page is already that). Styles: v6.5 in global.css. */
+export function ClosingBand({ source, talk = true }: { source: string; talk?: boolean }) {
+  const { t, href } = useI18n();
+  return (
+    <section className="fill-ink closing">
+      <Reveal className="wrap stack gap-16">
+        <h2 className="display d-lg">
+          {t.home.ctaTitle.map((l) => (
+            <span key={l} style={{ display: "block" }}>
+              {l}
+            </span>
+          ))}
+        </h2>
+        <p className="lede">{t.home.sub}</p>
+        <div className="closing__go">
+          <Link to={href("schedule")} className="btn btn--primary btn--arrow" onClick={() => track("book_reformer_click", { source })}>
+            {t.nav.bookTitle}
+          </Link>
+          {talk && (
+            <Link to={href("contact")} className="btn btn--secondary">
+              {t.home.sayHello}
+            </Link>
+          )}
+        </div>
+      </Reveal>
+    </section>
+  );
+}
+
 export function MeetReformer() {
   const { t } = useI18n();
   const m = siteConfig.studioMedia.meetReformer;
