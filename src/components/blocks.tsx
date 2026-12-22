@@ -1,5 +1,6 @@
 import { motion } from "motion/react";
 import { useEffect, useState, type CSSProperties, type FormEvent } from "react";
+import { ReformerMini } from "./art";
 import { Link, useSearchParams } from "react-router-dom";
 import { classPrices, generalPlans, kindOnSale, perClass, planClasses, priceFor, pricing, teensPlan, type ClassKind, type PricingItem } from "../config/pricing";
 import { packages } from "../config/packages";
@@ -337,15 +338,9 @@ function BedsRow({ beds }: { beds: BedSeat[] }) {
   return (
     <span className="beds5" role="img" aria-label={names.length ? `${t.schedule.whoBooked}: ${names.join(", ")}` : t.schedule.nobodyYet}>
       {beds.map((b, i) => (
-        <span key={i} className={`bed5 ${b ? "is-taken" : ""} ${b?.mine ? "is-mine" : ""}`}>
-          {/* A reformer from the side: frame on legs, carriage with headrest, footbar at the end */}
-          <svg viewBox="0 0 56 24" width="56" height="24" aria-hidden>
-            <path d="M3 18v4M53 18v4" className="bed5__line" />
-            <rect x="1.5" y="13" width="53" height="5" rx="2.5" className="bed5__frame" />
-            <rect x="9" y="7.5" width="22" height="5" rx="2" className="bed5__carriage" />
-            <path d="M31 9.5h4" className="bed5__line" />
-            <path d="M46 13V6.5h6V13" className="bed5__line" />
-          </svg>
+        <span key={i} className={`bed5 ${b ? "is-taken" : ""} ${b?.mine ? "is-mine" : ""}`} style={{ "--mini-delay": `${-i * 0.84}s` } as CSSProperties}>
+          {/* The little angled Reformer from the services list, its carriage gliding: light when free, filled when booked */}
+          <ReformerMini />
           <small>{b ? b.name || "·" : ""}</small>
         </span>
       ))}
