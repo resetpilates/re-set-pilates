@@ -116,7 +116,7 @@ export default function Home() {
   );
 
   return (
-    <div className="page page--bleed tone-dark">
+    <div className="page page--bleed tone-dark home">
       {/* Hero */}
       {/* First screen: one big studio photo with a cream card on it: the RE:SET logo (always the English mark), the welcome line,
           one headline and the two buttons. Upright screens get the tall photo, screens wider than they are tall the wide one.
