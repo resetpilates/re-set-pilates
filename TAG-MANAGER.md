@@ -39,3 +39,33 @@ Never sent to Tag Manager (health, body, training profile, chat): see `NOT_FOR_A
    Google Ads, Meta, TikTok, and Tag Manager's Preview mode. Check with Tag Assistant → "Page issues" after publishing.
 5. **One Meta pixel, one TikTok pixel, one Google Ads account**, each firing once per trigger. Fewer tags = faster.
 6. Publish with a version name and note, so a bad version can be rolled back in one click.
+
+## Meta pixel (owner, 22 Dec 2026)
+
+Tag template: **Facebook Pixel** by `facebookarchive` (Community Template Gallery). One pixel ID, in a Constant
+variable **Meta Pixel ID**. Every Meta tag carries the same settings, so it makes no difference which one fires first:
+
+| Setting in the tag | Value | Why |
+| --- | --- | --- |
+| More Settings → Disable automatic configuration | **on** | Otherwise the pixel scans buttons and form fields by itself, the health form included |
+| More Settings → Disable pushState | **on** | Otherwise it counts its own PageView on every in-app page change: every page view twice, and in the studio hub |
+| Advanced Matching | **off** | No names, phones or emails go to Meta from the site |
+| Meta-enabled Conversions API integration | **off** (untick) | On by default; loads a script from cdn.jsdelivr.net that the security policy blocks, and adds weight on phones |
+| Consent Granted (GDPR) | true | Default |
+
+Triggers (Custom Event) and tags:
+
+| Tag | Meta event | Trigger: Custom Event name |
+| --- | --- | --- |
+| Meta - PageView | PageView (standard) | `virtual_page_view` |
+| Meta - Lead | Lead (standard) | `^(lead_form_submit\|request_form_submit)$` (regex) |
+| Meta - Contact | Contact (standard) | `^(whatsapp_click\|phone_click)$` (regex) |
+| Meta - Schedule | Schedule (standard) | `booking_confirmed` |
+| Meta - ClaimOffer | `ClaimOffer` (custom) | `promo_claim`; pause it after the year-end offer ends (31 Dec 2026) |
+
+In Meta Events Manager → the pixel → Settings: turn **off** "Automatic advanced matching" and "Track events
+automatically without code". Both read the page by themselves (forms included) and would undo the tag settings above.
+
+Check before publishing (Tag Manager Preview + Meta Pixel Helper): one PageView per page, none on `/he/studio`;
+Lead / Contact / Schedule / ClaimOffer once each when the matching thing is done; no blocked requests in Tag
+Assistant → Page issues.
