@@ -3771,3 +3771,112 @@ html[dir="rtl"] .mini { transform: scaleX(-1); }
   .abt-hero__text > * { text-align: center; }
   .abt-team { grid-template-columns: repeat(auto-fit, 340px); }
 }
+
+/* ───────── v6.6 · The shop in the new look (owner, 22 Dec 2026) ─────────
+   Shop.tsx, everything under `.shp` (the old `.shop-*` rules of v2.3 are no longer used). Same build as the Studio
+   page: first screen photo · headline, facts and button · photo; the team set on ink; the pieces as hairline cards
+   with heading-sans prices; "Before class" on blush; a closing sage band. Phones: one column, pieces two across. */
+.shp-hero { padding: 28px 0 44px; background: linear-gradient(180deg, var(--hy-ivory) 0%, var(--hy-blush-soft) 100%); }
+.shp-hero__in { display: grid; gap: 28px; }
+.shp-hero__text { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
+.shp-hero__text .eyebrow { margin-bottom: 0; }
+.shp-hero__text .lede { max-width: 46ch; }
+.shp-hero__photo, .shp-set__photo, .shp-moment__photo { position: relative; aspect-ratio: 4 / 5; border-radius: 26px; overflow: hidden; background: var(--hy-blush-soft); }
+.shp-hero__photo { box-shadow: 0 30px 60px -30px rgba(63, 55, 51, 0.45); }
+.shp-hero__photo img, .shp-set__photo img, .shp-moment__photo img, .shp-card__media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.shp-hero__photo--main { order: 2; }
+.shp-hero__photo--side { display: none; }
+.shp-stats b { font-size: 34px; }
+
+.shp-tag {
+  position: absolute; z-index: 1; inset-block-start: 14px; inset-inline-start: 14px; padding: 6px 12px; transform: skewX(-10deg);
+  background: var(--hy-ink); color: var(--hy-ivory); font: 800 11px/1 "Inter Tight", "Heebo", system-ui, sans-serif; letter-spacing: 0.12em; text-transform: uppercase;
+}
+html[lang="he"] .shp-tag { transform: skewX(10deg); letter-spacing: 0.02em; font-size: 12.5px; }
+.shp-label { font-size: 12px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.7; }
+html[lang="he"] .shp-label { letter-spacing: 0.02em; font-size: 13.5px; }
+
+/* The team set, on ink */
+.shp-set__in { display: grid; gap: 28px; }
+.shp-set__photo { background: #3a322e; }
+.shp-set__photo .shp-tag, .shp-card__media .shp-tag { background: var(--hy-blush); color: var(--hy-ink); }
+.shp-set__body { display: flex; flex-direction: column; gap: 18px; color: var(--hy-card); }
+.shp-set__body .lede { color: rgba(251, 249, 246, 0.82); margin: 0; }
+.shp-set__list ul { list-style: none; margin: 10px 0 0; padding: 0; border-top: 1.5px solid rgba(251, 249, 246, 0.2); }
+.shp-set__list li { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 12px 0; border-bottom: 1.5px solid rgba(251, 249, 246, 0.2); font-size: 16px; font-weight: 600; }
+.shp-set__list b, .shp-set__fig, .shp-card__price { font-family: "Inter Tight", "Heebo", system-ui, sans-serif; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: lining-nums tabular-nums; }
+.shp-set__list b { color: var(--hy-blush); }
+.shp-set__price { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.shp-set__fig { font-size: 64px; line-height: 0.95; }
+.shp-set__fig small { font-size: 0.5em; margin-inline-end: 3px; }
+.shp-save { padding: 8px 14px; border-radius: 999px; background: var(--hy-blush); color: var(--hy-ink); font-size: 12.5px; font-weight: 800; }
+.shp .shp-set .btn--primary { background: var(--hy-ivory); color: var(--hy-ink); border: 2px solid var(--hy-ivory); box-shadow: none; }
+@media (hover: hover) and (pointer: fine) { .shp .shp-set .btn--primary:hover { background: #fff; } }
+
+/* The pieces */
+.shp-cat { display: grid; gap: 22px; }
+.shp-cat .sec-title { margin-bottom: 0; }
+.shp-filter { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); }
+.shp-filter::-webkit-scrollbar { display: none; }
+.shp-filter .pill { flex: none; }
+.shp-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.shp-card { display: flex; flex-direction: column; background: #fff; border: 1px solid rgba(43, 36, 33, 0.14); border-radius: 22px; overflow: hidden; }
+.shp-card__media { position: relative; display: block; width: 100%; aspect-ratio: 4 / 5; padding: 0; border: 0; background: var(--hy-blush-soft); cursor: pointer; overflow: hidden; }
+.shp-card__media img { transition: transform 700ms var(--ease-out); }
+@media (hover: hover) and (pointer: fine) { .shp-card__media:hover img { transform: scale(1.04); } }
+.shp-card__media .shp-tag { inset-block-start: 10px; inset-inline-start: 10px; font-size: 10px; padding: 5px 9px; }
+html[lang="he"] .shp-card__media .shp-tag { font-size: 11.5px; }
+.shp-card__body { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 14px 14px 16px; flex: 1; }
+.shp-card__top { display: flex; flex-direction: column; gap: 4px; width: 100%; }
+html[lang] main .page .shp-card__name { font-size: 17px; line-height: 1.12; margin: 0; text-transform: uppercase; }
+.shp-card__price { font-size: 24px; line-height: 1; }
+.shp-card__blurb { display: none; margin: 0; font-size: 14.5px; line-height: 1.5; color: rgba(43, 36, 33, 0.72); }
+.shp-card__body .btn { margin-top: auto; width: 100%; min-height: 44px; padding-inline: 12px; font-size: 12.5px; }
+.shp-card__body .tiny { margin-bottom: 8px; }
+.shp-note { margin: 0; }
+
+/* Before class */
+.shp-moment { display: grid; gap: 24px; }
+.shp-moment__text .lede { margin: 0; }
+.shp-faq .acc { width: 100%; max-width: 920px; margin-inline: auto; }
+.shp .shp-cta, .shp .shp-cta > * { text-align: center; align-items: center; }
+.shp .shp-cta .lede { margin-inline: auto; max-width: 46ch; }
+.shp .shp-cta .btn { margin-top: 6px; }
+
+@media (min-width: 700px) {
+  .shp-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+  .shp-card__top { flex-direction: row; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .shp-card__body { padding: 20px 22px 24px; gap: 10px; }
+  html[lang] main .page .shp-card__name { font-size: 21px; }
+  .shp-card__blurb { display: block; }
+  .shp-card__body .btn { width: auto; padding-inline: 24px; font-size: 13px; }
+  .shp-filter { justify-content: center; }
+}
+@media (min-width: 700px) and (max-width: 999px) {
+  .shp-hero__in, .shp-set__in, .shp-moment { grid-template-columns: 1fr 1fr; align-items: center; gap: 36px; }
+}
+@media (min-width: 1000px) {
+  .shp-hero { padding: 0; }
+  .shp-hero__in {
+    grid-template-columns: 1fr minmax(380px, 500px) 1fr; align-items: center; gap: clamp(24px, 4vw, 72px);
+    height: calc(100svh - var(--hdr) - var(--promo-h, 0px) - var(--safe-t)); min-height: 620px; max-height: 820px;
+  }
+  .shp-hero__photo, .shp-hero__photo--side { display: block; order: 0; height: min(78%, 620px); width: auto; aspect-ratio: 9 / 16; max-width: 100%; border-radius: 28px; }
+  .shp-hero__photo--main { justify-self: end; }
+  .shp-hero__photo--side { justify-self: start; }
+  .shp-hero__text { align-items: center; text-align: center; gap: 20px; }
+  .shp-hero__text > * { text-align: center; }
+  .shp-hero__text .eyebrow { margin-inline: auto; }
+  .shp-stats { max-width: 440px; text-align: center; }
+  .shp-stats li, .shp-stats li:first-child { padding-inline: 12px; }
+
+  .shp-set__in { grid-template-columns: minmax(0, 500px) minmax(0, 540px); justify-content: center; align-items: center; gap: clamp(48px, 6vw, 96px); }
+  .shp-cat { gap: 32px; max-width: calc(1176px + var(--gutter) * 2); }
+  .shp-grid { gap: var(--dsk-gap); }
+  .shp-note { text-align: center; }
+  /* the photo of this moment is already on the first screen: here the words stand alone */
+  .shp-moment { justify-items: center; }
+  .shp-moment__photo { display: none; }
+  .shp-moment__text { max-width: 860px; align-items: center; text-align: center; }
+  .shp-moment__text > *, .shp-moment__text > div > * { text-align: center; margin-inline: auto; }
+}
