@@ -190,6 +190,7 @@ export const he: Content = {
     upTo: "עד",
     price: "מחיר",
     priceOnRequest: "מחיר לפי פנייה",
+    soonBand: { title: ["שיעורי המזרן", "בקרוב."], sub: "עד שייפתחו, הרפורמר מחכה לך: קבוצות של עד 5, בהוד השרון." },
     askOnWhatsApp: "שאלי אותנו בוואטסאפ",
     samePrice: "לשיעור, בודד או במנוי",
     items: {

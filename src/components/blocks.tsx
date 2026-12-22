@@ -312,7 +312,7 @@ function BedsRow({ beds }: { beds: BedSeat[] }) {
         <span key={i} className={`bed5 ${b ? "is-taken" : ""} ${b?.mine ? "is-mine" : ""}`} style={{ "--mini-delay": `${-i * 0.84}s` } as CSSProperties}>
           {/* The little angled Reformer from the services list, its carriage gliding: light when free, filled when booked */}
           <ReformerMini />
-          <small>{b ? b.name || "·" : ""}</small>
+          <small>{b?.name ?? ""}</small>
         </span>
       ))}
     </span>
@@ -934,19 +934,21 @@ export function IntroOfferCard({ source }: { source: string }) {
  *  few words and the list of parts in the page's language. Home and the Reformer class page. */
 /** The dark closing band of a marketing page (same words as Home's last section): "Your Reformer is waiting", book, say hello.
  * `talk={false}` leaves out "Say hello" (the Contact page is already that). Styles: v6.5 in global.css. */
-export function ClosingBand({ source, talk = true }: { source: string; talk?: boolean }) {
+export function ClosingBand({ source, talk = true, soon = false }: { source: string; talk?: boolean; soon?: boolean }) {
   const { t, href } = useI18n();
+  // on a coming-soon service's page (Mat) the band says so, then points at the Reformer, which is what can be booked
+  const title = soon ? t.services.soonBand.title : t.home.ctaTitle;
   return (
     <section className="fill-ink closing">
       <Reveal className="wrap stack gap-16">
         <h2 className="display d-lg">
-          {t.home.ctaTitle.map((l) => (
+          {title.map((l) => (
             <span key={l} style={{ display: "block" }}>
               {l}
             </span>
           ))}
         </h2>
-        <p className="lede">{t.home.sub}</p>
+        <p className="lede">{soon ? t.services.soonBand.sub : t.home.sub}</p>
         <div className="closing__go">
           <Link to={href("schedule")} className="btn btn--primary btn--arrow" onClick={() => track("book_reformer_click", { source })}>
             {t.nav.bookTitle}

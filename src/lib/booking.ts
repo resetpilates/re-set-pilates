@@ -1,5 +1,5 @@
 import { siteConfig } from "../config/site";
-import { scheduleConfig } from "../config/schedule";
+import { allWeeks, weekOn } from "../config/schedule";
 import { roster } from "../config/team";
 
 // Booking adapter. The UI only talks to `bookingProvider`: the published timetable (config/schedule.ts);
@@ -28,12 +28,11 @@ export interface BookingProvider {
 // kept in config/schedule.ts. Mat has no classes yet, so its schedule tab is hidden.
 export const CLASS_MINUTES = 50;
 const classesOn = (service: BookableService, date: string) => {
-  if (date < scheduleConfig.startsOn) return [];
   const day = fromISO(date).getDay();
-  return scheduleConfig.week.filter((c) => c.service === service && c.day === day).sort((a, b) => a.time.localeCompare(b.time));
+  return weekOn(date).filter((c) => c.service === service && c.day === day).sort((a, b) => a.time.localeCompare(b.time));
 };
 /** Formats with at least one class in the week (the others get no schedule tab). */
-export const hasClasses = (service: BookableService) => scheduleConfig.week.some((c) => c.service === service);
+export const hasClasses = (service: BookableService) => allWeeks(toISO(new Date())).some((c) => c.service === service);
 
 export const toISO = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -100,12 +99,12 @@ export const upcomingDays = (count = 10) =>
 
 /**
  * Days the schedule's day strip shows (owner, 21 Dec 2026): never Saturday, and Friday only once the timetable has a
- * Friday class, so adding one to `scheduleConfig.week` brings Friday back by itself.
+ * Friday class, so adding one to the timetable (config/schedule.ts) brings Friday back by itself.
  */
 export const showsDay = (d: Date) => {
   const dow = d.getDay();
   if (dow === 6) return false;
-  if (dow === 5) return scheduleConfig.week.some((c) => c.day === 5);
+  if (dow === 5) return weekOn(toISO(d)).some((c) => c.day === 5);
   return true;
 };
 
