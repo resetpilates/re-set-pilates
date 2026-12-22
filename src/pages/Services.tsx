@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ReformerMini } from "../components/art";
-import { Packages, TeensPlan, pricesVisible, serviceTarget, MeetReformer } from "../components/blocks";
+import { ClosingBand, Packages, TeensPlan, pricesVisible, serviceTarget, MeetReformer } from "../components/blocks";
 import { classPrices, teensPlan } from "../config/pricing";
 
 /** Group classes that can also be bought one at a time (shows "Single class: ₪60", Mat ₪55, teens ₪50). */
@@ -141,6 +141,7 @@ export function Services() {
           </Link>
         </div>
       </div>
+      <ClosingBand source="services" />
     </div>
   );
 }
@@ -245,6 +246,7 @@ export function ServiceDetail() {
         </div>
       </section>
       {s.id === "reformer" && <MeetReformer />}
+      <ClosingBand source={`service_${s.id}`} />
     </div>
   );
 }

@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { PageHead, PersonCard } from "../components/blocks";
+import { ClosingBand, PageHead, PersonCard } from "../components/blocks";
 import { Accordion, LoopVideo, MaskImg, Reveal } from "../components/ui";
 import { siteConfig } from "../config/site";
 import { founder, instructors, pressMentions } from "../config/team";
@@ -186,6 +186,7 @@ export function Faq() {
           </div>
         </div>
       </div>
+      <ClosingBand source="faq" />
     </div>
   );
 }
