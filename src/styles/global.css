@@ -3669,3 +3669,17 @@ html[dir="rtl"] .mini { transform: scaleX(-1); }
 .svl__row--soon .mini { opacity: 0.5; }
 .svl__row--soon .mini__car, .svl__row--soon .mini__springs { animation: none; }
 @media (prefers-reduced-motion: reduce) { .mini__car, .mini__springs { animation: none; } }
+
+/* ───────── v6.3 · The schedule's five reformers are the moving one (owner, 22 Dec 2026) ─────────
+   Each class card's row of five now draws `ReformerMini` (v6.2) in place of the flat side view; the layout, sizes
+   and names under them are unchanged. Free = light lines; booked = full ink with a filled carriage; mine = clay.
+   The five glide one after another (`--mini-delay` per bed). */
+.bed5 .mini { color: #a59d97; } /* the free bed's light line as a solid colour, so crossing lines do not show through */
+.bed5.is-taken .mini { color: inherit; }
+.bed5 .mini__top { fill: #e4ddd8; }
+.bed5 .mini__side { fill: #cfc7c2; }
+.bed5 .mini__shadow { fill: rgba(43, 36, 33, 0.05); }
+.bed5.is-taken .mini__top { fill: color-mix(in srgb, currentColor 72%, #fff); }
+.bed5.is-taken .mini__side { fill: currentColor; }
+.bed5.is-taken .mini__ln { stroke-width: 1.9; }
+.bed5.is-taken .mini__ln--bar { stroke-width: 2.6; }
