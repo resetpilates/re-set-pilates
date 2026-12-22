@@ -3798,3 +3798,15 @@ html[dir="rtl"] .mini { transform: scaleX(-1); }
   .mosaic__film { grid-row: auto; aspect-ratio: 4 / 5; }
   .mosaic__tile { min-height: 0; }
 }
+
+/* ============ v6.8 · The "five beds" look on the Schedule page (owner, 22 Dec 2026) ============ */
+/* `.schedule-v2` on the Schedule page: each class is a hairline card with a big time in the heading sans (no serif
+   figures, v6.3), the chosen day is filled dark like the first of the first-class steps, and the "request a time"
+   card is the ink panel. The home page's schedule keeps its rows. */
+.schedule-v2 .day[aria-selected="true"] { background: var(--hy-ink); border-color: var(--hy-ink); color: rgba(246, 242, 238, 0.82); box-shadow: 0 8px 18px rgba(63, 55, 51, 0.24); }
+.schedule-v2 .day[aria-selected="true"] b { color: var(--hy-ivory); }
+.schedule-v2 .list-in { gap: 14px; }
+.schedule-v2 .slot2 { padding: 18px 18px 16px; border: 1px solid rgba(63, 55, 51, 0.16); border-radius: 24px; background: #fffdfb; box-shadow: 0 14px 30px rgba(63, 55, 51, 0.1); }
+.schedule-v2 .slot2__time { font-family: "Inter Tight", "Heebo", system-ui, sans-serif; font-size: 28px; font-weight: 800; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: lining-nums tabular-nums; }
+.schedule-v2 .card--dashed { border: 1px solid rgba(63, 55, 51, 0.16); border-radius: 24px; background: #fffdfb; box-shadow: 0 14px 30px rgba(63, 55, 51, 0.1); }
+@media (hover: hover) and (pointer: fine) { .schedule-v2 .slot2:hover { border-color: rgba(63, 55, 51, 0.5); } }
