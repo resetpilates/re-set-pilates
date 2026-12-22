@@ -3419,3 +3419,14 @@ html[lang="he"] .svl__title { font-size: 26px; line-height: 1.15; }
 @media (hover: hover) and (pointer: fine) { .pricing-v2 .price-row:hover { border-color: rgba(63, 55, 51, 0.5); } .pricing-v2 .price-row.is-pop:hover { border-color: var(--hy-ink); } }
 /* keyboard focus stays visible on the two dark panels that are not `.panel-ink` */
 .my-empty--ink .btn:focus-visible, .my-empty--ink a:focus-visible, .pricing-v2 .intro-offer .btn:focus-visible { outline-color: var(--hy-ivory); }
+
+/* ============ v5.11 · The "five beds" look on the Schedule page (owner, 22 Dec 2026) ============ */
+/* `.schedule-v2` on the Schedule page: each class is a hairline card with a serif time, the chosen day is filled dark like the
+   first of the first-class steps, and the "request a time" card is the ink panel. The home page's schedule keeps its rows. */
+.schedule-v2 .day[aria-selected="true"] { background: var(--hy-ink); border-color: var(--hy-ink); color: rgba(246, 242, 238, 0.82); box-shadow: 0 8px 18px rgba(63, 55, 51, 0.24); }
+.schedule-v2 .day[aria-selected="true"] b { color: var(--hy-ivory); }
+.schedule-v2 .list-in { gap: 14px; }
+.schedule-v2 .slot2 { padding: 18px 18px 16px; border: 1px solid rgba(63, 55, 51, 0.16); border-radius: 24px; background: #fffdfb; box-shadow: 0 14px 30px rgba(63, 55, 51, 0.1); }
+.schedule-v2 .slot2__time { font-family: "Cormorant Garamond", "Frank Ruhl Libre", Georgia, serif; font-size: 34px; font-weight: 600; line-height: 1; letter-spacing: 0; font-variant-numeric: lining-nums; }
+.schedule-v2 .card--dashed { border: 1px solid rgba(63, 55, 51, 0.16); border-radius: 24px; background: #fffdfb; box-shadow: 0 14px 30px rgba(63, 55, 51, 0.1); }
+@media (hover: hover) and (pointer: fine) { .schedule-v2 .slot2:hover { border-color: rgba(63, 55, 51, 0.5); } }
