@@ -1,5 +1,5 @@
 import { Link, useParams } from "react-router-dom";
-import { PageHead, Packages, TeensPlan, pricesVisible, serviceTarget, MeetReformer } from "../components/blocks";
+import { Packages, TeensPlan, pricesVisible, serviceTarget, MeetReformer } from "../components/blocks";
 import { classPrices, teensPlan } from "../config/pricing";
 
 /** Group classes that can also be bought one at a time (shows "Single class: ₪60", Mat ₪55, teens ₪50). */
@@ -58,57 +58,83 @@ function ServicePrice({ id }: { id: ServiceId }) {
   );
 }
 
-/** All services as medium cards: a short people-free photo, the fuller description, tags and the price. Each card opens the service's page. */
+/** The three ways to train, in the order the home page names them; Mat sits last in its group while it is coming soon. */
+const GROUPS: { id: "group" | "personal" | "studio"; classes: ServiceId[] }[] = [
+  { id: "group", classes: ["reformer", "teens", "women", "mat"] },
+  { id: "personal", classes: ["private", "duo"] },
+  { id: "studio", classes: ["groups"] },
+];
+
+/** All services as one numbered list, no photos (owner, 21 Dec 2026): three groups, each row with its description, facts and price, opening the service's page. */
 export function Services() {
   const { t, href } = useI18n();
   useSeo(t.meta.services);
+  let n = 0;
   return (
     <div className="page tone-dark page--still">
-      <PageHead title={t.services.title} sub={t.services.sub} />
-      <section className="section--tight">
-        <div className="wrap">
-          <div className="svcs">
-            {services.map((s) => {
-              const c = t.services.items[s.id];
-              const ask = !siteConfig.flags.showPrices || (!SINGLE_CLASS.includes(s.id) && s.id !== "groups");
-              return (
-                <article key={s.id} className="svc">
-                  <figure className="svc__photo" aria-hidden>
-                    <img src={s.image} alt="" style={{ objectPosition: s.pos }} loading="lazy" decoding="async" />
-                    <figcaption>{c.meta}</figcaption>
-                  </figure>
-                  <div className="svc__body">
-                    <h2 className="display d-md svc__title">
-                      <Link to={href(`services/${s.slug}`)} className="svc__link" onClick={() => track("service_view", { service: s.id })}>
-                        {c.name}
-                      </Link>
-                    </h2>
-                    <p className="svc__desc">{c.desc}</p>
-                    <ul className="svc__tags">
-                      {c.tags.map((tag) => (
-                        <li key={tag}>{tag}</li>
-                      ))}
-                    </ul>
-                    <div className="svc__foot">
-                      <ServicePrice id={s.id} />
-                      {ask ? (
-                        <a href={waLink(`${t.services.priceOnRequest}: ${c.name}`)} target="_blank" rel="noreferrer" className="svc__ask">
-                          {t.services.askOnWhatsApp}
-                        </a>
-                      ) : (
-                        <span className="svc__more" aria-hidden>
-                          {t.common.learnMore}
-                          <span className="chev" />
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
+      <div className="wrap svl">
+        <header className="svl__head">
+          <span className="eyebrow">{t.welcome.eyebrow}</span>
+          <h1 className="display">{t.services.title}</h1>
+          <p className="lede">{t.services.sub}</p>
+        </header>
+        <div className="svl__cols">
+          {GROUPS.map((g) => (
+            <section key={g.id} className="svl__group" aria-labelledby={`svl-${g.id}`}>
+              <div className="svl__grouphead">
+                <h2 id={`svl-${g.id}`} className="eyebrow">
+                  {t.home.ways[g.id].tab}
+                </h2>
+                <span className="tiny muted">{t.home.ways[g.id].chip}</span>
+              </div>
+              <ul className="svl__list">
+                {g.classes.map((id) => {
+                  const s = services.find((x) => x.id === id)!;
+                  const c = t.services.items[id];
+                  const ask = !siteConfig.flags.showPrices || (!SINGLE_CLASS.includes(id) && id !== "groups");
+                  n += 1;
+                  return (
+                    <li key={id} className={`svl__row${s.comingSoon ? " svl__row--soon" : ""}`}>
+                      <span className="svl__n nums" aria-hidden>
+                        {String(n).padStart(2, "0")}
+                      </span>
+                      <div className="svl__body">
+                        <h3 className="display svl__title">
+                          <Link to={href(`services/${s.slug}`)} className="svl__link" onClick={() => track("service_view", { service: id })}>
+                            {c.name}
+                          </Link>
+                        </h3>
+                        <p className="svl__desc">{c.desc}</p>
+                        <p className="svl__meta">{[c.meta, ...c.tags.filter((tag) => !c.meta.toLowerCase().includes(tag.toLowerCase())).slice(0, 2)].join(" · ")}</p>
+                        {!s.comingSoon && (
+                          <div className="svl__foot">
+                            {ask ? (
+                              <a href={waLink(`${t.services.priceOnRequest}: ${c.name}`)} target="_blank" rel="noreferrer" className="svc__ask">
+                                {t.services.askOnWhatsApp}
+                              </a>
+                            ) : (
+                              <ServicePrice id={id} />
+                            )}
+                            <span className="chev" aria-hidden />
+                          </div>
+                        )}
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          ))}
         </div>
-      </section>
+        <div className="svl__cta">
+          <Link to={href("schedule")} className="btn btn--primary">
+            {t.common.seeSchedule}
+          </Link>
+          <Link to={href("quiz")} className="btn btn--secondary">
+            {t.nav.quiz}
+          </Link>
+        </div>
+      </div>
     </div>
   );
 }
