@@ -3246,7 +3246,7 @@ html[lang="he"] .promo-strip__label { letter-spacing: 0.02em; font-size: 12.5px;
   .home-hero--still .home-hero__frame::after { height: 66%; background: linear-gradient(180deg, rgba(246, 242, 238, 0) 0%, rgba(246, 242, 238, 0.74) 34%, rgba(246, 242, 238, 0.96) 100%); }
 }
 
-/* ───────── v6.x · 22 Dec 2026 · three places that needed to stand out (owner): the offer strip, the "five beds" block and
+/* ───────── v6.x · 21 Dec 2026 · three places that needed to stand out (owner): the offer strip, the "five beds" block and
    the first-class steps. Copy unchanged; only the frame around it. ───────── */
 /* Offer strip: black and white, a little taller, a bigger white "Claim it" button */
 :root { --promo-h: 46px; }
@@ -3263,11 +3263,10 @@ html[lang="he"] .promo-strip__label { letter-spacing: 0.02em; font-size: 12.5px;
 .block--stats h2 { color: var(--hy-ivory); font-size: clamp(38px, 6.4vw, 76px); line-height: 1.02; }
 .block--stats h2 span:last-child { color: var(--hy-blush); }
 html[lang="en"] .block--stats h2 span:last-child { font-style: italic; }
-.block--stats .sketch--top { color: var(--hy-ivory); opacity: 0.2; }
+.block--stats .sketch--top, [dir="rtl"] .block--stats .sketch--top { color: var(--hy-ivory); opacity: 0.2; }
 .block--stats .facts3 { gap: 10px; }
-.block--stats .facts3 > * { padding: 16px 18px; border-radius: 18px; background: rgba(246, 242, 238, 0.08); border: 1px solid rgba(246, 242, 238, 0.2); border-top: 3px solid var(--hy-blush); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
-.block--stats .facts3 .d-sm { color: var(--hy-ivory); font-size: clamp(28px, 3.4vw, 40px); line-height: 1.05; }
-.block--stats .facts3 .small { color: rgba(246, 242, 238, 0.78); }
+.block--stats .facts3 > * { padding: 16px 18px; border-radius: 18px; }
+.block--stats .facts3 .d-sm { font-size: clamp(28px, 3.4vw, 40px); line-height: 1.05; }
 @media (min-width: 720px) { .block--stats .facts3 { gap: 16px; } .block--stats .facts3 > * { padding: 22px 24px; } }
 
 /* First-class steps: a path. Big numbered discs joined by a line, the first step filled dark as the place to start */
@@ -3294,8 +3293,8 @@ html[lang="en"] .block--stats h2 span:last-child { font-style: italic; }
 }
 .steps--path > .step .step__n { font-variant-numeric: lining-nums; }
 @media (min-width: 900px) { .steps--path > .step .step__n { margin-inline: 0 auto; } }
-/* The three fact tiles open up (owner, 22 Dec 2026): light ivory tiles with ink text on the dark panel, like the rest of the page */
-.block--stats .facts3 > * { background: var(--hy-ivory); border: 0; border-top: 4px solid var(--hy-blush); box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22); backdrop-filter: none; -webkit-backdrop-filter: none; }
+/* The three fact tiles open up (owner, 21 Dec 2026): light ivory tiles with ink text on the dark panel, like the rest of the page */
+.block--stats .facts3 > * { background: var(--hy-ivory); border-top: 4px solid var(--hy-blush); box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22); }
 .block--stats .facts3 > *:nth-child(2) { background: #efe6e2; }
 .block--stats .facts3 .d-sm { color: var(--hy-ink); }
 .block--stats .facts3 .small { color: rgba(63, 55, 51, 0.74); }
@@ -3419,3 +3418,11 @@ html[lang="he"] .svl__title { font-size: 26px; line-height: 1.15; }
 @media (hover: hover) and (pointer: fine) { .pricing-v2 .price-row:hover { border-color: rgba(63, 55, 51, 0.5); } .pricing-v2 .price-row.is-pop:hover { border-color: var(--hy-ink); } }
 /* keyboard focus stays visible on the two dark panels that are not `.panel-ink` */
 .my-empty--ink .btn:focus-visible, .my-empty--ink a:focus-visible, .pricing-v2 .intro-offer .btn:focus-visible { outline-color: var(--hy-ivory); }
+
+/* Offer strip on narrow phones: a slimmer button and close so more of the offer text shows at once */
+@media (max-width: 420px) {
+  .promo-strip__link { gap: 6px; padding-inline-start: 8px; }
+  .promo-strip__cta { padding: 7px 12px; font-size: 13px; }
+  .promo-strip__x { width: 34px; }
+  .promo-strip__view { mask-image: linear-gradient(90deg, transparent, #000 8px, #000 calc(100% - 8px), transparent); -webkit-mask-image: linear-gradient(90deg, transparent, #000 8px, #000 calc(100% - 8px), transparent); }
+}
