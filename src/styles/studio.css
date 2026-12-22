@@ -408,3 +408,6 @@ html.st-locked, html.st-locked body { overflow: hidden; }
   .st-find { display: block; }
 }
 @media (max-width: 899px) { .st-over { display: none; } }
+/* When there is nothing to chart yet: a calm sentence in place of a flat line or empty bars. */
+.st-nochart { display: grid; place-items: center; min-height: 250px; padding: 0 24px; text-align: center; background: var(--hy-ivory); border-radius: 14px; }
+.st-nochart--sm { min-height: 0; padding: 14px; margin-bottom: 8px; }

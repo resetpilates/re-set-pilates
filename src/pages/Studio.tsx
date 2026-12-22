@@ -620,7 +620,11 @@ function Overview({ c, d }: { c: StudioCopy; d: StudioData }) {
         <div className="st-card st-panel st-panel--wide">
           <h3>{c.dash.members}</h3>
           <Chips value={tab} onPick={setTab} options={[["all", c.dash.memberTabs.all], ["monthly", c.dash.memberTabs.monthly], ["pass", c.dash.memberTabs.pass]]} />
-          <Line points={series} label={`${c.dash.members}: ${names.map((n, i) => `${n} ${series[i]}`).join(", ")}`} />
+          {series.some(Boolean) ? (
+            <Line points={series} label={`${c.dash.members}: ${names.map((n, i) => `${n} ${series[i]}`).join(", ")}`} />
+          ) : (
+            <p className="st-muted st-nochart">{c.dash.noChart}</p>
+          )}
           <div className="st-axis">
             {names.map((n, i) => (
               <span key={keys[i]}>
@@ -644,6 +648,7 @@ function Overview({ c, d }: { c: StudioCopy; d: StudioData }) {
         </div>
         <div className="st-card st-panel">
           <h3>{c.dash.moneyByMonth}</h3>
+          {d.months.every((m) => !m.total) && <p className="st-muted st-nochart st-nochart--sm">{c.dash.noMoney}</p>}
           <div className="st-bars">
             {d.months.map((m, i) => (
               <div key={m.month} title={money(m.total)}>
@@ -713,7 +718,7 @@ function Today({ c, f, d, go, act, air, who, g, mail, connect }: ScreenProps) {
     { n: money(owed), label: c.dash.unpaid, sub: d.pending.length ? c.dash.people(new Set(d.pending.map((p) => p.memberId || p.id)).size) : c.dash.nothing, tone: d.pending.length ? "alert" : "plain", to: "#st-unpaid" },
     { n: String(coming), label: c.dash.coming, sub: places ? c.dash.ofPlaces(places) : c.today.noClasses, tone: "plain", to: "#st-today" },
     { n: String(d.noShows.length), label: c.dash.noShows, sub: d.noShows.length ? c.dash.people(new Set(d.noShows.map((x) => x.memberId || x.id)).size) : c.dash.nothing, tone: d.noShows.length ? "alert" : "plain", to: "#st-noshow" },
-    { n: String(ending.length), label: c.dash.ending, sub: c.dash.endingSub(soon.plans.length, soon.cards.length), tone: ending.length ? "alert" : "plain", to: "#st-renewals", wide: true },
+    { n: String(ending.length), label: c.dash.ending, sub: ending.length ? c.dash.endingSub(soon.plans.length, soon.cards.length) : c.dash.nothing, tone: ending.length ? "alert" : "plain", to: "#st-renewals", wide: true },
   ];
   const needs: [number, string, (() => void) | string][] = [
     [newLeads, c.today.newLeads, () => go("leads")],
