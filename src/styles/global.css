@@ -3692,8 +3692,127 @@ html[dir="rtl"] .mini { transform: scaleX(-1); }
 /* a signed-in member without a photo: their initial, not the logo */
 .avatar--initial { width: 64px; height: 64px; border-radius: 50%; background: #fff; border: 1px solid rgba(43, 36, 33, 0.16); color: #2b2421; font: 800 22px/1 "Inter Tight", "Heebo", system-ui, sans-serif; letter-spacing: 0; text-transform: uppercase; }
 
+/* ───────── v6.4 · The schedule's five reformers are the moving one (owner, 22 Dec 2026) ─────────
+   Each class card's row of five now draws `ReformerMini` (v6.2) in place of the flat side view; the layout, sizes
+   and names under them are unchanged. Free = light lines; booked = full ink with a filled carriage; mine = clay.
+   The five glide one after another (`--mini-delay` per bed). */
+.bed5 .mini { color: #a59d97; } /* the free bed's light line as a solid colour, so crossing lines do not show through */
+.bed5.is-taken .mini { color: inherit; }
+.bed5 .mini__top { fill: #e4ddd8; }
+.bed5 .mini__side { fill: #cfc7c2; }
+.bed5 .mini__shadow { fill: rgba(43, 36, 33, 0.05); }
+.bed5.is-taken .mini__top { fill: color-mix(in srgb, currentColor 72%, #fff); }
+.bed5.is-taken .mini__side { fill: currentColor; }
+.bed5.is-taken .mini__ln { stroke-width: 1.9; }
+.bed5.is-taken .mini__ln--bar { stroke-width: 2.6; }
+
+/* ───────── v6.5 · The Studio page in the new look (owner, 22 Dec 2026) ─────────
+   About.tsx, everything under `.abt`. Only the studio's own footage and photos (config/site.ts studioMedia.about).
+   Phones: headline, facts and button, then the film of the room; the reels row is Home's `.motion`. Wide screens:
+   photo · headline · film like Home's first screen, and every block centered in the one container. */
+.abt-hero { padding: 28px 0 44px; background: linear-gradient(180deg, var(--hy-ivory) 0%, var(--hy-blush-soft) 100%); }
+.abt-hero__in { display: grid; gap: 28px; }
+.abt-hero__side { display: none; }
+.abt-hero__text { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
+.abt-hero__text .eyebrow { margin-bottom: 0; }
+.abt-hero__text .lede { max-width: 46ch; }
+.abt-hero__film { position: relative; aspect-ratio: 4 / 5; border-radius: 26px; overflow: hidden; background: var(--hy-blush-soft); box-shadow: 0 30px 60px -30px rgba(63, 55, 51, 0.45); }
+.abt-hero__film .loopv { position: absolute; inset: 0; }
+.abt-stats { list-style: none; margin: 4px 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; max-width: 440px; }
+.abt-stats li { display: grid; gap: 4px; padding-inline: 14px; border-inline-start: 1.5px solid rgba(43, 36, 33, 0.16); }
+.abt-stats li:first-child { padding-inline-start: 0; border-inline-start: 0; }
+.abt-stats b { font-family: "Inter Tight", "Heebo", system-ui, sans-serif; font-weight: 800; font-size: 40px; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: lining-nums tabular-nums; }
+.abt-stats span { font-size: 12.5px; font-weight: 600; line-height: 1.3; color: rgba(43, 36, 33, 0.72); }
+
+.abt-story { display: grid; gap: 28px; }
+.abt-story__photo { position: relative; aspect-ratio: 4 / 5; border-radius: 26px; overflow: hidden; background: var(--hy-blush-soft); }
+.abt-story__photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.abt-ways { list-style: none; margin: 8px 0 0; padding: 0; display: grid; }
+.abt-ways li { display: grid; grid-template-columns: 52px 1fr; gap: 8px; align-items: start; padding-block: 16px; border-top: 1.5px solid rgba(43, 36, 33, 0.14); }
+.abt-ways__n { font-family: "Inter Tight", "Heebo", system-ui, sans-serif; font-weight: 800; font-size: 26px; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: lining-nums tabular-nums; color: var(--hy-blush-deep, #b59a94); }
+.abt-ways h3 { font-size: 21px; margin: 0 0 4px; }
+.abt-ways p { margin: 0; font-size: 15.5px; line-height: 1.5; }
+
+.abt-founder { display: grid; gap: 24px; }
+.abt-founder__photo { width: 100%; max-width: 360px; }
+.abt-team { display: grid; gap: 28px; }
+.abt .abt-cta, .abt .abt-cta > * { text-align: center; align-items: center; }
+.abt .abt-cta .lede { margin-inline: auto; }
+.abt .abt-cta .btn { margin-top: 6px; }
+
+@media (min-width: 700px) and (max-width: 999px) {
+  .abt-hero__in, .abt-story, .abt-founder { grid-template-columns: 1fr 1fr; align-items: center; gap: 36px; }
+  .abt-team { grid-template-columns: repeat(2, 1fr); }
+}
+@media (min-width: 1000px) {
+  .abt-hero { padding: 0; }
+  .abt-hero__in {
+    grid-template-columns: 1fr minmax(380px, 500px) 1fr; align-items: center; gap: clamp(24px, 4vw, 72px);
+    height: calc(100svh - var(--hdr) - var(--promo-h, 0px) - var(--safe-t)); min-height: 600px; max-height: 820px;
+  }
+  .abt-hero__side, .abt-hero__film {
+    display: block; height: min(78%, 620px); width: auto; aspect-ratio: 9 / 16; max-width: 100%; object-fit: cover;
+    border-radius: 28px; box-shadow: 0 30px 60px -30px rgba(63, 55, 51, 0.45);
+  }
+  .abt-hero__side { justify-self: end; }
+  .abt-hero__film { justify-self: start; }
+  .abt-hero__text { align-items: center; text-align: center; gap: 20px; }
+  .abt-hero__text .eyebrow { margin-inline: auto; }
+  .abt-stats { max-width: 420px; text-align: center; }
+  .abt-stats li, .abt-stats li:first-child { padding-inline: 12px; }
+
+  .abt-story { grid-template-columns: minmax(0, 480px) minmax(0, 560px); justify-content: center; align-items: center; gap: clamp(48px, 6vw, 96px); }
+  .abt-ways h3 { font-size: 24px; }
+  .abt-founder { grid-template-columns: 360px minmax(0, 600px); justify-content: center; align-items: center; gap: clamp(48px, 6vw, 96px); }
+  .abt-team { grid-template-columns: repeat(auto-fit, minmax(0, 340px)); justify-content: center; gap: 40px; }
+  .abt .tiny { text-align: center; }
+}
+@media (min-width: 1000px) {
+  .abt-hero__text > * { text-align: center; }
+  .abt-team { grid-template-columns: repeat(auto-fit, 340px); }
+}
+
+/* ───────── v6.6 · Filled bands on the other pages (owner, 22 Dec 2026) ─────────
+   Home and the Studio page (v6.5) have their own bands. Services, each service, Pricing, FAQ and Contact now end
+   with the dark band `ClosingBand` (blocks.tsx): "Your Reformer is waiting", book, say hello.
+   App screens (Schedule, Profile, My classes, checkout, forms) stay plain. */
+.page > section.closing { padding-block: 64px 160px; }
+.page > section.closing .lede { opacity: 0.86; max-width: 34ch; }
+.closing__go { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+.page > section.fill-ink .btn--primary { background: var(--hy-ivory); color: var(--hy-ink); border: 2px solid var(--hy-ivory); box-shadow: none; }
+.page > section.fill-ink .btn--secondary { background: transparent; color: var(--hy-ivory); border: 2px solid rgba(246, 242, 238, 0.6); box-shadow: none; }
+/* a page whose own bottom padding makes room for the phone tab bar: the band runs to the footer, no ivory strip under it */
+.page:not(.page--bleed) > .pbody:has(+ section.closing) { padding-bottom: clamp(40px, 6vw, 72px); }
+@media (min-width: 1000px) {
+  .page > section.closing { padding-block: 96px 190px; text-align: center; }
+  .page > section.closing .wrap { align-items: center; }
+  .page > section.closing h2, .page > section.closing .lede { margin-inline: auto; text-align: center; }
+  .closing__go { justify-content: center; }
+}
+
+/* ───────── v6.7 · Home photos: only the studio's own footage (owner, 22 Dec 2026) ─────────
+   "The space" is the film plus two upright stills from the same 20 Dec footage (config/site.ts spaceTiles): phones side
+   by side under the film, wide screens standing beside it at the film's height. All three "Our classes" tabs now play
+   a real clip, so the upright frame (.ways__photo--film, v6.1) is the same on every tab. */
+@media (min-width: 900px) {
+  .mosaic__film { grid-row: auto; aspect-ratio: 4 / 5; }
+  .mosaic__tile { min-height: 0; }
+}
+
+/* ============ v6.8 · The "five beds" look on the Schedule page (owner, 22 Dec 2026) ============ */
+/* `.schedule-v2` on the Schedule page: each class is a hairline card with a big time in the heading sans (no serif
+   figures, v6.3), the chosen day is filled dark like the first of the first-class steps, and the "request a time"
+   card is the ink panel. The home page's schedule keeps its rows. */
+.schedule-v2 .day[aria-selected="true"] { background: var(--hy-ink); border-color: var(--hy-ink); color: rgba(246, 242, 238, 0.82); box-shadow: 0 8px 18px rgba(63, 55, 51, 0.24); }
+.schedule-v2 .day[aria-selected="true"] b { color: var(--hy-ivory); }
+.schedule-v2 .list-in { gap: 14px; }
+.schedule-v2 .slot2 { padding: 18px 18px 16px; border: 1px solid rgba(63, 55, 51, 0.16); border-radius: 24px; background: #fffdfb; box-shadow: 0 14px 30px rgba(63, 55, 51, 0.1); }
+.schedule-v2 .slot2__time { font-family: "Inter Tight", "Heebo", system-ui, sans-serif; font-size: 28px; font-weight: 800; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: lining-nums tabular-nums; }
+.schedule-v2 .card--dashed { border: 1px solid rgba(63, 55, 51, 0.16); border-radius: 24px; background: #fffdfb; box-shadow: 0 14px 30px rgba(63, 55, 51, 0.1); }
+@media (hover: hover) and (pointer: fine) { .schedule-v2 .slot2:hover { border-color: rgba(63, 55, 51, 0.5); } }
+
 /* ============================================================================================================
-   v6.4 · The chat button is Orit (owner, 22 Dec 2026)
+   v6.9 · The chat button is Orit (owner, 22 Dec 2026)
    A blush 3D disc with the re:set logo on it, and Orit's cut-out photo rising out of the top: her shoulders follow
    the rim, her head stands above it. Lifts on hover, presses on tap. The photo is never mirrored, so the layout is
    the same in Hebrew; the chat mark sits on the physical left, clear of her face.

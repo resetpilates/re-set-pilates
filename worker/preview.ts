@@ -61,7 +61,7 @@ export function pageMeta(pathname: string): { lang: Lang; rest: string; meta: Me
  * no styling, and browsers and the installed app would keep it for a day. Answer 404, never stored, so the next load
  * picks up the real file.
  */
-const FILE_PATH = /^\/(assets|media|icons)\/|\.(js|mjs|css|map|png|jpe?g|webp|avif|gif|svg|ico|mp4|webm|woff2?|ttf|json|webmanifest|txt|xml|pdf)$/i;
+const FILE_PATH = /^\/(app|assets|media|icons)\/|\.(js|mjs|css|map|png|jpe?g|webp|avif|gif|svg|ico|mp4|webm|woff2?|ttf|json|webmanifest|txt|xml|pdf)$/i;
 export function missingFile(res: Response, url: URL): Response | null {
   if (!FILE_PATH.test(url.pathname)) return null;
   if (res.status !== 404 && !res.headers.get("content-type")?.includes("text/html")) return null;

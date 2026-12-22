@@ -1,5 +1,6 @@
 import { motion } from "motion/react";
 import { useEffect, useState, type CSSProperties, type FormEvent } from "react";
+import { ReformerMini } from "./art";
 import { Link, useSearchParams } from "react-router-dom";
 import { classPrices, generalPlans, kindOnSale, perClass, planClasses, priceFor, pricing, teensPlan, type ClassKind, type PricingItem } from "../config/pricing";
 import { packages } from "../config/packages";
@@ -28,35 +29,6 @@ export const instructorName = (id: string, isHe: boolean) => {
   // First name only on class rows ("with Orit"); the full name stays on the founder's card.
   return i ? (isHe ? i.nameHe : i.nameEn).split(" ")[0] : "";
 };
-
-/** "The space": the real studio photos. One large photo with a slow zoom, then a strip to swipe through.
- *  `omit` leaves out photos the page already shows elsewhere (About uses two of them above the gallery). */
-export function SpaceGallery({ omit = [], lead }: { omit?: string[]; lead?: string }) {
-  const { t } = useI18n();
-  const m = siteConfig.studioMedia.real;
-  const shots = m.shots.map((src, i) => ({ src, alt: t.space.shots[i] })).filter((s) => !omit.includes(s.src));
-  return (
-    <section className="section--tight space">
-      <div className="wrap stack gap-16">
-        <Reveal className="stack gap-8 sec-title">
-          <p className="eyebrow">{t.space.eyebrow}</p>
-          <h2 className="display d-lg">{t.space.title}</h2>
-          <p className="small muted">{t.space.sub}</p>
-        </Reveal>
-        <Reveal className="space__lead">
-          <img src={lead ?? m.lead} alt={lead ? t.space.shots[m.shots.indexOf(lead)] ?? t.space.leadAlt : t.space.leadAlt} width={1122} height={1140} decoding="async" />
-        </Reveal>
-      </div>
-      <ul className={`space__rail${shots.length < 4 ? " space__rail--few" : ""}`} aria-label={t.space.eyebrow}>
-        {shots.map((s) => (
-          <li key={s.src} className="space__shot">
-            <img src={s.src} alt={s.alt} loading="lazy" decoding="async" />
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
 
 /** Same dark title band at the top of every inner page. */
 export function PageHead({ title, sub, app = false }: { title: string; sub?: string; app?: boolean }) {
@@ -140,9 +112,9 @@ export const serviceTarget = (s: ServiceConfig, href: (p?: string) => string) =>
 type WayId = "group" | "personal" | "studio";
 /** `film`: a real clip instead of the photo (upright, so the frame turns upright too: `.ways__photo--film`). */
 const WAYS: { id: WayId; photo: string; pos: string; classes: ServiceId[]; film?: { video: string; poster: string } }[] = [
-  { id: "group", photo: "/assets/real/arches.webp", pos: "50% 45%", classes: ["reformer", "mat", "teens", "women"] },
-  { id: "personal", photo: "/assets/class/private.webp", pos: "50% 50%", classes: ["private", "duo"], film: siteConfig.studioMedia.personalFilm },
-  { id: "studio", photo: "/assets/class/groups.webp", pos: "50% 80%", classes: [] }, // rows are the two packages
+  { id: "group", photo: siteConfig.studioMedia.duoFilm.poster, pos: "50% 50%", classes: ["reformer", "mat", "teens", "women"], film: siteConfig.studioMedia.duoFilm },
+  { id: "personal", photo: siteConfig.studioMedia.personalFilm.poster, pos: "50% 50%", classes: ["private", "duo"], film: siteConfig.studioMedia.personalFilm },
+  { id: "studio", photo: siteConfig.studioMedia.spaceFilm.poster, pos: "50% 50%", classes: [], film: siteConfig.studioMedia.spaceFilm }, // rows are the two packages
 ];
 
 export function ClassWays() {
@@ -337,15 +309,9 @@ function BedsRow({ beds }: { beds: BedSeat[] }) {
   return (
     <span className="beds5" role="img" aria-label={names.length ? `${t.schedule.whoBooked}: ${names.join(", ")}` : t.schedule.nobodyYet}>
       {beds.map((b, i) => (
-        <span key={i} className={`bed5 ${b ? "is-taken" : ""} ${b?.mine ? "is-mine" : ""}`}>
-          {/* A reformer from the side: frame on legs, carriage with headrest, footbar at the end */}
-          <svg viewBox="0 0 56 24" width="56" height="24" aria-hidden>
-            <path d="M3 18v4M53 18v4" className="bed5__line" />
-            <rect x="1.5" y="13" width="53" height="5" rx="2.5" className="bed5__frame" />
-            <rect x="9" y="7.5" width="22" height="5" rx="2" className="bed5__carriage" />
-            <path d="M31 9.5h4" className="bed5__line" />
-            <path d="M46 13V6.5h6V13" className="bed5__line" />
-          </svg>
+        <span key={i} className={`bed5 ${b ? "is-taken" : ""} ${b?.mine ? "is-mine" : ""}`} style={{ "--mini-delay": `${-i * 0.84}s` } as CSSProperties}>
+          {/* The little angled Reformer from the services list, its carriage gliding: light when free, filled when booked */}
+          <ReformerMini />
           <small>{b ? b.name || "·" : ""}</small>
         </span>
       ))}
@@ -966,6 +932,36 @@ export function IntroOfferCard({ source }: { source: string }) {
 
 /** "Meet the Reformer": the studio's own short film of the bed, part by part (its captions are in the film), beside a
  *  few words and the list of parts in the page's language. Home and the Reformer class page. */
+/** The dark closing band of a marketing page (same words as Home's last section): "Your Reformer is waiting", book, say hello.
+ * `talk={false}` leaves out "Say hello" (the Contact page is already that). Styles: v6.5 in global.css. */
+export function ClosingBand({ source, talk = true }: { source: string; talk?: boolean }) {
+  const { t, href } = useI18n();
+  return (
+    <section className="fill-ink closing">
+      <Reveal className="wrap stack gap-16">
+        <h2 className="display d-lg">
+          {t.home.ctaTitle.map((l) => (
+            <span key={l} style={{ display: "block" }}>
+              {l}
+            </span>
+          ))}
+        </h2>
+        <p className="lede">{t.home.sub}</p>
+        <div className="closing__go">
+          <Link to={href("schedule")} className="btn btn--primary btn--arrow" onClick={() => track("book_reformer_click", { source })}>
+            {t.nav.bookTitle}
+          </Link>
+          {talk && (
+            <Link to={href("contact")} className="btn btn--secondary">
+              {t.home.sayHello}
+            </Link>
+          )}
+        </div>
+      </Reveal>
+    </section>
+  );
+}
+
 export function MeetReformer() {
   const { t } = useI18n();
   const m = siteConfig.studioMedia.meetReformer;
@@ -997,7 +993,7 @@ export function MeetReformer() {
 }
 
 /** "The space" on Home: the room as a short silent film (the big tile) inside a mosaic of real photos
- *  (config/site.ts spaceFilm + spaceTiles). About keeps the photo version, SpaceGallery. */
+ *  (config/site.ts spaceFilm + spaceTiles). The Studio page (About) has its own film and reels. */
 export function SpaceMosaic() {
   const { t } = useI18n();
   const m = siteConfig.studioMedia;

@@ -103,7 +103,6 @@ export const siteConfig = {
     layout: "a" as "a" | "b" | "c",
     // Live (owner, 18 Nov 2026): layout a, full screen, with the room seen from above (the photo first shown in c).
     photo: { a: "/assets/welcome/above.webp", b: "/assets/welcome/arch.webp", c: "/assets/welcome/above.webp" },
-    // The other shots of the same room: down the centre aisle (About, "The space"), at dusk with the arch lights on (Closed groups).
   },
   studioMedia: {
     // Home first screen (18 Nov 2026): Orit in a plank with a leg lift on a Reformer, set in the real studio room (arches, sheer curtains).
@@ -138,10 +137,11 @@ export const siteConfig = {
     // Home "Our classes", the Personal tab (owner's clip, 22 Dec 2026: two on the Reformers with the straps; denoised, sharpened,
     // lifted a touch brighter, silent). Upright, so the tab's frame turns upright with it instead of stretching the clip.
     personalFilm: { video: "/media/real/personal-session.mp4", poster: "/assets/real/motion/personal-session.webp" },
+    // Owner, 22 Dec 2026 (later): only the studio's own footage on Home. The three older room photos are out; two upright
+    // stills from the 20 Dec footage stand beside the film (the footage has three views of the room: the arches are the film).
     spaceTiles: [
-      { src: "/assets/real/room.webp", wide: true, focus: "50% 60%" },
-      { src: "/assets/real/entry.webp" },
-      { src: "/assets/real/arches.webp" },
+      { src: "/assets/real/wall.webp", focus: "35% 50%" },
+      { src: "/assets/real/curtains.webp" },
     ] as { src: string; wide?: boolean; focus?: string }[],
     // "Meet the Reformer" (studio film, 20 Dec 2026): a 47-second tour of the bed, part by part, with its own Hebrew captions.
     // Home (under the first-class steps) and the Reformer class page.
@@ -154,16 +154,24 @@ export const siteConfig = {
     // photo) is for the schema.org photo list only; the owner asked that a shared link shows the logo, not the studio.
     ogImage: "/assets/og-logo-v2.jpg",
     ogStudio: "/assets/og-studio-real.jpg", // real photo (17 Nov 2026): the two arches and the coffee corner
-    // Real photos of the studio (owner, 17 Nov 2026), Instagram header and captions cropped off. `lead` opens "The space"
-    // on Home and About with a slow zoom; `shots` is the swipeable strip under it, in the order of content `space.shots`.
+    // The Studio page (About, 22 Dec 2026): only the studio's own phone footage and photos from 20 Dec, nothing rendered.
+    // First screen: a photo of Orit beside the headline (wide screens only) and the film of the room. `story` sits beside
+    // "Small on purpose". `room` is the row of upright reels, in the order of content `about.room` (one caption each).
+    // To swap in new photos from the owner: drop them in public/assets/real and point these at them.
+    about: {
+      side: { src: "/assets/real/motion/orit-bar.webp", focus: "62% 30%" },
+      film: { video: "/media/real/room.mp4", poster: "/assets/real/motion/room-film.webp" },
+      story: { src: "/assets/real/motion/orit-springs.webp", focus: "62% 50%" },
+      room: [
+        { kind: "video", src: "/media/real/duo-reformer.mp4", poster: "/assets/real/motion/duo-reformer.webp" },
+        { kind: "photo", src: "/assets/real/wall.webp" },
+        { kind: "video", src: "/media/real/personal-session.mp4", poster: "/assets/real/motion/personal-session.webp" },
+        { kind: "photo", src: "/assets/real/curtains.webp" },
+      ] as { kind: "video" | "photo"; src: string; poster?: string; focus?: string }[],
+    },
+    // Real photos of the studio (owner, 17 Nov 2026), Instagram header and captions cropped off.
     real: {
       lead: "/assets/real/room.webp",
-      arches: "/assets/real/arches.webp", // home "Our classes" (In a group) only
-      aisle: "/assets/welcome/aisle.webp", // down the centre aisle: opens "The space" on About
-      entry: "/assets/real/entry.webp",
-      detail: "/assets/real/detail.webp",
-      coffee: "/assets/real/coffee.webp",
-      shots: ["/assets/real/arches.webp", "/assets/real/entry.webp", "/assets/real/detail.webp", "/assets/real/coffee.webp"],
     },
     // Chat launcher and chat header avatar: the same logo on white, sized to sit inside a circle.
     chatAvatar: "/icons/icon-chat-512.png",

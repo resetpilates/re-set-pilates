@@ -1,4 +1,5 @@
 import { Link, useSearchParams } from "react-router-dom";
+import { ReformerTopArt } from "../components/art";
 import { PageHead, ScheduleBoard, TrialBanner } from "../components/blocks";
 import { serviceById } from "../config/services";
 import { useI18n } from "../lib/i18n";
@@ -14,11 +15,12 @@ export default function Schedule() {
   return (
     <div className="page tone-dark has-tabbar">
       <PageHead title={t.schedule.title} sub={t.schedule.sub} app />
-      <div className="wrap wrap--app pbody screen">
+      <div className="wrap wrap--app pbody screen schedule-v2">
         {byRequest && (
-          <div className="card card--blue stack gap-12 request-time">
-            <h2 className="display d-sm">{t.common.requestTimeTitle.replace("{name}", t.services.items[byRequest.id].name)}</h2>
-            <p className="small muted">{t.common.requestTimeSub}</p>
+          <div className="panel-ink stack gap-12 request-time">
+            <ReformerTopArt className="panel-ink__art" />
+            <h2 className="display d-md">{t.common.requestTimeTitle.replace("{name}", t.services.items[byRequest.id].name)}</h2>
+            <p className="small">{t.common.requestTimeSub}</p>
             <Link to={href(`request?type=${byRequest.id}`)} className="btn btn--primary btn--arrow" style={{ alignSelf: "flex-start" }}>
               {t.common.requestTime}
             </Link>
