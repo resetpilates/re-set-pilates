@@ -189,6 +189,7 @@ export const en = {
     upTo: "Up to",
     price: "Price",
     priceOnRequest: "Price on request",
+    soonBand: { title: ["Mat classes", "are coming soon."], sub: "Until they open, the Reformer is waiting: groups of five, in Hod Hasharon." },
     askOnWhatsApp: "Ask us on WhatsApp",
     samePrice: "per class, single or with a plan",
     items: {
