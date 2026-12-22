@@ -3417,6 +3417,9 @@ html[lang="he"] .svl__title { font-size: 26px; line-height: 1.15; }
 .pricing-v2 .price-row.is-pop .badge { background: var(--hy-blush); color: var(--hy-ink); }
 .pricing-v2 .price-row.is-pop .price-ask { color: var(--hy-blush); }
 @media (hover: hover) and (pointer: fine) { .pricing-v2 .price-row:hover { border-color: rgba(63, 55, 51, 0.5); } .pricing-v2 .price-row.is-pop:hover { border-color: var(--hy-ink); } }
+/* keyboard focus stays visible on the two dark panels that are not `.panel-ink` */
+.my-empty--ink .btn:focus-visible, .my-empty--ink a:focus-visible, .pricing-v2 .intro-offer .btn:focus-visible { outline-color: var(--hy-ivory); }
+
 
 /* ============ v5.11 · Services: one wide photo of the room across the top (owner, 22 Dec 2026) ============ */
 /* The photo carries the studio's name at its bottom edge; the crop keeps to the room above it. */
