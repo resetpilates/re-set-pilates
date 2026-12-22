@@ -35,6 +35,8 @@ export default function Profile() {
   // "Signed in" on this prototype = we know who you are (details saved on this device) or you hold a plan.
   const raw = store.profile.firstName.trim();
   const known = raw ? raw[0].toUpperCase() + raw.slice(1) : "";
+  // No photo: the member's initials (first + last name) in a plain circle.
+  const initials = (raw.slice(0, 1) + store.profile.lastName.trim().slice(0, 1)).toUpperCase();
   const signedIn = store.isMember || !!known;
   const submitSignIn = (e: FormEvent) => {
     e.preventDefault();
@@ -74,7 +76,7 @@ export default function Profile() {
                 <img src={photo} alt="" />
               ) : (
                 <span className="avatar avatar--initial" aria-hidden>
-                  {known ? known[0] : <CameraIcon size={22} />}
+                  {initials || <CameraIcon size={22} />}
                 </span>
               )}
               <span className="avatar-btn__edit" aria-hidden>

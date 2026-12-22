@@ -3690,4 +3690,4 @@ html[dir="rtl"] .mini { transform: scaleX(-1); }
 .pgcard .nextstep__title, html[lang="he"] .pgcard .nextstep__title { font-family: "Inter Tight", "Heebo", system-ui, sans-serif; font-style: normal; font-weight: 800; text-align: start; }
 .profile-v2 .pgcard__stat, .profile-v2 .pgcard__stat:nth-child(2) { background: #fff; }
 /* a signed-in member without a photo: their initial, not the logo */
-.avatar--initial { width: 64px; height: 64px; border-radius: 50%; background: var(--hy-blush, #cdbab6); color: #2b2421; font: 800 26px/1 "Inter Tight", "Heebo", system-ui, sans-serif; letter-spacing: 0; text-transform: uppercase; }
+.avatar--initial { width: 64px; height: 64px; border-radius: 50%; background: #fff; border: 1px solid rgba(43, 36, 33, 0.16); color: #2b2421; font: 800 22px/1 "Inter Tight", "Heebo", system-ui, sans-serif; letter-spacing: 0; text-transform: uppercase; }
