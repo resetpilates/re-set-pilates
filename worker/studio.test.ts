@@ -2,7 +2,7 @@
 import { beforeEach, expect, test } from "bun:test";
 import worker from "./index";
 import { F, T } from "./airtable";
-import { issuePass, pacing, validPass } from "./studio";
+import { byMonth, issuePass, pacing, validPass } from "./studio";
 
 pacing.ms = 0; // the stand-in has no rate limit
 import type { StudioData } from "../src/lib/studioTypes";
@@ -199,4 +199,19 @@ test("a paced Airtable client sends its requests one at a time, spaced out", asy
   await Promise.all([1, 2, 3, 4].map(() => at.find("tblX", "TRUE()")));
   const gaps = starts.slice(1).map((t, i) => t - starts[i]);
   expect(gaps.every((g) => g >= 35)).toBe(true);
+});
+
+test("money in by month: six calendar months in studio time, paid date first, order date when it is empty", () => {
+  const amount = F.payments.amount;
+  const rows = [
+    { id: "rec1", createdTime: "2026-12-03T08:00:00.000Z", fields: { [amount]: 300 } },
+    { id: "rec2", createdTime: "2026-11-30T22:30:00.000Z", fields: { [amount]: 550 } }, // 1 Dec 00:30 in Israel
+    { id: "rec3", createdTime: "2026-11-10T08:00:00.000Z", fields: { [amount]: 100 } },
+    { id: "rec4", createdTime: "2026-05-10T08:00:00.000Z", fields: { [amount]: 999 } }, // older than six months
+  ];
+  const months = byMonth(rows, "2026-12-22");
+  expect(months.map((m) => m.month)).toEqual(["2026-07", "2026-08", "2026-09", "2026-10", "2026-11", "2026-12"]);
+  expect(months.at(-1)).toEqual({ month: "2026-12", total: 850, count: 2 });
+  expect(months.at(-2)).toEqual({ month: "2026-11", total: 100, count: 1 });
+  expect(months.reduce((n, m) => n + m.total, 0)).toBe(950);
 });

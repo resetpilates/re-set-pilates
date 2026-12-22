@@ -130,6 +130,22 @@ export interface StudioData {
   campaigns: StCampaign[];
   chat: StChat[]; // chat questions handed to Orit
   meta: StMeta | null;
+  noShows: StNoShow[]; // places marked "No-show" in the last 7 days, newest first
+  months: StMonth[]; // confirmed money in per month: this month and the five before it, oldest first
+}
+/** Someone marked "didn't come" in one of the last 7 days' classes. */
+export interface StNoShow {
+  id: string; // the booking
+  memberId: string;
+  name: string;
+  phone: string;
+  when: string; // the class, ISO instant
+  type: string;
+}
+export interface StMonth {
+  month: string; // YYYY-MM
+  total: number;
+  count: number;
 }
 
 /** One line of a customer's history. */

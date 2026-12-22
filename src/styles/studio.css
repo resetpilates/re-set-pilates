@@ -334,3 +334,77 @@ html.st-locked, html.st-locked body { overflow: hidden; }
   .st-sheet { align-items: center; padding: 24px; }
   .st-sheet__panel { border-radius: 22px; height: min(86svh, 820px); }
 }
+
+/* ───────── 22 Dec 2026: numbers at a glance (Arbox-style). Phone: five cards on Today; wide screens: the overview
+   panels, the search box in the top bar and a wider page. Money gets income tiles and a summary by method and item. ───────── */
+.st-kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 4px 0 22px; }
+.st .st-kpi { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; min-height: 92px; text-align: start; background: var(--hy-card); border: 1px solid var(--st-line); border-top: 4px solid var(--hy-blush); border-radius: 18px; }
+.st .st-kpi--ok { border-top-color: var(--hy-sage); }
+.st .st-kpi--alert { border-top-color: #b4705c; }
+.st .st-kpi--wide { grid-column: 1 / -1; }
+.st-kpi span { font-size: 13px; color: var(--st-soft); font-weight: 500; }
+.st-kpi b { font-family: "Cormorant Garamond", Georgia, serif; font-size: 32px; font-weight: 600; line-height: 1.05; font-variant-numeric: lining-nums tabular-nums; direction: ltr; text-align: start; }
+[dir="rtl"] .st-kpi b { text-align: end; }
+.st-kpi small { font-size: 12.5px; color: var(--st-soft); }
+.st-kpi:active { transform: scale(0.98); }
+
+.st-rows--act li { display: flex; align-items: center; flex-wrap: wrap; }
+.st-rows--act li > a { flex: 1 1 60%; min-width: 0; }
+.st .st-remind { flex: none; margin-inline-end: 12px; margin-block: 6px; min-height: 40px; display: inline-flex; align-items: center; padding: 0 14px; border-radius: 999px; background: var(--hy-sage-soft); color: var(--hy-sage-deep); font-size: 13.5px; font-weight: 600; }
+.st-small { font-size: 13px; }
+.st-rows--act b { white-space: normal; }
+.st-panel--wide .st-line { height: 250px; }
+
+.st-over { display: none; }
+.st-over__grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 12px; }
+.st-panel { padding: 14px 16px; min-width: 0; }
+.st-panel h3 { font-size: 15px; font-weight: 600; margin: 0 0 8px; }
+.st-panel--wide { grid-row: span 2; }
+.st-panel .st-chips { margin: 0 0 6px; padding: 0; flex-wrap: wrap; }
+.st-panel .st-chip { min-height: 34px; padding: 0 12px; font-size: 13px; }
+.st-line { width: 100%; height: 170px; display: block; }
+.st-line__fill { fill: var(--hy-blush-soft); }
+.st-line__stroke { fill: none; stroke: var(--hy-blush-deep); stroke-width: 3; }
+.st-axis { display: flex; justify-content: space-between; font-size: 12px; color: var(--st-soft); margin-top: 6px; direction: ltr; }
+[dir="rtl"] .st-axis { flex-direction: row-reverse; }
+.st-axis b { color: var(--hy-ink); }
+.st-funnel > div { display: grid; grid-template-columns: 7.5em minmax(0, 1fr) 2em; gap: 8px; align-items: center; font-size: 13.5px; margin: 7px 0; }
+.st-funnel i { display: block; height: 14px; border-radius: 7px; background: var(--hy-sage); }
+.st-funnel b { text-align: end; }
+.st-bars { display: flex; gap: 8px; height: 160px; align-items: stretch; direction: ltr; }
+[dir="rtl"] .st-bars { flex-direction: row-reverse; }
+.st-bars > div { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 4px; font-size: 12px; color: var(--st-soft); }
+.st-bars small { font-size: 10.5px; white-space: nowrap; }
+.st-bars i { width: 100%; border-radius: 8px 8px 3px 3px; background: var(--hy-blush); }
+.st-bars i.is-now { background: var(--hy-blush-deep); }
+
+.st-find { display: none; position: relative; flex: 1; max-width: 420px; }
+.st-find input { -webkit-appearance: none; appearance: none; outline-offset: 0; width: 100%; min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--st-line); background: var(--hy-card); font: inherit; font-size: 16px; color: var(--hy-ink); }
+.st-find__list { position: absolute; inset-inline: 0; top: calc(100% + 6px); z-index: 8; padding: 6px; list-style: none; margin: 0; box-shadow: 0 16px 30px -18px rgba(63, 55, 51, 0.5); }
+.st-find__list a, .st .st-find__list button { display: flex; justify-content: space-between; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 0 12px; border-radius: 12px; text-align: start; }
+.st-find__list a:hover, .st-find__list button:hover { background: var(--hy-blush-soft); }
+.st-find__list small { color: var(--st-soft); font-size: 12.5px; }
+.st-find__none { padding: 10px 12px; }
+
+.st-sum { display: grid; gap: 10px; margin: 4px 0 14px; }
+.st-sum__list { list-style: none; margin: 0; padding: 0; }
+.st-sum__list li + li { border-top: 1px solid var(--st-line); }
+.st-sum__list li > * { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "name sum" "count sum"; align-items: center; width: 100%; min-height: 50px; padding: 6px 4px; text-align: start; }
+.st-sum__list span { grid-area: name; font-weight: 500; }
+.st-sum__list small { grid-area: count; color: var(--st-soft); font-size: 12.5px; }
+.st-sum__list b { grid-area: sum; font-variant-numeric: tabular-nums; }
+.st-sum__list button.is-on { background: var(--hy-blush-soft); border-radius: 12px; padding-inline: 10px; }
+
+@media (min-width: 700px) {
+  .st-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .st .st-kpi--wide { grid-column: auto; }
+  .st-sum { grid-template-columns: 1fr 1fr; }
+}
+@media (min-width: 900px) {
+  .st-main:has(.st-kpis) { max-width: 1180px; }
+  .st-kpis { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .st-kpis:has(> :nth-child(4):last-child) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .st-over { display: block; }
+  .st-find { display: block; }
+}
+@media (max-width: 899px) { .st-over { display: none; } }
