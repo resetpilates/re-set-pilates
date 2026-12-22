@@ -5,7 +5,7 @@ import { IntroOfferCard, instructorName, planLeft, planName, priceShown, redeemL
 import { openChat } from "../components/ChatWidget";
 import { Check, Sheet, Switch } from "../components/ui";
 import { classPrices, planById, priceFor, singleClass } from "../config/pricing";
-import { serviceById } from "../config/services";
+import { serviceBanner } from "../config/services";
 import { track } from "../lib/analytics";
 import { bookingProvider, fromISO, rememberBed, slotStart, type ClassSlot } from "../lib/booking";
 import { withRoster } from "../lib/roster";
@@ -60,7 +60,6 @@ export default function ClassDetail() {
       </div>
     );
 
-  const svc = serviceById(slot.service)!;
   const copy = t.services.items[slot.service];
   const day = fromISO(slot.date);
   const existing = store.upcoming.find((b) => b.slotId === slot.id);
@@ -168,7 +167,7 @@ export default function ClassDetail() {
     <div className="page tone-dark has-tabbar">
       <div className="wrap wrap--app stack gap-24 screen" style={{ paddingBlock: "16px 40px" }}>
         <div className="media media--page">
-          <img src={svc.image} alt="" style={{ objectPosition: svc.pos }} />
+          <img src={serviceBanner.src} alt="" style={{ objectPosition: serviceBanner.pos }} />
           <div className="scrim" />
           <div className="media__cap stack gap-4">
             <span className="eyebrow">{fmtDate(day)}</span>

@@ -2,7 +2,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { serviceTarget } from "../components/blocks";
-import { serviceById, type ServiceId } from "../config/services";
+import { serviceBanner, serviceById, type ServiceId } from "../config/services";
 import { track } from "../lib/analytics";
 import { useI18n } from "../lib/i18n";
 import { relay } from "../lib/relay";
@@ -109,7 +109,7 @@ export default function Quiz() {
     return (
       <>
         <div className="media media--page">
-          <img src={s.image} alt="" style={{ objectPosition: s.pos }} />
+          <img src={serviceBanner.src} alt="" style={{ objectPosition: serviceBanner.pos }} />
           <div className="scrim" />
           <div className="media__cap stack gap-4">
             <span className="eyebrow">{t.quiz.resultEyebrow}</span>

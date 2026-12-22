@@ -3,9 +3,10 @@ export type ServiceId = "reformer" | "mat" | "private" | "duo" | "women" | "teen
 export interface ServiceConfig {
   id: ServiceId;
   slug: string;
-  image: string; // photo slot: rendered inside the real studio room, Orit as the instructor (17 Nov 2026); replace with shoot photos when there are any
+  image: string; // upright still from the studio's own 20 Dec footage (the clip's poster when there is a `film`)
   pos: string; // object-position
-  thumb: string; // small square-ish photo for tabs and class cards (assets/class/*-sm.webp)
+  film?: { video: string; poster: string }; // real clip shown on the service's own page in place of the still
+  thumb: string; // the same still, cropped small for tabs and class cards
   thumbPos?: string;
   bookable: boolean; // bookable in the schedule vs. by request
   comingSoon?: boolean; // not running yet, advertised as "coming soon"
@@ -14,18 +15,22 @@ export interface ServiceConfig {
   approved: boolean; // launch-approved to present as bookable
 }
 
-// Services photos show the studio without people (owner, 22 Nov 2026): the empty room, the equipment and the props, in the
-// style of the single Reformer under the arch. Rendered or real stills of the space; replace with shoot photos when there are any.
+// Service photos (owner, 22 Dec 2026): only the studio's own footage from 20 Dec, nothing rendered. A service with a clip
+// that fits it plays the clip on its page; the others show a real still. There is no footage of a Mat or a teens class,
+// so those two show the room, never people who are not in that class. Women-only shows the curtained room too (a page
+// about privacy and modesty is not the place for a training photo).
+// Wide spots in the app (the booking page banner, the quiz result) use `serviceBanner`: the upright stills are too narrow.
+export const serviceBanner = { src: "/assets/real/services-banner.webp", pos: "50% 30%" };
 export const services: ServiceConfig[] = [
-  { id: "reformer", slug: "reformer-groups", image: "/assets/real/room.webp", pos: "50% 55%", thumb: "/assets/real/room-sm.webp", bookable: true, capacity: 5, minutes: 50, approved: true },
-  { id: "mat", slug: "mat-pilates", image: "/assets/real/flatlay.webp", pos: "50% 45%", thumb: "/assets/real/flatlay.webp", thumbPos: "50% 45%", bookable: false, comingSoon: true, minutes: 50, approved: true }, // labelled "coming soon" everywhere (owner, 21 Dec 2026: the name and short name in en.ts / he.ts carry it); by request until Mat instructors join (then true + slots in lib/booking.ts)
-  { id: "private", slug: "private-1to1", image: "/assets/welcome/arch.webp", pos: "50% 62%", thumb: "/assets/welcome/arch.webp", thumbPos: "50% 62%", bookable: false, minutes: 50, approved: true },
-  { id: "duo", slug: "duo", image: "/assets/real/entry.webp", pos: "50% 72%", thumb: "/assets/real/entry.webp", thumbPos: "50% 72%", bookable: false, minutes: 50, approved: true },
-  { id: "women", slug: "women-only", image: "/assets/real/detail.webp", pos: "50% 32%", thumb: "/assets/real/detail.webp", thumbPos: "50% 32%", bookable: false, minutes: 50, approved: false },
+  { id: "reformer", slug: "reformer-groups", image: "/assets/real/motion/duo-reformer.webp", pos: "50% 45%", film: { video: "/media/real/duo-reformer.mp4", poster: "/assets/real/motion/duo-reformer.webp" }, thumb: "/assets/real/motion/duo-reformer.webp", thumbPos: "50% 60%", bookable: true, capacity: 5, minutes: 50, approved: true },
+  { id: "mat", slug: "mat-pilates", image: "/assets/real/wall.webp", pos: "35% 50%", thumb: "/assets/real/wall.webp", thumbPos: "35% 50%", bookable: false, comingSoon: true, minutes: 50, approved: true }, // labelled "coming soon" everywhere (owner, 21 Dec 2026)
+  { id: "private", slug: "private-1to1", image: "/assets/real/motion/orit-springs.webp", pos: "62% 50%", thumb: "/assets/real/motion/orit-springs.webp", thumbPos: "62% 50%", bookable: false, minutes: 50, approved: true },
+  { id: "duo", slug: "duo", image: "/assets/real/motion/personal-session.webp", pos: "50% 50%", film: { video: "/media/real/personal-session.mp4", poster: "/assets/real/motion/personal-session.webp" }, thumb: "/assets/real/motion/personal-session.webp", thumbPos: "60% 55%", bookable: false, minutes: 50, approved: true },
+  { id: "women", slug: "women-only", image: "/assets/real/curtains.webp", pos: "50% 60%", thumb: "/assets/real/curtains.webp", thumbPos: "50% 60%", bookable: false, minutes: 50, approved: false },
   // Teens (girls 12-17): a fixed weekly group, sold as its own monthly plan (pricing.ts: "teens").
-  { id: "teens", slug: "teens", image: "/assets/welcome/above.webp", pos: "50% 60%", thumb: "/assets/welcome/above.webp", thumbPos: "50% 60%", bookable: false, capacity: 5, minutes: 50, approved: true },
+  { id: "teens", slug: "teens", image: "/assets/real/motion/room-film.webp", pos: "50% 50%", thumb: "/assets/real/motion/room-film.webp", thumbPos: "50% 50%", bookable: false, capacity: 5, minutes: 50, approved: true },
   // Closed groups: the studio closes for your group. Two packages (packages.ts): private group and event.
-  { id: "groups", slug: "closed-groups", image: "/assets/welcome/evening.webp", pos: "50% 60%", thumb: "/assets/welcome/evening.webp", thumbPos: "50% 60%", bookable: false, capacity: 5, minutes: 50, approved: true },
+  { id: "groups", slug: "closed-groups", image: "/assets/real/motion/room-film.webp", pos: "50% 50%", film: { video: "/media/real/room.mp4", poster: "/assets/real/motion/room-film.webp" }, thumb: "/assets/real/motion/room-film.webp", thumbPos: "50% 50%", bookable: false, capacity: 5, minutes: 50, approved: true },
 ];
 
 export const serviceById = (id: string) => services.find((s) => s.id === id);

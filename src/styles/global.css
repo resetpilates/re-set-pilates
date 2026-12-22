@@ -3810,3 +3810,28 @@ html[dir="rtl"] .mini { transform: scaleX(-1); }
 .schedule-v2 .slot2__time { font-family: "Inter Tight", "Heebo", system-ui, sans-serif; font-size: 28px; font-weight: 800; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: lining-nums tabular-nums; }
 .schedule-v2 .card--dashed { border: 1px solid rgba(63, 55, 51, 0.16); border-radius: 24px; background: #fffdfb; box-shadow: 0 14px 30px rgba(63, 55, 51, 0.1); }
 @media (hover: hover) and (pointer: fine) { .schedule-v2 .slot2:hover { border-color: rgba(63, 55, 51, 0.5); } }
+
+/* ───────── v6.8 · Service pages in the new look, real footage only (owner, 22 Dec 2026) ─────────
+   ServiceDetail in Services.tsx, under `.svd`. The dark photo header is gone: the name, the one-line description and the
+   main button sit beside an upright clip or still from the studio's own footage (config/services.ts `film` / `image`).
+   Phones: words, then the media at 4:5. Wide screens: two centered columns, the media as a tall panel like Home's.
+   The price list's photo strip above the plans is removed (it was already hidden on wide screens). */
+.svd-hero { padding: 28px 0 40px; background: linear-gradient(180deg, var(--hy-ivory) 0%, var(--hy-blush-soft) 100%); }
+.svd-hero__in { display: grid; gap: 26px; }
+.svd-hero__text { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; min-width: 0; }
+.svd-hero__text .eyebrow { margin-bottom: 0; }
+.svd-hero__text .lede { max-width: 44ch; }
+.svd-hero__go { flex-wrap: wrap; margin-top: 4px; }
+.svd-hero__media { position: relative; aspect-ratio: 4 / 5; border-radius: 26px; overflow: hidden; background: var(--hy-blush-soft); box-shadow: 0 30px 60px -30px rgba(63, 55, 51, 0.45); }
+.svd-hero__media > img, .svd-hero__media > .loopv { position: absolute; inset: 0; width: 100%; height: 100%; }
+.svd-hero__media > img { object-fit: cover; }
+@media (min-width: 700px) {
+  .svd-hero { padding: 48px 0 56px; }
+  .svd-hero__in { grid-template-columns: minmax(0, 560px) minmax(0, 380px); justify-content: center; align-items: center; gap: clamp(36px, 6vw, 96px); }
+  .svd-hero__text { gap: 18px; }
+  .svd-hero__media { border-radius: 28px; }
+}
+@media (min-width: 1000px) {
+  .svd-hero { padding: 64px 0 72px; }
+  .svd-hero__media { aspect-ratio: 9 / 16; max-height: 620px; justify-self: start; height: 620px; width: auto; }
+}

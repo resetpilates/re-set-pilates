@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ReformerMini } from "../components/art";
+import { LoopVideo } from "../components/ui";
 import { ClosingBand, Packages, TeensPlan, pricesVisible, serviceTarget, MeetReformer } from "../components/blocks";
 import { classPrices, teensPlan } from "../config/pricing";
 
@@ -154,23 +155,31 @@ export function ServiceDetail() {
   const cp = classPrices(s.id === "teens" ? "teen" : "adult", undefined, s.id === "mat" ? "mat" : "reformer");
   useSeo({ title: `${c.name} | re:set pilates`, desc: c.desc });
   return (
-    <div className="page page--bleed tone-dark page--still">
-      <section className="phero">
-        <img src={s.image} alt="" style={{ objectPosition: s.pos }} />
-        <div className="wrap phero__body stack gap-12">
-          <span className="eyebrow" style={{ color: "var(--cream)" }}>
-            {c.meta}
-          </span>
-          <h1 className="display d-lg">{c.name}</h1>
+    <div className="page page--bleed tone-dark svd">
+      {/* First screen: the name and what it is, beside a real clip or photo from the studio's own footage */}
+      <section className="svd-hero">
+        <div className="wrap svd-hero__in">
+          <div className="svd-hero__text">
+            <p className="eyebrow fade-up">{c.meta}</p>
+            <h1 className="display d-lg fade-up">{c.name}</h1>
+            <p className="lede fade-up">{c.desc}</p>
+            <div className="row gap-12 fade-up svd-hero__go">
+              <Link to={serviceTarget(s, href)} className="btn btn--primary" onClick={() => s.id === "reformer" && track("book_reformer_click", { source: "service_top" })}>
+                {s.bookable ? t.common.seeSchedule : t.common.requestSession}
+              </Link>
+            </div>
+          </div>
+          <div className="svd-hero__media">
+            {s.film ? (
+              <LoopVideo src={s.film.video} poster={s.film.poster} alt="" focus={s.pos} labels={t.home.motion} eager />
+            ) : (
+              <img src={s.image} alt="" style={{ objectPosition: s.pos }} decoding="async" />
+            )}
+          </div>
         </div>
       </section>
       <section className="section--tight">
         <div className="wrap wrap--narrow stack gap-32">
-          <div>
-            <p className="display d-sm" style={{ lineHeight: 1.35 }}>
-              {c.desc}
-            </p>
-          </div>
           <div className="rows card" style={{ paddingBlock: 6 }}>
             <div>
               <span className="muted">{t.services.forWho}</span>
