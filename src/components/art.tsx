@@ -200,3 +200,50 @@ export function ReformerTopArt({ className = "" }: { className?: string }) {
     </svg>
   );
 }
+
+/* Oblique projection for ReformerMini: x runs along the bed, y across it, z up. */
+const mp = (x: number, y: number, z = 0) => `${(2 + x * 0.9 + y * 0.45).toFixed(2)} ${(38 - x * 0.32 + y * 0.38 - z).toFixed(2)}`;
+const mPoly = (...p: [number, number, number][]) => p.map((a) => mp(...a)).join(" ");
+const mLine = (a: [number, number, number], b: [number, number, number]) => `M${mp(...a)}L${mp(...b)}`;
+const mZig = (y: number) => Array.from({ length: 16 }, (_, i) => `L${i + 1} ${y + (i % 2 ? -0.9 : 0.9)}`).reduce((d, s) => d + s, `M0 ${y}`);
+const MINI_SPRINGS = mZig(5) + mZig(8) + mZig(11);
+
+/**
+ * A little Reformer seen at an angle, in the schedule's line-and-fill drawing: frame on legs, the two risers,
+ * the carriage with headrest and shoulder blocks, springs and footbar. The carriage (`.mini__car`) pushes out and
+ * the springs (`.mini__springs`) stretch, in the `.mini` rules of global.css; still under reduced motion.
+ * Decorative (aria-hidden). Sits beside each number on the services list.
+ */
+export function ReformerMini({ className = "" }: { className?: string }) {
+  const F = 6; // top of the frame
+  const T = 3.6; // underside of the frame
+  const [px, py] = mp(58, 1, 19.4).split(" ");
+  const [qx, qy] = mp(58, 15, 19.4).split(" ");
+  return (
+    <svg className={`mini ${className}`} viewBox="0 0 66 46" aria-hidden>
+      <polygon className="mini__shadow" points={mPoly([1, 2, 0], [61, 2, 0], [61, 19, 0], [1, 19, 0])} />
+      {/* risers and pulleys at the head end */}
+      <path className="mini__ln" d={mLine([58, 1, F], [58, 1, 18]) + mLine([58, 15, F], [58, 15, 18])} />
+      <circle className="mini__pad" cx={px} cy={py} r="1.5" />
+      <circle className="mini__pad" cx={qx} cy={qy} r="1.5" />
+      {/* legs and frame */}
+      <path className="mini__ln" d={mLine([3, 0, T], [3, 0, 0]) + mLine([3, 16, T], [3, 16, 0]) + mLine([57, 16, T], [57, 16, 0])} />
+      <polygon className="mini__ln" points={mPoly([0, 0, F], [60, 0, F], [60, 16, F], [0, 16, F])} />
+      <path className="mini__ln" d={`M${mp(0, 0, F)}L${mp(0, 0, T)}L${mp(0, 16, T)}L${mp(60, 16, T)}L${mp(60, 16, F)}M${mp(0, 16, F)}L${mp(0, 16, T)}`} />
+      <path className="mini__ln mini__ln--thin" d={mLine([10, 3, F], [10, 13, F])} />
+      {/* springs, drawn on the bed's own plane so they stretch along it */}
+      <g transform={`matrix(0.9 -0.32 0.45 0.38 ${mp(10, 0, 6.3)})`}>
+        <path className="mini__springs" d={MINI_SPRINGS} />
+      </g>
+      <g className="mini__car">
+        <polygon className="mini__side" points={mPoly([14, 14, 9.6], [38, 14, 9.6], [38, 14, 6.9], [14, 14, 6.9])} />
+        <polygon className="mini__side" points={mPoly([14, 2, 9.6], [14, 14, 9.6], [14, 14, 6.9], [14, 2, 6.9])} />
+        <polygon className="mini__top" points={mPoly([14, 2, 9.6], [38, 2, 9.6], [38, 14, 9.6], [14, 14, 9.6])} />
+        <polygon className="mini__pad" points={mPoly([32, 5, 10.3], [37, 5, 10.3], [37, 11, 10.3], [32, 11, 10.3])} />
+        <path className="mini__ln mini__ln--bar" d={mLine([30, 3.4, 9.6], [30, 3.4, 12.6]) + mLine([30, 12.6, 9.6], [30, 12.6, 12.6])} />
+      </g>
+      {/* footbar, nearest the eye */}
+      <path className="mini__ln mini__ln--bar" d={`M${mp(6, 0.6, F)}L${mp(6, 0.6, 15)}L${mp(6, 15.4, 15)}L${mp(6, 15.4, F)}`} />
+    </svg>
+  );
+}
