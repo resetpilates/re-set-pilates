@@ -1,15 +1,14 @@
 import { Link } from "react-router-dom";
-import { PageHead, PersonCard, SpaceGallery } from "../components/blocks";
+import { ClosingBand, PageHead, PersonCard, SpaceGallery } from "../components/blocks";
 import { Accordion, MaskImg, Reveal } from "../components/ui";
 import { siteConfig } from "../config/site";
 import { founder, instructors, pressMentions } from "../config/team";
-import { track } from "../lib/analytics";
 import { CLASS_MINUTES } from "../lib/booking";
 import { useI18n } from "../lib/i18n";
 import { faqLd, useSeo } from "../lib/seo";
 
 export function About() {
-  const { t, href, isHe } = useI18n();
+  const { t, isHe } = useI18n();
   useSeo(t.meta.about);
   const founderName = isHe ? founder.nameHe : founder.nameEn;
   return (
@@ -53,7 +52,7 @@ export function About() {
 
       <SpaceGallery lead={siteConfig.studioMedia.real.aisle} omit={[siteConfig.studioMedia.real.arches, siteConfig.studioMedia.real.coffee]} />
 
-      <section className="section tone-dark tone-raise">
+      <section className="section tone-dark tone-raise fill-sage">
         <div className="wrap stack gap-32">
           <Reveal>
             <h2 className="display d-lg">{t.about.philosophyTitle}</h2>
@@ -115,13 +114,9 @@ export function About() {
               </div>
             </Reveal>
           )}
-          <div>
-            <Link to={href("schedule")} className="btn btn--primary" onClick={() => track("book_reformer_click", { source: "about" })}>
-              {t.common.book}
-            </Link>
-          </div>
         </div>
       </section>
+      <ClosingBand source="about" />
     </div>
   );
 }
@@ -143,6 +138,7 @@ export function Faq() {
           </div>
         </div>
       </div>
+      <ClosingBand source="faq" />
     </div>
   );
 }
