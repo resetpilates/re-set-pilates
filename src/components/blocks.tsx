@@ -312,7 +312,7 @@ function BedsRow({ beds }: { beds: BedSeat[] }) {
         <span key={i} className={`bed5 ${b ? "is-taken" : ""} ${b?.mine ? "is-mine" : ""}`} style={{ "--mini-delay": `${-i * 0.84}s` } as CSSProperties}>
           {/* The little angled Reformer from the services list, its carriage gliding: light when free, filled when booked */}
           <ReformerMini />
-          <small>{b ? b.name || "·" : ""}</small>
+          <small>{b?.name ?? ""}</small>
         </span>
       ))}
     </span>
