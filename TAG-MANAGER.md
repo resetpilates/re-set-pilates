@@ -42,15 +42,15 @@ Never sent to Tag Manager (health, body, training profile, chat): see `NOT_FOR_A
 
 ## Meta pixel (owner, 22 Dec 2026)
 
-Tag template: **Facebook Pixel** by `facebookarchive` (Community Template Gallery). One pixel ID, in a Constant
+Tag template: **Meta Pixel** by `facebookarchive` (Community Template Gallery). One pixel ID, in a Constant
 variable **Meta Pixel ID**. Every Meta tag carries the same settings, so it makes no difference which one fires first:
 
 | Setting in the tag | Value | Why |
 | --- | --- | --- |
-| More Settings → Disable automatic configuration | **on** | Otherwise the pixel scans buttons and form fields by itself, the health form included |
-| More Settings → Disable pushState | **on** | Otherwise it counts its own PageView on every in-app page change: every page view twice, and in the studio hub |
-| Advanced Matching | **off** | No names, phones or emails go to Meta from the site |
-| Meta-enabled Conversions API integration | **off** (untick) | On by default; loads a script from cdn.jsdelivr.net that the security policy blocks, and adds weight on phones |
+| More Settings → Disable Automatic Configuration | **on** | Otherwise the pixel scans buttons and form fields by itself, the health form included |
+| More Settings → Disable History Event Tracking | **on** | Otherwise it counts its own PageView on every in-app page change: every page view twice, and in the studio hub |
+| Enable Advanced Matching | **off** | No names, phones or emails go to Meta from the site |
+| Opt in to a Meta-enabled Conversions API integration | **off** (untick) | On by default; loads a script from cdn.jsdelivr.net that the security policy blocks, and adds weight on phones |
 | Consent Granted (GDPR) | true | Default |
 
 Triggers (Custom Event) and tags:
