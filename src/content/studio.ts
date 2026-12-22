@@ -117,6 +117,8 @@ const en = {
     payments: (n: number) => (n === 1 ? "1 payment" : `${n} payments`),
     summary: "Summary",
     detail: "Every payment",
+    noChart: "Nothing to show yet. This fills in as people join.",
+    noMoney: "No confirmed payments yet. This fills in as payments are confirmed.",
   },
   cls: {
     booked: (n: number, cap: number | null) => (cap ? `${n} of ${cap} booked` : `${n} booked`),
@@ -342,7 +344,7 @@ type Copy = typeof en;
 
 const he: Copy = {
   values: {
-    Instagram: "אינסטגרם", TikTok: "טיקטוק", Facebook: "פייסבוק", Google: "גוגל", "Google Maps": "גוגל מפות", Website: "האתר", Referral: "המלצה", "Walk-in": "עברה במקום", WhatsApp: "וואטסאפ", Event: "אירוע", "Gift card": "שובר מתנה", Other: "אחר",
+    "Website form": "טופס באתר", Instagram: "אינסטגרם", TikTok: "טיקטוק", Facebook: "פייסבוק", Google: "גוגל", "Google Maps": "גוגל מפות", Website: "האתר", Referral: "המלצה", "Walk-in": "עברה במקום", WhatsApp: "וואטסאפ", Event: "אירוע", "Gift card": "שובר מתנה", Other: "אחר",
     "WhatsApp broadcast": "הודעת וואטסאפ", Email: "מייל", Flyers: "פליירים",
     Bit: "ביט", "Credit card": "כרטיס אשראי", Cash: "מזומן", "Bank transfer": "העברה בנקאית",
     Hebrew: "עברית", English: "אנגלית",
@@ -452,6 +454,8 @@ const he: Copy = {
     payments: (n) => (n === 1 ? "תשלום אחד" : `${n} תשלומים`),
     summary: "סיכום",
     detail: "כל התשלומים",
+    noChart: "עוד אין מה להראות. זה יתמלא ככל שמתאמנות מצטרפות.",
+    noMoney: "עוד אין תשלומים שאושרו. זה יתמלא ככל שתשלומים מאושרים.",
   },
   cls: {
     booked: (n, cap) => (cap ? `${n} מתוך ${cap} רשומות` : `${n} רשומות`),
