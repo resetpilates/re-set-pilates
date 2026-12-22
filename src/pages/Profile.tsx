@@ -35,6 +35,8 @@ export default function Profile() {
   // "Signed in" on this prototype = we know who you are (details saved on this device) or you hold a plan.
   const raw = store.profile.firstName.trim();
   const known = raw ? raw[0].toUpperCase() + raw.slice(1) : "";
+  // No photo: the member's initials (first + last name) in a plain circle.
+  const initials = (raw.slice(0, 1) + store.profile.lastName.trim().slice(0, 1)).toUpperCase();
   const signedIn = store.isMember || !!known;
   const submitSignIn = (e: FormEvent) => {
     e.preventDefault();
@@ -73,19 +75,15 @@ export default function Profile() {
               {photo ? (
                 <img src={photo} alt="" />
               ) : (
-                <span className="avatar avatar--brand" aria-hidden>
-                  <Logo />
+                <span className="avatar avatar--initial" aria-hidden>
+                  {initials || <CameraIcon size={22} />}
                 </span>
               )}
               <span className="avatar-btn__edit" aria-hidden>
                 <CameraIcon size={12} />
               </span>
             </button>
-          ) : (
-            <span className="avatar avatar--brand" aria-hidden>
-              <Logo />
-            </span>
-          )}
+          ) : null}
           <span className="stack gap-4">
             <h1 className="display d-md">{known ? `${t.profile.hello} ${known}` : store.isMember ? t.profile.name : t.profile.guest}</h1>
             <span className="small muted">
@@ -361,9 +359,6 @@ function ProgressCard({ done }: { done: number }) {
   return (
     <Link to={href("progress")} className="nextstep nextstep--progress pgcard" aria-label={`${t.nav.progress}. ${line}`}>
       <span className="pgcard__head">
-        <span className="pgcard__logo" aria-hidden>
-          <Logo mark />
-        </span>
         <b className="nextstep__title">{t.nav.progress}</b>
         <span className="chev" aria-hidden />
       </span>
