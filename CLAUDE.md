@@ -45,7 +45,8 @@ bun run build        # tsc (app + worker) + vite build; run before every PR
 ## Conventions
 
 - Mobile first: most visitors are on phones. Check every change at 390px wide and in both languages (Hebrew is RTL: use logical properties, `inset-inline`, `margin-inline-start`).
-- Keep the aesthetic: Cormorant Garamond display, Inter / Heebo UI, warm ivory background, blush accent with a touch of sage (the "Hygge Haven" palette, `--hy-*` tokens in the v5.0 section of `global.css`), rounded cards. Reuse `.card`, `.btn`, `.pill`, `.eyebrow`, `.tiny`.
+- The crisp look (owner, 22 Dec 2026, v5.12 in `global.css`): headings are heavy tight sans (Inter Tight 800, Heebo 800 in Hebrew), big ones uppercase; ink is `#2b2421`; buttons are full pills; the label above a heading is a slanted blush tag; `.fill-ink` / `.fill-sage` / `.fill-blush` on a section of a page give a full-width filled band (Home uses them). The logo, the home "Welcome to" line and price figures stay serif.
+- Keep the aesthetic: Cormorant Garamond for the logo and figures, Inter / Heebo UI, warm ivory background, blush accent with a touch of sage (the "Hygge Haven" palette, `--hy-*` tokens in the v5.0 section of `global.css`), rounded cards. Reuse `.card`, `.btn`, `.pill`, `.eyebrow`, `.tiny`.
 - Mat Pilates is not running yet (owner, 21 Dec 2026): wherever it is named it says "coming soon" / "בקרוב". The service name, short name and price-list switch carry the label in `en.ts` / `he.ts` (`comingSoon` in `config/services.ts`); keep it in any new copy until Mat classes open. Mat plans cannot be bought meanwhile (`comingSoonKinds` in `pricing.ts`): the price list shows Mat prices but opens the request form, and the checkout page and the Worker refuse a Mat plan.
 - The home headline is "Welcome to" + the re:set logo (`home.heroWelcome`, `.home-hero__title--welcome`).
 - Business facts marked `TODO_VERIFY` are unresolved, never guessed.

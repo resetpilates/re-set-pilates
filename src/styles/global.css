@@ -3583,3 +3583,54 @@ html[lang="he"] .svl__title { font-size: 26px; line-height: 1.15; }
   /* Footer */
   .footer .wrap { max-width: var(--max); }
 }
+
+/* ============ v5.12 · The crisp look (owner, 22 Dec 2026: "clean, crisp, vivid", option B of the previews) ============
+   Same palette, set harder: a deeper ink, heavy tight sans headings (Inter Tight; heavy Heebo in Hebrew), full-pill solid
+   buttons, the label above a heading as a slanted blush tag, and full-width filled bands on Home
+   (.fill-ink / .fill-sage / .fill-blush on a section). The home first screen ("Welcome to" + logo) is untouched. */
+:root, .page, .hdr, .footer { --ink: #2b2421; --hy-ink: #2b2421; }
+body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+.page .lede { color: inherit; }
+
+html[lang] main .page .display, html[lang] main .page h3, html[lang] main .page .phead__title {
+  font-family: "Inter Tight", "Heebo", system-ui, sans-serif; font-weight: 800; font-style: normal; letter-spacing: -0.02em; line-height: 1.04;
+}
+html[lang] main .page .display i, html[lang] main .page .display em { font-style: normal; }
+html[lang] main .page h1.display, html[lang] main .page .phead__title, html[lang] main .page .d-xl, html[lang] main .page .d-lg {
+  font-size: clamp(40px, 11vw, 72px); line-height: 1.02; text-transform: uppercase; text-wrap: balance;
+}
+html[lang="he"] main .page .display, html[lang="he"] main .page h3, html[lang="he"] main .page .phead__title { letter-spacing: -0.01em; line-height: 1.1; }
+html[lang="he"] main .page h1.display, html[lang="he"] main .page .phead__title, html[lang="he"] main .page .d-xl, html[lang="he"] main .page .d-lg { line-height: 1.08; }
+
+.page .btn { border-radius: 999px; font-weight: 800; font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase; min-height: 52px; padding-inline: 26px; }
+html[lang="he"] main .page .btn { letter-spacing: 0.02em; font-size: 15px; }
+.page .btn--sand, .page .btn--dark { box-shadow: 0 10px 24px -10px rgba(43, 36, 33, 0.55); }
+.page .btn--ghost { border: 1.5px solid currentColor; }
+
+/* The label above a heading: a slanted blush tag */
+.page .eyebrow:has(+ h1), .page .eyebrow:has(+ h2), .page .eyebrow:has(+ .display) {
+  display: block; width: fit-content; background: var(--hy-blush); color: var(--hy-ink); padding: 7px 14px; transform: skewX(-10deg);
+  font-weight: 800; letter-spacing: 0.12em; margin-bottom: 14px;
+}
+html[lang="he"] main .page .eyebrow:has(+ h1), html[lang="he"] main .page .eyebrow:has(+ h2), html[lang="he"] main .page .eyebrow:has(+ .display) { transform: skewX(10deg); letter-spacing: 0.02em; }
+
+/* over a photo the label stays plain */
+.page .phero .eyebrow, .page .media .eyebrow { display: inline; background: none; padding: 0; transform: none; color: inherit; }
+
+/* Filled bands */
+.page > section.fill-ink, .page > section.fill-sage, .page > section.fill-blush { padding-block: 56px; }
+.page > section.fill-sage { background: var(--hy-sage-soft); }
+.page > section.fill-blush { background: var(--hy-blush-soft); }
+/* ink, with a quiet line of the studio's two arches along the bottom */
+.page > section.fill-ink {
+  color: var(--hy-card); padding-bottom: 150px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='150' fill='none' stroke='%23cdbab6' stroke-opacity='.2' stroke-width='1.4'%3E%3Cpath d='M20 150V70a40 40 0 0 1 80 0v80'/%3E%3Cpath d='M34 150V72a26 26 0 0 1 52 0v78'/%3E%3C/svg%3E") 50% 100% / 120px 150px repeat-x, var(--hy-ink);
+}
+.page > section.fill-ink h2, .page > section.fill-ink .lede, .page > section.fill-ink .sec-title > :not(.eyebrow) { color: var(--hy-card); }
+.page > section.fill-ink .tiny { color: rgba(251, 249, 246, 0.72); }
+/* a little blush and sage light on the plain ivory of Home */
+.page--bleed.tone-dark { background:
+  radial-gradient(60% 420px at 100% 900px, rgba(205, 186, 182, 0.55), transparent 70%),
+  radial-gradient(70% 520px at 0% 3300px, rgba(171, 177, 160, 0.38), transparent 70%),
+  radial-gradient(70% 520px at 100% 8200px, rgba(205, 186, 182, 0.5), transparent 70%),
+  var(--hy-ivory); }
