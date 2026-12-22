@@ -15,7 +15,7 @@ bun run build        # tsc (app + worker) + vite build; run before every PR
 ## Where things live
 
 - `src/config/pricing.ts` — the whole price list. Every page, checkout, receipt, chat answer and schema.org offer reads it; never hard-code a price in a component or in copy.
-- `src/config/schedule.ts` — the class timetable from the studio's latest poster (weekday, time, instructor), repeated weekly from `startsOn`, plus the `freeTrial` switch. A new poster = replace `week`, `source`, `startsOn`; update `src/lib/booking.test.ts`.
+- `src/config/schedule.ts` — the class timetable from the studio's latest poster (weekday, time, instructor), repeated weekly from `startsOn`, plus the `freeTrial` switch. A new poster = replace `week`, `source`, `startsOn`; update `src/lib/booking.test.ts`. A timetable that starts on a later date goes in `changes` (`from` date + its own `week`): it takes over from that day while the current one runs until then (`weekOn(date)`). Owner, 22 Dec 2026: from 1 Jan 2027 Sunday, Tuesday, Wednesday and Thursday each have 09:00, 10:00, 17:00 and 18:00 only.
 - `src/config/packages.ts` — closed-group packages (private group, event). `src/config/shop.ts` — studio shop (coming soon).
 - `src/lib/analytics.ts` — GA4 (loaded directly) and Google Tag Manager (ad pixels, own data layer `gtmDataLayer`, loads after page load, never the studio hub, never health events). Container rules in `TAG-MANAGER.md`.
 - `src/config/site.ts` — contact, flags (`launchPricing`, `paymentsLive`, `demoMode`), media slots (`studioMedia.ogImage` is the link-preview image).

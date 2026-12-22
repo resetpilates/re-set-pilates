@@ -36,6 +36,21 @@ test("the week repeats until a new poster replaces it; Mat has no classes yet", 
   expect(hasClasses("mat")).toBe(false);
 });
 
+test("from January 2027 every class day has 09:00, 10:00, 17:00 and 18:00 only (owner, 22 Dec 2026)", async () => {
+  // December keeps the poster's week to its last day
+  expect((await at("2026-12-29", "19:00"))?.instructorId).toBe("shenhav");
+  expect(await at("2026-12-29", "17:00")).toBeNull();
+  // Sunday, Tuesday, Wednesday, Thursday of the first January week, and a week at the end of the month
+  for (const date of ["2027-01-03", "2027-01-05", "2027-01-06", "2027-01-07", "2027-01-26"]) {
+    const day = await bookingProvider.getSchedule("reformer", date);
+    expect(day.map((s) => s.time)).toEqual(["09:00", "10:00", "17:00", "18:00"]);
+    expect(day.every((s) => s.instructorId === "shenhav")).toBe(true);
+  }
+  expect(await at("2027-01-05", "19:00")).toBeNull(); // the Tuesday 19:00 is gone
+  expect(await at("2027-01-04", "09:00")).toBeNull(); // still no Monday
+  expect(await at("2027-01-01", "09:00")).toBeNull(); // still no Friday
+});
+
 test("the day strip hides Saturday, and Friday while the timetable has no Friday class", () => {
   const day = (iso: string) => showsDay(new Date(`${iso}T12:00:00`));
   expect(day("2026-12-25")).toBe(false); // Friday
