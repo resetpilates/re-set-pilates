@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { ReformerTopArt } from "../components/art";
 import { Link } from "react-router-dom";
 import { ConsistencyChart, RecoveryChart } from "../components/charts";
 import { PageHead } from "../components/blocks";
@@ -62,16 +63,21 @@ function Intro() {
     <div className="page tone-dark has-tabbar">
       <PageHead title={c.nav} app />
       <div className="wrap wrap--app pbody stack gap-24 screen">
-        <h2 className="display d-sm">{c.intro.title}</h2>
-        <p className="muted">{c.intro.sub}</p>
-        <ul className="ticks">
-          {c.intro.points.map((p) => (
-            <li key={p}>{p}</li>
-          ))}
-        </ul>
-        <Link to={href("progress/start")} className="btn btn--primary btn--go btn--block">
-          {started ? c.intro.resume : c.intro.start}
-        </Link>
+        <div className="panel-ink stack gap-16">
+          <ReformerTopArt className="panel-ink__art" />
+          <div className="stack gap-8">
+            <h2 className="display d-md">{c.intro.title}</h2>
+            <p className="small">{c.intro.sub}</p>
+          </div>
+          <ul className="ticks">
+            {c.intro.points.map((p) => (
+              <li key={p}>{p}</li>
+            ))}
+          </ul>
+          <Link to={href("progress/start")} className="btn btn--primary btn--block">
+            {started ? c.intro.resume : c.intro.start}
+          </Link>
+        </div>
         {siteConfig.flags.demoMode && (
           <button className="btn btn--ghost btn--sm" style={{ border: "1px dashed var(--line-strong)" }} onClick={tr.loadSample}>
             {c.intro.sample}
