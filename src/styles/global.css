@@ -3644,3 +3644,28 @@ html[lang="he"] main .page .eyebrow:has(+ h1), html[lang="he"] main .page .eyebr
 .ways__photo--film figcaption { z-index: 2; }
 @media (min-width: 720px) { .ways__photo--film { aspect-ratio: 4 / 5; } }
 @media (min-width: 1000px) { #classes .ways__photo--film { aspect-ratio: 4 / 5; max-width: 500px; } }
+
+/* ───────── v6.2 · A little moving Reformer over each service number (owner, 22 Dec 2026) ─────────
+   The services list: `ReformerMini` (art.tsx) sits where the number was, the number under it. Same line-and-fill
+   drawing as the schedule's little reformers, seen at an angle; the carriage pushes out, the springs stretch,
+   it comes home, each row a beat after the last. Mirrored in Hebrew, still under reduced motion. */
+.svl .svl__row { grid-template-columns: 62px minmax(0, 1fr); column-gap: 12px; }
+.svl .svl__n { display: grid; justify-items: center; align-content: start; gap: 4px; padding-top: 2px; font-size: 17px; line-height: 1; letter-spacing: 0.04em; }
+.mini { display: block; width: 100%; height: auto; overflow: visible; color: #5b504a; }
+html[dir="rtl"] .mini { transform: scaleX(-1); }
+.mini__ln { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.mini__ln--thin { stroke-width: 1; opacity: 0.75; }
+.mini__ln--bar { stroke-width: 2.1; }
+.mini__shadow { fill: rgba(43, 36, 33, 0.08); }
+.mini__top { fill: var(--hy-blush); stroke: currentColor; stroke-width: 1.3; stroke-linejoin: round; }
+.mini__side { fill: #b29d98; stroke: currentColor; stroke-width: 1.3; stroke-linejoin: round; }
+.mini__pad { fill: var(--hy-card); stroke: currentColor; stroke-width: 1.1; stroke-linejoin: round; }
+.mini__springs { fill: none; stroke: currentColor; stroke-width: 1; stroke-linejoin: round; vector-effect: non-scaling-stroke; transform-origin: 0 0; transform: scaleX(0.25); }
+.mini__car { animation: mini-glide 4.2s cubic-bezier(0.5, 0, 0.3, 1) var(--mini-delay, 0s) infinite; }
+.mini__springs { animation: mini-stretch 4.2s cubic-bezier(0.5, 0, 0.3, 1) var(--mini-delay, 0s) infinite; }
+@keyframes mini-glide { 0%, 12%, 88%, 100% { transform: translate(0, 0); } 46%, 58% { transform: translate(10.8px, -3.84px); } }
+@keyframes mini-stretch { 0%, 12%, 88%, 100% { transform: scaleX(0.25); } 46%, 58% { transform: scaleX(1); } }
+/* a class that is not running yet: the Reformer rests, faded */
+.svl__row--soon .mini { opacity: 0.5; }
+.svl__row--soon .mini__car, .svl__row--soon .mini__springs { animation: none; }
+@media (prefers-reduced-motion: reduce) { .mini__car, .mini__springs { animation: none; } }
