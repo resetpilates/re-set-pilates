@@ -27,7 +27,7 @@ export function Pricing() {
     <div className="page tone-dark">
       <PageHead title={t.pricing.title} sub={t.pricing.sub} />
       <div className="wrap wrap--narrow pbody">
-        <div className="screen stack gap-32">
+        <div className="screen stack gap-32 pricing-v2">
           <IntroOfferCard source="pricing" />
           <PricingList next={params.get("next") ?? undefined} initialKind={isClassKind(kindParam) ? kindParam : undefined} />
           <div className="row gap-12" style={{ flexWrap: "wrap" }}>
