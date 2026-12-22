@@ -129,17 +129,16 @@ export const siteConfig = {
     // "The space" on Home (20 Dec 2026): a slow sweep across the room (the studio's own footage, slowed, no captions, 4:5,
     // plays forward then back so it loops without a jump) as the big tile of a mosaic, with real photos around it.
     // Owner: the room only here (arches, wall, entrance, coffee corner, the clean boutique feel), no Reformer close-ups.
-    // `tiles` follows content `space.tiles`; `wide` tiles take two columns. wall.webp and curtains.webp are frames of the footage.
+    // `tiles` follows content `space.tiles`; `wide` tiles take two columns.
+    // Owner, 22 Dec 2026: the equipment wall, coffee corner and curtains photos are out until sharper ones arrive; three tiles
+    // (one wide, two small) keep the grid even beside the film. Add new photos in pairs, or one wide, to keep it balanced.
     spaceFilm: { video: "/media/real/room.mp4", poster: "/assets/real/motion/room-film.webp" },
     // Two on the Reformers, side by side (owner's clip, 21 Dec 2026: denoised, sharpened, silent). Shown on "My classes" while nothing is booked.
     duoFilm: { video: "/media/real/duo-reformer.mp4", poster: "/assets/real/motion/duo-reformer.webp" },
     spaceTiles: [
       { src: "/assets/real/room.webp", wide: true, focus: "50% 60%" },
       { src: "/assets/real/entry.webp" },
-      { src: "/assets/real/wall.webp" },
-      { src: "/assets/real/coffee.webp", wide: true, focus: "50% 55%" },
       { src: "/assets/real/arches.webp" },
-      { src: "/assets/real/curtains.webp" },
     ] as { src: string; wide?: boolean; focus?: string }[],
     // "Meet the Reformer" (studio film, 20 Dec 2026): a 47-second tour of the bed, part by part, with its own Hebrew captions.
     // Home (under the first-class steps) and the Reformer class page.

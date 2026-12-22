@@ -621,10 +621,7 @@ export const en = {
     tiles: [
       "Reformers facing two arched, back-lit mirrors and sheer white curtains",
       "The view from the studio door",
-      "The equipment wall: rollers, rings, balls and boxes",
-      "The coffee corner under the RE:SET PILATES sign",
       "Reformers in a row with the coffee corner behind the arches",
-      "Sheer white curtains and soft track lighting over the Reformers",
     ],
     shots: [
       "Reformers in a row with the coffee corner behind the arches",
