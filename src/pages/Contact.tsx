@@ -21,7 +21,7 @@ export default function Contact() {
     <div className="page tone-dark">
       <PageHead title={t.contact.title} sub={t.contact.sub} />
       <div className="wrap pbody">
-        <div className="split split--top screen">
+        <div className="split split--top screen soft-cards">
           <div className="stack gap-16">
             {/* Shown once the new WhatsApp number is set in site.ts (no "to be confirmed" placeholders on the page). */}
             {waReady() && (

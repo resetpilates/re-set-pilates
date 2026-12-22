@@ -3357,7 +3357,18 @@ html[lang="en"] .block--stats h2 span:last-child { font-style: italic; }
   .my-empty--ink > *:not(.my-empty__film) { grid-column: 2; padding-inline: 0; }
 }
 
-/* ============ v5.8 · Services as one numbered list, no photos (owner, 21 Dec 2026) ============ */
+/* ============ v5.8 · The "five beds" look on more screens (owner, 22 Dec 2026) ============ */
+/* My progress before the questions, and Payments & receipts with nothing in it, open with the ink panel; Contact's cards
+   lose the heavy outline for the hairline and soft shadow of the first-class steps (`.soft-cards` on a parent, or `.card--soft`). */
+.panel-ink .ticks li { color: var(--hy-ivory); font-weight: 600; }
+.panel-ink .ticks li::before { color: var(--hy-blush); }
+.panel-ink .btn--primary.btn--go { background: var(--hy-ivory); color: var(--hy-ink); }
+.card.card--soft, .soft-cards .card:not([style*="--wa"]), .soft-cards .map {
+  border: 1px solid rgba(63, 55, 51, 0.16); border-radius: 24px; background: #fffdfb; box-shadow: 0 14px 30px rgba(63, 55, 51, 0.1);
+}
+.soft-cards .rows > *, .card--soft.rows > * { border-bottom-color: rgba(63, 55, 51, 0.1); }
+
+/* ============ v5.10 · Services as one numbered list, no photos (owner, 21 Dec 2026) ============ */
 .svl { padding-block: clamp(28px, 5vw, 64px) clamp(40px, 6vw, 80px); }
 .svl__head { display: grid; gap: 10px; }
 .svl__head .lede { max-width: 30ch; margin: 0; }

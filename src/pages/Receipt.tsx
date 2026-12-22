@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { ReformerTopArt } from "../components/art";
 import { Link, useParams } from "react-router-dom";
 import { PageHead } from "../components/blocks";
 import { useI18n } from "../lib/i18n";
@@ -30,9 +31,18 @@ export default function Receipt() {
         <PageHead title={t.receipt.list} app />
         <div className="wrap wrap--app pbody screen stack gap-16">
           {receipts.length === 0 ? (
-            <p className="muted">{t.receipt.none}</p>
+            <div className="panel-ink stack gap-16">
+              <ReformerTopArt className="panel-ink__art" />
+              <div className="stack gap-8">
+                <h2 className="display d-md">{t.receipt.none}</h2>
+                <p className="small">{t.receipt.folderEmpty}</p>
+              </div>
+              <Link to={href("pricing")} className="btn btn--primary">
+                {t.nav.pricing}
+              </Link>
+            </div>
           ) : (
-            <div className="card rows" style={{ paddingBlock: 4 }}>
+            <div className="card card--soft rows" style={{ paddingBlock: 4 }}>
               {receipts.map((x) => (
                 <Link key={x.no} to={href(`receipt/${x.no}`)}>
                   <span className="stack gap-4">
