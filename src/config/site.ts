@@ -137,10 +137,11 @@ export const siteConfig = {
     // Home "Our classes", the Personal tab (owner's clip, 22 Dec 2026: two on the Reformers with the straps; denoised, sharpened,
     // lifted a touch brighter, silent). Upright, so the tab's frame turns upright with it instead of stretching the clip.
     personalFilm: { video: "/media/real/personal-session.mp4", poster: "/assets/real/motion/personal-session.webp" },
+    // Owner, 22 Dec 2026 (later): only the studio's own footage on Home. The three older room photos are out; two upright
+    // stills from the 20 Dec footage stand beside the film (the footage has three views of the room: the arches are the film).
     spaceTiles: [
-      { src: "/assets/real/room.webp", wide: true, focus: "50% 60%" },
-      { src: "/assets/real/entry.webp" },
-      { src: "/assets/real/arches.webp" },
+      { src: "/assets/real/wall.webp", focus: "35% 50%" },
+      { src: "/assets/real/curtains.webp" },
     ] as { src: string; wide?: boolean; focus?: string }[],
     // "Meet the Reformer" (studio film, 20 Dec 2026): a 47-second tour of the bed, part by part, with its own Hebrew captions.
     // Home (under the first-class steps) and the Reformer class page.
@@ -171,7 +172,6 @@ export const siteConfig = {
     // Real photos of the studio (owner, 17 Nov 2026), Instagram header and captions cropped off.
     real: {
       lead: "/assets/real/room.webp",
-      arches: "/assets/real/arches.webp", // home "Our classes" (In a group) only
     },
     // Chat launcher and chat header avatar: the same logo on white, sized to sit inside a circle.
     chatAvatar: "/icons/icon-chat-512.png",

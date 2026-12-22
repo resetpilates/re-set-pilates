@@ -197,7 +197,6 @@ export default function Home() {
       )}
 
       {/* The real room, straight under the first screen */}
-      {/* The arches photo opens "In a group" in Our classes just below, so the strip leaves it out */}
       <SpaceMosaic />
 
 
