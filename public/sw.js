@@ -2,7 +2,7 @@
 // photos, the hero video and API answers never go stale on an installed app.
 // v7: clears any copy of the app page that was stored in place of a build file while a new version was going out.
 const CACHE = "reset-v7";
-const HASHED = /\/assets\/index-[A-Za-z0-9_-]+\.(js|css)$/;
+const HASHED = /^\/app\/[^/]+\.(js|css)$/;
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(["/", "/manifest.webmanifest"])));
@@ -34,7 +34,7 @@ self.addEventListener("fetch", (e) => {
     return;
   }
   if (HASHED.test(path)) {
-    e.respondWith(caches.match(req).then((hit) => hit || fetch(req).then((res) => store(req, res))));
+    e.respondWith(caches.match(req).then((hit) => (hit && !isPage(hit) ? hit : fetch(req).then((res) => store(req, res)))));
     return;
   }
   e.respondWith(

@@ -2,7 +2,7 @@
 // Unknown page paths (e.g. /he/schedule opened directly) get index.html from the Worker so the app's router handles them;
 // a missing file gets a 404.
 // worker/index.ts runs for /api/* (forms → Airtable relay), /go/* (short links for flyers and QR codes)
-// and the pages themselves (adds link-preview tags; files under /assets, /media, /icons are served directly).
+// and the pages themselves (adds link-preview tags; files under /app (built code), /assets, /media, /icons are served directly).
 // Secrets are not in this file: set AIRTABLE_TOKEN and TURNSTILE_SECRET in the dashboard (encrypted) or with `bunx wrangler secret put`.
 // STUDIO_PASSCODE (8+ characters) opens Orit's command center at /he/studio; META_ADS_TOKEN + META_AD_ACCOUNT are optional (ads numbers there).
 // GOOGLE_CLIENT_ID + GOOGLE_CLIENT_SECRET switch on the hub's Google connection (Gmail, Calendar, Drive): LAUNCH-CHECKLIST.md.
