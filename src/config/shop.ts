@@ -41,9 +41,10 @@ export const teenBundle = {
   pos: "50% 50%",
 };
 
+// The shop's one photo: the real flat-lay of the studio's equipment (owner, 17 Nov 2026), shown as a wide banner.
+// The rendered "before class" picture is out (owner, 22 Dec 2026).
 export const shopMedia = {
-  hero: { src: "/assets/real/flatlay.webp", pos: "50% 50%" }, // real product photo (owner, 17 Nov 2026)
-  moment: { src: "/assets/class/moment.webp", pos: "50% 40%" },
+  hero: { src: "/assets/real/flatlay.webp" },
 };
 
 export const shopItem = (id: ShopItemId) => shopItems.find((i) => i.id === id);

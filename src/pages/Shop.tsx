@@ -36,32 +36,27 @@ export default function Shop() {
 
   return (
     <div className="page page--bleed tone-dark has-tabbar shp">
-      {/* First screen: the real flat-lay · headline, facts and the waitlist button · a moment before class (wide screens) */}
+      {/* First screen: the real flat-lay of the equipment as one wide banner, then headline, facts and the waitlist button */}
+      <figure className="shp-banner">
+        <img src={shopMedia.hero.src} alt="" loading="eager" decoding="async" />
+        <span className="shp-tag">{c.comingSoon}</span>
+      </figure>
       <section className="shp-hero">
-        <div className="wrap shp-hero__in">
-          <div className="shp-hero__photo shp-hero__photo--main">
-            <img src={shopMedia.hero.src} alt="" style={{ objectPosition: shopMedia.hero.pos }} loading="eager" decoding="async" />
-            <span className="shp-tag">{c.comingSoon}</span>
-          </div>
-          <div className="shp-hero__text">
-            <p className="eyebrow fade-up">{c.eyebrow}</p>
-            <h1 className="display d-xl fade-up">{c.heroTitle}</h1>
-            <p className="lede fade-up">{c.heroBody}</p>
-            <ul className="abt-stats shp-stats fade-up">
-              {stats.map((s) => (
-                <li key={s.l}>
-                  <b dir="ltr">{s.n}</b>
-                  <span>{s.l}</span>
-                </li>
-              ))}
-            </ul>
-            <button type="button" className="btn btn--primary fade-up" onClick={openSet}>
-              {c.notify}
-            </button>
-          </div>
-          <div className="shp-hero__photo shp-hero__photo--side">
-            <img src={shopMedia.moment.src} alt="" style={{ objectPosition: shopMedia.moment.pos }} loading="eager" decoding="async" />
-          </div>
+        <div className="wrap shp-hero__text">
+          <p className="eyebrow fade-up">{c.eyebrow}</p>
+          <h1 className="display d-xl fade-up">{c.heroTitle}</h1>
+          <p className="lede fade-up">{c.heroBody}</p>
+          <ul className="abt-stats shp-stats fade-up">
+            {stats.map((s) => (
+              <li key={s.l}>
+                <b dir="ltr">{s.n}</b>
+                <span>{s.l}</span>
+              </li>
+            ))}
+          </ul>
+          <button type="button" className="btn btn--primary fade-up" onClick={openSet}>
+            {c.notify}
+          </button>
         </div>
       </section>
 
@@ -135,12 +130,9 @@ export default function Shop() {
         </div>
       </section>
 
-      {/* A quiet moment before class, on blush */}
+      {/* A quiet moment before class, on blush: words only */}
       <section className="section fill-blush">
         <div className="wrap shp-moment">
-          <Reveal className="shp-moment__photo">
-            <img src={shopMedia.moment.src} alt="" style={{ objectPosition: shopMedia.moment.pos }} loading="lazy" decoding="async" />
-          </Reveal>
           <Reveal className="shp-moment__text stack gap-16" delay={80}>
             <div>
               <p className="eyebrow">{c.momentEyebrow}</p>

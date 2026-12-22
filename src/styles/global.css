@@ -3907,3 +3907,23 @@ html[lang] main .page .shp-card__name { font-size: 17px; line-height: 1.12; marg
   .shp-moment__text { max-width: 860px; align-items: center; text-align: center; }
   .shp-moment__text > *, .shp-moment__text > div > * { text-align: center; margin-inline: auto; }
 }
+
+/* v6.8 later the same day (owner: "take the girl out, use the equipment photo as a big banner"): the shop's first screen
+   is the flat-lay as one wide banner, like the Services page, with the headline, figures and button under it. The crop
+   keeps the ball, the roller and the band with the re:set name; the "Before class" band is words only on every screen. */
+.shp-banner { position: relative; margin: 0; aspect-ratio: 4 / 3; width: 100%; overflow: hidden; background: var(--hy-blush-soft); }
+.shp-banner img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 24%; }
+.shp-banner .shp-tag { inset-block-start: 16px; inset-inline-start: var(--gutter); }
+.shp-hero { padding: 28px 0 44px; }
+.shp-moment__text { max-width: 860px; }
+@media (min-width: 700px) {
+  .shp-banner { aspect-ratio: 21 / 9; max-height: 600px; }
+  .shp-banner img { object-position: 50% 17%; } /* stays above the name printed in the photo */
+  .shp-banner .shp-tag { inset-block-start: 24px; font-size: 13px; padding: 8px 16px; }
+  .shp-moment { grid-template-columns: 1fr; }
+}
+@media (min-width: 1000px) {
+  .shp-hero { padding: 64px 0 80px; }
+  .shp-hero__text { max-width: 760px; }
+  .shp-hero__text .lede { max-width: 52ch; }
+}
