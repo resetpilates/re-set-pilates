@@ -610,8 +610,6 @@ export const en = {
   },
   space: {
     eyebrow: "The space",
-    title: "The room, as it is.",
-    sub: "Real photos from the studio in Hod Hasharon.",
     leadAlt: "The re:set studio: Reformers facing two arched, back-lit mirrors and sheer white curtains",
     // Home: the room as a short film inside a mosaic of real photos (config/site.ts spaceFilm, spaceTiles in the same order)
     motionTitle: "Step inside.",
@@ -623,12 +621,6 @@ export const en = {
       "The view from the studio door",
       "Reformers in a row with the coffee corner behind the arches",
     ],
-    shots: [
-      "Reformers in a row with the coffee corner behind the arches",
-      "The view from the studio door",
-      "A Reformer up close: shoulder rest, rope and headrest",
-      "The coffee corner: coffee, dates, walnuts and almonds",
-    ],
   },
   about: {
     eyebrow: "The studio",
@@ -638,6 +630,20 @@ export const en = {
     statBeds: "Reformer beds",
     statMin: "minutes per class",
     statPrivate: "private sessions",
+    sideAlt: "Orit kneeling on a Reformer, reaching overhead with the bar",
+    storyEyebrow: "Our way",
+    storyTitle: "Small on purpose.",
+    storyAlt: "Orit setting the springs on a Reformer before class",
+    roomEyebrow: "Inside",
+    roomTitle: "The room, as it is.",
+    roomSub: "Filmed and photographed by us, in our studio in Hod Hasharon.",
+    // One caption per reel, in the order of config/site.ts studioMedia.about.room
+    room: [
+      "Side by side on the Reformers, working from the box",
+      "The props wall: balls, rings, rollers and weights",
+      "Sitting tall on the box, with the ring",
+      "Sheer curtains and soft light over the Reformers",
+    ],
     philosophyTitle: "How we teach",
     philosophy: [
       { t: "Precision first", d: "Fewer repetitions, done well. We slow down so every movement counts." },
@@ -646,6 +652,9 @@ export const en = {
     ],
     founder: "Founder",
     team: "Instructors",
+    teamTitle: "The people in the room",
+    ctaTitle: "Come see it for yourself.",
+    ctaSub: "Pick a class and a bed. We will be there to meet you.",
     teamIntro: "A small team of certified instructors teaches at re:set, every one of them trained on the Reformer and in adapting a class to the people in the room. Profiles are added here as the team grows.",
     portraitSoon: "Portrait coming soon",
     press: "As seen in",

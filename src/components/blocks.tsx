@@ -30,35 +30,6 @@ export const instructorName = (id: string, isHe: boolean) => {
   return i ? (isHe ? i.nameHe : i.nameEn).split(" ")[0] : "";
 };
 
-/** "The space": the real studio photos. One large photo with a slow zoom, then a strip to swipe through.
- *  `omit` leaves out photos the page already shows elsewhere (About uses two of them above the gallery). */
-export function SpaceGallery({ omit = [], lead }: { omit?: string[]; lead?: string }) {
-  const { t } = useI18n();
-  const m = siteConfig.studioMedia.real;
-  const shots = m.shots.map((src, i) => ({ src, alt: t.space.shots[i] })).filter((s) => !omit.includes(s.src));
-  return (
-    <section className="section--tight space">
-      <div className="wrap stack gap-16">
-        <Reveal className="stack gap-8 sec-title">
-          <p className="eyebrow">{t.space.eyebrow}</p>
-          <h2 className="display d-lg">{t.space.title}</h2>
-          <p className="small muted">{t.space.sub}</p>
-        </Reveal>
-        <Reveal className="space__lead">
-          <img src={lead ?? m.lead} alt={lead ? t.space.shots[m.shots.indexOf(lead)] ?? t.space.leadAlt : t.space.leadAlt} width={1122} height={1140} decoding="async" />
-        </Reveal>
-      </div>
-      <ul className={`space__rail${shots.length < 4 ? " space__rail--few" : ""}`} aria-label={t.space.eyebrow}>
-        {shots.map((s) => (
-          <li key={s.src} className="space__shot">
-            <img src={s.src} alt={s.alt} loading="lazy" decoding="async" />
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
-
 /** Same dark title band at the top of every inner page. */
 export function PageHead({ title, sub, app = false }: { title: string; sub?: string; app?: boolean }) {
   return (
@@ -1022,7 +993,7 @@ export function MeetReformer() {
 }
 
 /** "The space" on Home: the room as a short silent film (the big tile) inside a mosaic of real photos
- *  (config/site.ts spaceFilm + spaceTiles). About keeps the photo version, SpaceGallery. */
+ *  (config/site.ts spaceFilm + spaceTiles). The Studio page (About) has its own film and reels. */
 export function SpaceMosaic() {
   const { t } = useI18n();
   const m = siteConfig.studioMedia;
