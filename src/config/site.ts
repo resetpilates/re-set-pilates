@@ -175,6 +175,9 @@ export const siteConfig = {
     },
     // Chat launcher and chat header avatar: the same logo on white, sized to sit inside a circle.
     chatAvatar: "/icons/icon-chat-512.png",
+    // The chat button (owner, 22 Dec 2026): Orit's own photo, head and shoulders cut out of its background, so she can rise
+    // out of a blush disc with the logo behind her. Never mirrored. A new photo = a new file name.
+    chatFace: "/assets/real/orit-chat.webp",
     // The RE:SET logo with PILATES under it on a white square, sized to sit inside a circle: welcome screen.
     mark: "/assets/reset-mark.png",
     // Vector versions (traced from the logo): the letters alone, and the letters with PILATES under them. Header and hero.
