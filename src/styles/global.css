@@ -3789,3 +3789,12 @@ html[dir="rtl"] .mini { transform: scaleX(-1); }
   .page > section.closing h2, .page > section.closing .lede { margin-inline: auto; text-align: center; }
   .closing__go { justify-content: center; }
 }
+
+/* ───────── v6.7 · Home photos: only the studio's own footage (owner, 22 Dec 2026) ─────────
+   "The space" is the film plus two upright stills from the same 20 Dec footage (config/site.ts spaceTiles): phones side
+   by side under the film, wide screens standing beside it at the film's height. All three "Our classes" tabs now play
+   a real clip, so the upright frame (.ways__photo--film, v6.1) is the same on every tab. */
+@media (min-width: 900px) {
+  .mosaic__film { grid-row: auto; aspect-ratio: 4 / 5; }
+  .mosaic__tile { min-height: 0; }
+}

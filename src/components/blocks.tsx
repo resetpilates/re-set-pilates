@@ -112,9 +112,9 @@ export const serviceTarget = (s: ServiceConfig, href: (p?: string) => string) =>
 type WayId = "group" | "personal" | "studio";
 /** `film`: a real clip instead of the photo (upright, so the frame turns upright too: `.ways__photo--film`). */
 const WAYS: { id: WayId; photo: string; pos: string; classes: ServiceId[]; film?: { video: string; poster: string } }[] = [
-  { id: "group", photo: "/assets/real/arches.webp", pos: "50% 45%", classes: ["reformer", "mat", "teens", "women"] },
-  { id: "personal", photo: "/assets/class/private.webp", pos: "50% 50%", classes: ["private", "duo"], film: siteConfig.studioMedia.personalFilm },
-  { id: "studio", photo: "/assets/class/groups.webp", pos: "50% 80%", classes: [] }, // rows are the two packages
+  { id: "group", photo: siteConfig.studioMedia.duoFilm.poster, pos: "50% 50%", classes: ["reformer", "mat", "teens", "women"], film: siteConfig.studioMedia.duoFilm },
+  { id: "personal", photo: siteConfig.studioMedia.personalFilm.poster, pos: "50% 50%", classes: ["private", "duo"], film: siteConfig.studioMedia.personalFilm },
+  { id: "studio", photo: siteConfig.studioMedia.spaceFilm.poster, pos: "50% 50%", classes: [], film: siteConfig.studioMedia.spaceFilm }, // rows are the two packages
 ];
 
 export function ClassWays() {
