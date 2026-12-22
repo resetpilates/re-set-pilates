@@ -1,4 +1,6 @@
+import type { CSSProperties } from "react";
 import { Link, useParams } from "react-router-dom";
+import { ReformerMini } from "../components/art";
 import { Packages, TeensPlan, pricesVisible, serviceTarget, MeetReformer } from "../components/blocks";
 import { classPrices, teensPlan } from "../config/pricing";
 
@@ -65,13 +67,16 @@ const GROUPS: { id: "group" | "personal" | "studio"; classes: ServiceId[] }[] = 
   { id: "studio", classes: ["groups"] },
 ];
 
-/** All services as one numbered list, no photos (owner, 21 Dec 2026): three groups, each row with its description, facts and price, opening the service's page. */
+/** All services as one numbered list under a single wide photo of the room (owner, 22 Dec 2026): three groups, each row with a little moving Reformer over its number, its description, facts and price, opening the service's page. */
 export function Services() {
   const { t, href } = useI18n();
   useSeo(t.meta.services);
   let n = 0;
   return (
-    <div className="page tone-dark page--still">
+    <div className="page page--bleed tone-dark page--still">
+      <figure className="svl__banner">
+        <img src="/assets/real/services-banner.webp" alt={t.services.bannerAlt} width={1448} height={1086} decoding="async" />
+      </figure>
       <div className="wrap svl">
         <header className="svl__head">
           <span className="eyebrow">{t.welcome.eyebrow}</span>
@@ -95,8 +100,9 @@ export function Services() {
                   n += 1;
                   return (
                     <li key={id} className={`svl__row${s.comingSoon ? " svl__row--soon" : ""}`}>
-                      <span className="svl__n nums" aria-hidden>
-                        {String(n).padStart(2, "0")}
+                      <span className="svl__n" aria-hidden style={{ "--mini-delay": `${-((n - 1) % 3) * 1.4}s` } as CSSProperties}>
+                        <ReformerMini />
+                        <span className="nums">{String(n).padStart(2, "0")}</span>
                       </span>
                       <div className="svl__body">
                         <h3 className="display svl__title">

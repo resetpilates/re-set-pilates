@@ -55,6 +55,19 @@ export function pageMeta(pathname: string): { lang: Lang; rest: string; meta: Me
 }
 
 /** Rewrites an HTML response in place. Non-HTML responses are returned untouched. */
+/**
+ * A request for a file that is not there (an old build's stylesheet or script after a new version went out, a deleted
+ * photo) must not get the app's page back: the browser would take that page as the stylesheet and show the site with
+ * no styling, and browsers and the installed app would keep it for a day. Answer 404, never stored, so the next load
+ * picks up the real file.
+ */
+const FILE_PATH = /^\/(app|assets|media|icons)\/|\.(js|mjs|css|map|png|jpe?g|webp|avif|gif|svg|ico|mp4|webm|woff2?|ttf|json|webmanifest|txt|xml|pdf)$/i;
+export function missingFile(res: Response, url: URL): Response | null {
+  if (!FILE_PATH.test(url.pathname)) return null;
+  if (res.status !== 404 && !res.headers.get("content-type")?.includes("text/html")) return null;
+  return new Response("Not found", { status: 404, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" } });
+}
+
 export function withPreview(res: Response, url: URL): Response {
   if (!res.headers.get("content-type")?.includes("text/html")) return res;
   const { lang, rest, meta, index } = pageMeta(url.pathname);

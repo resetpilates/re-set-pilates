@@ -1,5 +1,6 @@
 import { motion } from "motion/react";
 import { useEffect, useState, type CSSProperties, type FormEvent } from "react";
+import { ReformerMini } from "./art";
 import { Link, useSearchParams } from "react-router-dom";
 import { classPrices, generalPlans, kindOnSale, perClass, planClasses, priceFor, pricing, teensPlan, type ClassKind, type PricingItem } from "../config/pricing";
 import { packages } from "../config/packages";
@@ -138,9 +139,10 @@ export const serviceTarget = (s: ServiceConfig, href: (p?: string) => string) =>
 /** Home "Our classes": three ways to train (in a group, personal, the whole studio). One photo per way, its classes as short
  *  rows that open the class page, one action per way, and a line naming what the other two tabs hold. */
 type WayId = "group" | "personal" | "studio";
-const WAYS: { id: WayId; photo: string; pos: string; classes: ServiceId[] }[] = [
+/** `film`: a real clip instead of the photo (upright, so the frame turns upright too: `.ways__photo--film`). */
+const WAYS: { id: WayId; photo: string; pos: string; classes: ServiceId[]; film?: { video: string; poster: string } }[] = [
   { id: "group", photo: "/assets/real/arches.webp", pos: "50% 45%", classes: ["reformer", "mat", "teens", "women"] },
-  { id: "personal", photo: "/assets/class/private.webp", pos: "50% 50%", classes: ["private", "duo"] },
+  { id: "personal", photo: "/assets/class/private.webp", pos: "50% 50%", classes: ["private", "duo"], film: siteConfig.studioMedia.personalFilm },
   { id: "studio", photo: "/assets/class/groups.webp", pos: "50% 80%", classes: [] }, // rows are the two packages
 ];
 
@@ -191,8 +193,12 @@ export function ClassWays() {
         ))}
       </p>
       <div className="ways__panel" role="tabpanel" key={way}>
-        <figure className="ways__photo">
-          <img src={w.photo} alt="" style={{ objectPosition: w.pos }} loading="lazy" decoding="async" />
+        <figure className={`ways__photo${w.film ? " ways__photo--film" : ""}`}>
+          {w.film ? (
+            <LoopVideo src={w.film.video} poster={w.film.poster} alt="" focus={w.pos} labels={t.home.motion} />
+          ) : (
+            <img src={w.photo} alt="" style={{ objectPosition: w.pos }} loading="lazy" decoding="async" />
+          )}
           <figcaption>{copy.chip}</figcaption>
         </figure>
         <div className="ways__body">
@@ -332,15 +338,9 @@ function BedsRow({ beds }: { beds: BedSeat[] }) {
   return (
     <span className="beds5" role="img" aria-label={names.length ? `${t.schedule.whoBooked}: ${names.join(", ")}` : t.schedule.nobodyYet}>
       {beds.map((b, i) => (
-        <span key={i} className={`bed5 ${b ? "is-taken" : ""} ${b?.mine ? "is-mine" : ""}`}>
-          {/* A reformer from the side: frame on legs, carriage with headrest, footbar at the end */}
-          <svg viewBox="0 0 56 24" width="56" height="24" aria-hidden>
-            <path d="M3 18v4M53 18v4" className="bed5__line" />
-            <rect x="1.5" y="13" width="53" height="5" rx="2.5" className="bed5__frame" />
-            <rect x="9" y="7.5" width="22" height="5" rx="2" className="bed5__carriage" />
-            <path d="M31 9.5h4" className="bed5__line" />
-            <path d="M46 13V6.5h6V13" className="bed5__line" />
-          </svg>
+        <span key={i} className={`bed5 ${b ? "is-taken" : ""} ${b?.mine ? "is-mine" : ""}`} style={{ "--mini-delay": `${-i * 0.84}s` } as CSSProperties}>
+          {/* The little angled Reformer from the services list, its carriage gliding: light when free, filled when booked */}
+          <ReformerMini />
           <small>{b ? b.name || "·" : ""}</small>
         </span>
       ))}

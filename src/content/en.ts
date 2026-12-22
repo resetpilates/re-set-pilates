@@ -181,6 +181,7 @@ export const en = {
   services: {
     title: "Our services",
     sub: "Boutique Pilates, in small groups or one to one.",
+    bannerAlt: "The re:set studio: Reformer beds in a row, lit arches and white curtains",
     forWho: "Who it is for",
     format: "Format",
     duration: "Length",
@@ -620,10 +621,7 @@ export const en = {
     tiles: [
       "Reformers facing two arched, back-lit mirrors and sheer white curtains",
       "The view from the studio door",
-      "The equipment wall: rollers, rings, balls and boxes",
-      "The coffee corner under the RE:SET PILATES sign",
       "Reformers in a row with the coffee corner behind the arches",
-      "Sheer white curtains and soft track lighting over the Reformers",
     ],
     shots: [
       "Reformers in a row with the coffee corner behind the arches",

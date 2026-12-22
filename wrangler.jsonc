@@ -1,7 +1,8 @@
 // Cloudflare deployment settings. The site is a static single-page app built into ./dist.
-// Unknown paths (e.g. /he/schedule opened directly) fall back to index.html so the app's router handles them.
+// Unknown page paths (e.g. /he/schedule opened directly) get index.html from the Worker so the app's router handles them;
+// a missing file gets a 404.
 // worker/index.ts runs for /api/* (forms → Airtable relay), /go/* (short links for flyers and QR codes)
-// and the pages themselves (adds link-preview tags; files under /assets, /media, /icons are served directly).
+// and the pages themselves (adds link-preview tags; files under /app (built code), /assets, /media, /icons are served directly).
 // Secrets are not in this file: set AIRTABLE_TOKEN and TURNSTILE_SECRET in the dashboard (encrypted) or with `bunx wrangler secret put`.
 // STUDIO_PASSCODE (8+ characters) opens Orit's command center at /he/studio; META_ADS_TOKEN + META_AD_ACCOUNT are optional (ads numbers there).
 // GOOGLE_CLIENT_ID + GOOGLE_CLIENT_SECRET switch on the hub's Google connection (Gmail, Calendar, Drive): LAUNCH-CHECKLIST.md.
@@ -16,7 +17,9 @@
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
-    "not_found_handling": "single-page-application",
+    // An address with no file behind it goes to the Worker, which serves the app's page for page addresses and a
+    // plain 404 for files (an old build's stylesheet must never get the app's page back: the site would show unstyled).
+    "not_found_handling": "none",
     "run_worker_first": ["/api/*", "/go/*", "/r/*", "/", "/he", "/he/*", "/en", "/en/*"]
   },
   "routes": [

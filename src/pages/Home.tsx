@@ -116,7 +116,7 @@ export default function Home() {
   );
 
   return (
-    <div className="page page--bleed tone-dark">
+    <div className="page page--bleed tone-dark home">
       {/* Hero */}
       {/* First screen: one big studio photo with a cream card on it: the RE:SET logo (always the English mark), the welcome line,
           one headline and the two buttons. Upright screens get the tall photo, screens wider than they are tall the wide one.
@@ -202,7 +202,7 @@ export default function Home() {
 
 
       {/* In motion: real clips and photos of Orit, a swipeable row of upright reels (config/site.ts studioMedia.motion) */}
-      <section id="motion" className="section--tight motion">
+      <section id="motion" className="section--tight motion fill-ink">
         <div className="wrap">
           <Reveal className="stack gap-8 sec-title">
             <p className="eyebrow">{t.home.motion.eyebrow}</p>
@@ -250,7 +250,7 @@ export default function Home() {
 
       {/* First-timer path */}
       {(firstTimer || loc.hash === "#first-class") && (
-        <section id="first-class" className="section--tight">
+        <section id="first-class" className="section--tight fill-sage">
           <div className="wrap">
             <Reveal className="stack gap-8 sec-title">
               <p className="eyebrow">{t.home.newHereEyebrow}</p>
@@ -297,7 +297,7 @@ export default function Home() {
       </section>
 
       {/* Schedule */}
-      <section id="schedule" className="section">
+      <section id="schedule" className="section fill-blush">
         <div className="wrap split split--top">
           <Reveal>
             <h2 className="display d-lg sec-title">{t.home.upcoming}</h2>
@@ -439,7 +439,7 @@ export default function Home() {
       </section>
 
       {/* Questions */}
-      <section id="faq" className="section--tight">
+      <section id="faq" className="section--tight fill-sage">
         <div className="wrap split split--top">
           <Reveal>
             <h2 className="display d-lg sec-title">{t.faq.title}</h2>

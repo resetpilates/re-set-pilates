@@ -3420,13 +3420,300 @@ html[lang="he"] .svl__title { font-size: 26px; line-height: 1.15; }
 /* keyboard focus stays visible on the two dark panels that are not `.panel-ink` */
 .my-empty--ink .btn:focus-visible, .my-empty--ink a:focus-visible, .pricing-v2 .intro-offer .btn:focus-visible { outline-color: var(--hy-ivory); }
 
-/* ============ v5.11 · The "five beds" look on the Schedule page (owner, 22 Dec 2026) ============ */
-/* `.schedule-v2` on the Schedule page: each class is a hairline card with a serif time, the chosen day is filled dark like the
-   first of the first-class steps, and the "request a time" card is the ink panel. The home page's schedule keeps its rows. */
+
+/* ============ v5.11 · Services: one wide photo of the room across the top (owner, 22 Dec 2026) ============ */
+/* The photo carries the studio's name at its bottom edge; the crop keeps to the room above it. */
+.svl__banner { margin: 0; aspect-ratio: 16 / 9; max-height: 560px; width: 100%; overflow: hidden; background: var(--hy-blush-soft); }
+.svl__banner img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; }
+.svl__banner + .svl { padding-top: clamp(24px, 4vw, 48px); }
+@media (min-width: 900px) { .svl__banner { aspect-ratio: 21 / 8; } }
+
+/* v6.0 (22 Dec 2026) — the desktop redesign (owner: "go wide, shift everything center, keep everything uniform").
+   One layer for screens 1000px and wider; phones are untouched. The rules of the layer:
+   1. One container for every page: --max 1456px with 48px gutters. The narrow and phone-width wraps widen too.
+   2. Every section heading is centered, at one size, with the same space above and below every section.
+   3. The header carries the main pages as links, the logo sits in the middle, the actions on the far side.
+   4. Screens that were a phone column on a wide monitor (Schedule, Pricing, Profile, My classes, FAQ) get real columns. */
+.hdr__links { display: none; }
+@media (min-width: 1000px) {
+  :root { --max: 1456px; --gutter: 48px; --t-title: clamp(46px, 4vw, 58px); --dsk-gap: 24px; --dsk-sec: clamp(72px, 7vw, 104px); }
+  html[lang="en"] { --t-title: clamp(44px, 3.8vw, 54px); }
+  /* Reading and form pages keep a comfortable measure; the browsing screens take the wide column */
+  .wrap--narrow { max-width: 1016px; }
+  .wrap--app { max-width: 856px; }
+  .wrap--narrow:has(.pricing-v2), .wrap--app:has(.days), .wrap--app.profile-v2, .wrap--app:has(.my-empty), .wrap--app:has(.slot2) { max-width: 1176px; }
+
+  /* Header: links · logo · actions */
+  .hdr .hdr__in { display: grid; grid-template-columns: 1fr auto 1fr; gap: 24px; padding-inline: var(--gutter); }
+  .hdr .hdr__start { display: none; }
+  .hdr .hdr__links { display: flex; align-items: center; gap: clamp(16px, 2vw, 30px); justify-self: start; grid-column: 1; grid-row: 1; }
+  .hdr__links a { position: relative; padding-block: 10px; font-size: 14.5px; font-weight: 500; color: var(--hy-ink, var(--charcoal)); text-decoration: none; white-space: nowrap; opacity: 0.78; transition: opacity var(--t-fast); }
+  .hdr__links a::after { content: ""; position: absolute; inset: auto 0 4px 0; height: 1.5px; background: currentColor; transform: scaleX(0); transition: transform var(--t-ui) var(--ease-out); }
+  .hdr__links a:hover, .hdr__links a.active { opacity: 1; }
+  .hdr__links a.active::after { transform: scaleX(1); }
+  html[lang="he"] .hdr__links a { font-size: 15.5px; }
+  .hdr .hdr__brand, .hdr.hdr--pushed .hdr__brand { display: inline-flex; grid-column: 2; grid-row: 1; justify-self: center; margin: 0; }
+  .hdr .hdr__end { grid-column: 3; grid-row: 1; justify-self: end; margin: 0; gap: 10px; }
+
+  /* Section rhythm and headings */
+  main .section, main .section--tight { padding-block: var(--dsk-sec); }
+  main .sec-title, main .sec-title > * { text-align: center; align-items: center; }
+  main .sec-title { margin-bottom: 40px; }
+  main .sec-title .small, main .sec-title .lede { font-size: 17px; max-width: 60ch; margin-inline: auto; }
+  main .lede { font-size: 18px; }
+  main section > .wrap > .reveal:first-child > h2.display, main section > .wrap > .reveal:first-child > h2.display > span { text-align: center; }
+
+  /* Inner page heads */
+  .phead .lede { max-width: 56ch; }
+
+  /* ---------- Home ---------- */
+  /* First screen: photo · welcome · film, mirrored around the logo */
+  .home .home-hero--reel { padding: 0; }
+  .home .home-hero--reel .home-hero__frame {
+    max-width: none; width: 100%; border-radius: 0; aspect-ratio: auto; container-type: normal;
+    height: calc(100svh - var(--hdr) - var(--promo-h, 0px) - var(--safe-t)); min-height: 560px; max-height: 820px;
+    display: grid; grid-template-columns: 1fr minmax(360px, 460px) 1fr; align-items: center; gap: clamp(24px, 4vw, 72px);
+    padding-inline: var(--gutter); background: linear-gradient(180deg, var(--hy-ivory) 0%, var(--hy-blush-soft) 100%);
+  }
+  [dir="rtl"] .home .home-hero--reel .home-hero__frame { background: linear-gradient(180deg, var(--hy-ivory) 0%, var(--hy-blush-soft) 100%); }
+  .home .home-hero--reel .home-hero__media { display: contents; }
+  .home .home-hero--reel .home-hero__side, .home .home-hero--reel .home-hero__reel {
+    display: block; position: relative; inset: auto; grid-row: 1; height: min(78%, 620px); width: auto; aspect-ratio: 9 / 16; max-width: 100%;
+    margin: 0; align-self: center; object-fit: cover; flex-shrink: 0;
+    border-radius: 28px; box-shadow: 0 30px 60px -30px rgba(63, 55, 51, 0.45);
+  }
+  .home .home-hero--reel .home-hero__side { grid-column: 1; justify-self: end; object-position: 62% 30%; }
+  .home .home-hero--reel .home-hero__reel { grid-column: 3; justify-self: start; }
+  .home .home-hero--reel .home-hero__over {
+    position: relative; inset: auto; grid-column: 2; grid-row: 1; width: 100%; max-width: none; height: auto; padding: 0; margin: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+  }
+  .home .home-hero__over > *, .home .home-hero__title--welcome { text-align: center; align-items: center; justify-content: center; margin-inline: auto; }
+  .home .home-hero__cta { width: min(100%, 340px); }
+
+  /* The space */
+  .home .mosaic__grid { gap: var(--dsk-gap); }
+
+  /* In motion: four reels on one line */
+  .motion__rail { padding-inline: var(--gutter); gap: var(--dsk-gap); }
+  .motion__reel:nth-child(even) { margin-block-start: 0; }
+
+  /* Dark facts panel, Meet the Reformer, Find us: same panel, centered words */
+  main .wrap.block { width: calc(100% - var(--gutter) * 2); max-width: calc(var(--max) - var(--gutter) * 2); padding: clamp(48px, 5vw, 72px); }
+  .home .block--stats h2, .home #visit h2 { text-align: center; }
+  .home .block--stats .facts3 > * { text-align: center; align-items: center; }
+  .home .block--stats .facts3 .small { text-align: center; }
+  .home #visit .facts3 > * { align-items: center; text-align: center; }
+  .home #visit .facts3 > * > * { text-align: center; align-self: center !important; }
+
+  /* First class */
+  .home .steps--path { gap: var(--dsk-gap); }
+  .home #first-class .wrap-row { justify-content: center; margin-top: 36px; }
+
+  /* Our classes: the switch in the middle, photo and list side by side across the page */
+  #classes .wrap > div.ways:last-child { display: grid; grid-template-columns: 1fr; gap: 28px; justify-items: center; }
+  #classes .ways .seg-wrap { display: flex; justify-content: center; width: 100%; }
+  #classes .ways__also { display: none; }
+  #classes .ways__panel { width: 100%; grid-template-columns: 1.25fr 1fr; gap: clamp(32px, 4vw, 64px); align-items: center; }
+  #classes .ways__photo { aspect-ratio: 16 / 10; border-radius: 28px; }
+  #classes .ways__list { gap: 10px; }
+  #classes .ways__row { padding: 18px 20px; }
+  #classes .ways__name { font-size: 18px; }
+  #classes .ways__meta { font-size: 14px; }
+
+  /* Upcoming classes: heading on top, the week in the middle, classes two across */
+  .home #schedule .split, .home #faq .split { grid-template-columns: 1fr; gap: 40px; }
+  .home #schedule .split > :first-child, .home #faq .split > :first-child { display: grid; justify-items: center; gap: 10px; }
+  .home #schedule .split > :first-child > *, .home #faq .split > :first-child > *,
+  .home #pricing .wrap > .reveal:first-child > *, .home #team h2, .home .band--sketch .wrap > *, .home .band--sketch h2 { text-align: center; margin-inline: auto; }
+  .home #schedule h2.sec-title, .home #faq h2.sec-title, .home #pricing h2.sec-title { margin-bottom: 0; }
+  .home #pricing .wrap > .reveal:first-child { display: grid; justify-items: center; gap: 10px; margin-bottom: 40px; }
+  .home #pricing .wrap > .link { display: flex; width: max-content; margin-inline: auto; }
+
+  /* The week strip and the class list, wherever the board is shown (Home and the Schedule page) */
+  .days { max-width: 760px; width: 100%; margin-inline: auto; justify-content: space-between; }
+  .days .day { flex: 1 1 0; }
+  .stack.list-in:has(> .slot2) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--dsk-gap); }
+  .stack.list-in > .slot2 { border: 1px solid var(--line); border-radius: 24px; padding: 26px 28px; background: var(--hy-white, #fff); }
+  .stack.list-in > .slot2:only-child { grid-column: 1 / -1; max-width: 760px; width: 100%; justify-self: center; }
+
+  /* Team */
+  .home #team .grid-3 { grid-template-columns: repeat(2, minmax(0, 420px)); justify-content: center; gap: clamp(32px, 5vw, 72px); }
+
+  /* FAQ */
+  .home #faq .split > :last-child { width: 100%; max-width: 920px; margin-inline: auto; }
+
+  .home #faq .split > :last-child > .link { display: flex; width: max-content; margin-inline: auto; }
+
+  /* Closing band */
+  .home .band--sketch .wrap { align-items: center; }
+  .home .band--sketch .sketch--band { inset-inline: 0; margin-inline: auto; opacity: 0.1; }
+
+  /* ---------- Inner pages ---------- */
+  /* Schedule */
+  .wrap--app.pbody > .stack { gap: 32px; }
+
+  /* Pricing: offer on top, then the plans three across */
+  .pricing-v2 .seg-wrap { display: flex; justify-content: center; }
+  .pricing-v2 .plan-photo { display: none; }
+  .pricing-v2 > .stack > .row { justify-content: center; }
+  .pricing-v2 .stack.list-in { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--dsk-gap); }
+  .pricing-v2 > .row { justify-content: center; }
+  .pricing-v2 > .stack > .tiny { text-align: center; max-width: 80ch; margin-inline: auto; }
+
+  /* FAQ page */
+  .page > .wrap--narrow.pbody > .screen > .acc, .page > .wrap--narrow.pbody > .screen > .faq-more { width: 100%; max-width: 920px; margin-inline: auto; }
+
+  /* Profile: who you are on one side, the settings list on the other */
+  .profile-v2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: clamp(32px, 4vw, 64px); align-items: start; }
+  .profile-v2 > * { grid-column: 1; }
+  .profile-v2 > .card.rows { grid-column: 2; grid-row: 1 / span 6; }
+  .profile-v2 > .tiny.center { grid-column: 1 / -1; }
+
+  /* My classes: nothing booked */
+  .my-empty--ink { max-width: 820px; width: 100%; margin-inline: auto; }
+  .wrap--app.pbody > .tiny { text-align: center; }
+
+  /* Services */
+  .svl .svl__head { justify-items: center; text-align: center; }
+  .svl .svl__head > * { text-align: center; }
+  .svl .svl__head .lede { max-width: 48ch; }
+  .svl .svl__cta { justify-content: center; }
+
+  /* Footer */
+  .footer .wrap { max-width: var(--max); }
+}
+
+/* ============ v5.12 · The crisp look (owner, 22 Dec 2026: "clean, crisp, vivid", option B of the previews) ============
+   Same palette, set harder: a deeper ink, heavy tight sans headings (Inter Tight; heavy Heebo in Hebrew), full-pill solid
+   buttons, the label above a heading as a slanted blush tag, and full-width filled bands on Home
+   (.fill-ink / .fill-sage / .fill-blush on a section). The home first screen ("Welcome to" + logo) is untouched. */
+:root, .page, .hdr, .footer { --ink: #2b2421; --hy-ink: #2b2421; }
+body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+.page .lede { color: inherit; }
+
+html[lang] main .page .display, html[lang] main .page h3, html[lang] main .page .phead__title {
+  font-family: "Inter Tight", "Heebo", system-ui, sans-serif; font-weight: 800; font-style: normal; letter-spacing: -0.02em; line-height: 1.04;
+}
+html[lang] main .page .display i, html[lang] main .page .display em { font-style: normal; }
+html[lang] main .page h1.display, html[lang] main .page .phead__title, html[lang] main .page .d-xl, html[lang] main .page .d-lg {
+  font-size: clamp(40px, 11vw, 72px); line-height: 1.02; text-transform: uppercase; text-wrap: balance;
+}
+html[lang="he"] main .page .display, html[lang="he"] main .page h3, html[lang="he"] main .page .phead__title { letter-spacing: -0.01em; line-height: 1.1; }
+html[lang="he"] main .page h1.display, html[lang="he"] main .page .phead__title, html[lang="he"] main .page .d-xl, html[lang="he"] main .page .d-lg { line-height: 1.08; }
+
+.page .btn { border-radius: 999px; font-weight: 800; font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase; min-height: 52px; padding-inline: 26px; }
+html[lang="he"] main .page .btn { letter-spacing: 0.02em; font-size: 15px; }
+.page .btn--sand, .page .btn--dark { box-shadow: 0 10px 24px -10px rgba(43, 36, 33, 0.55); }
+.page .btn--ghost { border: 1.5px solid currentColor; }
+
+/* The label above a heading: a slanted blush tag */
+.page .eyebrow:has(+ h1), .page .eyebrow:has(+ h2), .page .eyebrow:has(+ .display) {
+  display: block; width: fit-content; background: var(--hy-blush); color: var(--hy-ink); padding: 7px 14px; transform: skewX(-10deg);
+  font-weight: 800; letter-spacing: 0.12em; margin-bottom: 14px;
+}
+html[lang="he"] main .page .eyebrow:has(+ h1), html[lang="he"] main .page .eyebrow:has(+ h2), html[lang="he"] main .page .eyebrow:has(+ .display) { transform: skewX(10deg); letter-spacing: 0.02em; }
+
+/* over a photo the label stays plain */
+.page .phero .eyebrow, .page .media .eyebrow { display: inline; background: none; padding: 0; transform: none; color: inherit; }
+
+/* Filled bands */
+.page > section.fill-ink, .page > section.fill-sage, .page > section.fill-blush { padding-block: 56px; }
+.page > section.fill-sage { background: var(--hy-sage-soft); }
+.page > section.fill-blush { background: var(--hy-blush-soft); }
+/* ink, with a quiet line of the studio's two arches along the bottom */
+.page > section.fill-ink {
+  color: var(--hy-card); padding-bottom: 150px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='150' fill='none' stroke='%23cdbab6' stroke-opacity='.2' stroke-width='1.4'%3E%3Cpath d='M20 150V70a40 40 0 0 1 80 0v80'/%3E%3Cpath d='M34 150V72a26 26 0 0 1 52 0v78'/%3E%3C/svg%3E") 50% 100% / 120px 150px repeat-x, var(--hy-ink);
+}
+.page > section.fill-ink h2, .page > section.fill-ink .lede, .page > section.fill-ink .sec-title > :not(.eyebrow) { color: var(--hy-card); }
+.page > section.fill-ink .tiny { color: rgba(251, 249, 246, 0.72); }
+/* a little blush and sage light on the plain ivory of Home */
+.page--bleed.tone-dark { background:
+  radial-gradient(60% 420px at 100% 900px, rgba(205, 186, 182, 0.55), transparent 70%),
+  radial-gradient(70% 520px at 0% 3300px, rgba(171, 177, 160, 0.38), transparent 70%),
+  radial-gradient(70% 520px at 100% 8200px, rgba(205, 186, 182, 0.5), transparent 70%),
+  var(--hy-ivory); }
+
+/* ===== v6.1 · Personal tab film (22 Dec 2026) =====
+   Owner: the real clip of a session on the Reformers replaces the rendered photo in "Our classes" > Personal. The clip is
+   upright (576x1024), so its frame is upright too (4:5, trimming only ceiling and floor) and never wider than the clip can
+   fill sharply; nothing is stretched. The chip sits above the film; the pause button keeps its own corner. */
+.ways__photo--film { aspect-ratio: 4 / 5; width: 100%; max-width: 460px; margin-inline: auto; }
+.ways__photo--film .loopv { position: absolute; inset: 0; }
+.ways__photo--film figcaption { z-index: 2; }
+@media (min-width: 720px) { .ways__photo--film { aspect-ratio: 4 / 5; } }
+@media (min-width: 1000px) { #classes .ways__photo--film { aspect-ratio: 4 / 5; max-width: 500px; } }
+
+/* ───────── v6.2 · A little moving Reformer over each service number (owner, 22 Dec 2026) ─────────
+   The services list: `ReformerMini` (art.tsx) sits where the number was, the number under it. Same line-and-fill
+   drawing as the schedule's little reformers, seen at an angle; the carriage pushes out, the springs stretch,
+   it comes home, each row a beat after the last. Mirrored in Hebrew, still under reduced motion. */
+.svl .svl__row { grid-template-columns: 62px minmax(0, 1fr); column-gap: 12px; }
+.svl .svl__n { display: grid; justify-items: center; align-content: start; gap: 4px; padding-top: 2px; font-size: 17px; line-height: 1; letter-spacing: 0.04em; }
+.mini { display: block; width: 100%; height: auto; overflow: visible; color: #5b504a; }
+html[dir="rtl"] .mini { transform: scaleX(-1); }
+.mini__ln { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.mini__ln--thin { stroke-width: 1; opacity: 0.75; }
+.mini__ln--bar { stroke-width: 2.1; }
+.mini__shadow { fill: rgba(43, 36, 33, 0.08); }
+.mini__top { fill: var(--hy-blush); stroke: currentColor; stroke-width: 1.3; stroke-linejoin: round; }
+.mini__side { fill: #b29d98; stroke: currentColor; stroke-width: 1.3; stroke-linejoin: round; }
+.mini__pad { fill: var(--hy-card); stroke: currentColor; stroke-width: 1.1; stroke-linejoin: round; }
+.mini__springs { fill: none; stroke: currentColor; stroke-width: 1; stroke-linejoin: round; vector-effect: non-scaling-stroke; transform-origin: 0 0; transform: scaleX(0.25); }
+.mini__car { animation: mini-glide 4.2s cubic-bezier(0.5, 0, 0.3, 1) var(--mini-delay, 0s) infinite; }
+.mini__springs { animation: mini-stretch 4.2s cubic-bezier(0.5, 0, 0.3, 1) var(--mini-delay, 0s) infinite; }
+@keyframes mini-glide { 0%, 12%, 88%, 100% { transform: translate(0, 0); } 46%, 58% { transform: translate(10.8px, -3.84px); } }
+@keyframes mini-stretch { 0%, 12%, 88%, 100% { transform: scaleX(0.25); } 46%, 58% { transform: scaleX(1); } }
+/* a class that is not running yet: the Reformer rests, faded */
+.svl__row--soon .mini { opacity: 0.5; }
+.svl__row--soon .mini__car, .svl__row--soon .mini__springs { animation: none; }
+@media (prefers-reduced-motion: reduce) { .mini__car, .mini__springs { animation: none; } }
+
+/* ============================================================================================================
+   v6.3 · One number style, one logo (owner, 22 Dec 2026)
+   Every figure on the public site and the app screens is the heading sans (Inter Tight 800, lining and tabular),
+   no serif numbers any more: services list, price list, My progress, the numbered steps on Home.
+   The re:set logo appears in the header only: Profile's greeting and the My progress card carry none.
+   ============================================================================================================ */
+.price, .price small, .pricing-v2 .price,
+.svc__price b, .svc__price .svc__from b, .svl__n, .svl .svl__n,
+.pgcard__stat b, .profile-v2 .pgcard__stat b,
+.step__n, .steps--path > .step .step__n {
+  font-family: "Inter Tight", "Heebo", system-ui, sans-serif; font-weight: 800; font-style: normal; letter-spacing: -0.02em;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.svl .svl__n { letter-spacing: 0; }
+.profile-v2 .pgcard__stat b i { font-weight: 800; }
+/* My progress: heading like every other heading, set at the start; three even tiles */
+.pgcard__head { justify-content: flex-start; padding-inline: 0 28px; }
+.pgcard .nextstep__title, html[lang="he"] .pgcard .nextstep__title { font-family: "Inter Tight", "Heebo", system-ui, sans-serif; font-style: normal; font-weight: 800; text-align: start; }
+.profile-v2 .pgcard__stat, .profile-v2 .pgcard__stat:nth-child(2) { background: #fff; }
+/* a signed-in member without a photo: their initial, not the logo */
+.avatar--initial { width: 64px; height: 64px; border-radius: 50%; background: #fff; border: 1px solid rgba(43, 36, 33, 0.16); color: #2b2421; font: 800 22px/1 "Inter Tight", "Heebo", system-ui, sans-serif; letter-spacing: 0; text-transform: uppercase; }
+
+/* ───────── v6.4 · The schedule's five reformers are the moving one (owner, 22 Dec 2026) ─────────
+   Each class card's row of five now draws `ReformerMini` (v6.2) in place of the flat side view; the layout, sizes
+   and names under them are unchanged. Free = light lines; booked = full ink with a filled carriage; mine = clay.
+   The five glide one after another (`--mini-delay` per bed). */
+.bed5 .mini { color: #a59d97; } /* the free bed's light line as a solid colour, so crossing lines do not show through */
+.bed5.is-taken .mini { color: inherit; }
+.bed5 .mini__top { fill: #e4ddd8; }
+.bed5 .mini__side { fill: #cfc7c2; }
+.bed5 .mini__shadow { fill: rgba(43, 36, 33, 0.05); }
+.bed5.is-taken .mini__top { fill: color-mix(in srgb, currentColor 72%, #fff); }
+.bed5.is-taken .mini__side { fill: currentColor; }
+.bed5.is-taken .mini__ln { stroke-width: 1.9; }
+.bed5.is-taken .mini__ln--bar { stroke-width: 2.6; }
+
+/* ============ v6.5 · The "five beds" look on the Schedule page (owner, 22 Dec 2026) ============ */
+/* `.schedule-v2` on the Schedule page: each class is a hairline card with a big time in the heading sans (no serif
+   figures, v6.3), the chosen day is filled dark like the first of the first-class steps, and the "request a time"
+   card is the ink panel. The home page's schedule keeps its rows. */
 .schedule-v2 .day[aria-selected="true"] { background: var(--hy-ink); border-color: var(--hy-ink); color: rgba(246, 242, 238, 0.82); box-shadow: 0 8px 18px rgba(63, 55, 51, 0.24); }
 .schedule-v2 .day[aria-selected="true"] b { color: var(--hy-ivory); }
 .schedule-v2 .list-in { gap: 14px; }
 .schedule-v2 .slot2 { padding: 18px 18px 16px; border: 1px solid rgba(63, 55, 51, 0.16); border-radius: 24px; background: #fffdfb; box-shadow: 0 14px 30px rgba(63, 55, 51, 0.1); }
-.schedule-v2 .slot2__time { font-family: "Cormorant Garamond", "Frank Ruhl Libre", Georgia, serif; font-size: 34px; font-weight: 600; line-height: 1; letter-spacing: 0; font-variant-numeric: lining-nums; }
+.schedule-v2 .slot2__time { font-family: "Inter Tight", "Heebo", system-ui, sans-serif; font-size: 28px; font-weight: 800; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: lining-nums tabular-nums; }
 .schedule-v2 .card--dashed { border: 1px solid rgba(63, 55, 51, 0.16); border-radius: 24px; background: #fffdfb; box-shadow: 0 14px 30px rgba(63, 55, 51, 0.1); }
 @media (hover: hover) and (pointer: fine) { .schedule-v2 .slot2:hover { border-color: rgba(63, 55, 51, 0.5); } }

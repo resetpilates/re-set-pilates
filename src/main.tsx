@@ -18,6 +18,8 @@ captureAttribution();
 addEventListener("load", () => void flushOutbox());
 addEventListener("online", () => void flushOutbox());
 
+// A page whose build files are gone reloads itself: public/recover.js (loaded before this file, so it works even when this one is missing).
+
 if ("serviceWorker" in navigator && import.meta.env.PROD) {
   addEventListener("load", () => navigator.serviceWorker.register("/sw.js"));
 }

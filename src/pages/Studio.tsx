@@ -519,6 +519,187 @@ interface ScreenProps {
   connect: () => void;
 }
 
+// ---------- the numbers at a glance (Today's cards, the wide-screen overview, Money's tiles) ----------
+
+const first = (name: string) => name.trim().split(/\s+/)[0] ?? "";
+const monthOf = (iso: string) => (iso ? dayKey(iso).slice(0, 7) : "");
+const paidDay = (p: StPayment) => dayKey(p.paidOn || p.created || new Date());
+const isCard = (p: StPlan) => p.type === "Pass";
+/** Plans that need Orit soon: monthly plans renewing within 7 days, punch cards with 2 classes or fewer. */
+function endingSoon(d: StudioData) {
+  const active = d.plans.filter((p) => p.status === "Active");
+  const plans = active.filter((p) => !isCard(p) && p.renews && daysBetween(d.today, p.renews) >= 0 && daysBetween(d.today, p.renews) <= 7);
+  const cards = active.filter((p) => isCard(p) && p.sessionsLeft != null && p.sessionsLeft <= 2);
+  return { plans, cards };
+}
+
+/** A WhatsApp button that opens a chat with the message written, for Orit to read and send herself. */
+function Remind({ c, phone, text }: { c: StudioCopy; phone: string; text: string }) {
+  if (!phone) return null;
+  return (
+    <a className="st-remind" href={`https://wa.me/${waDigits(phone)}?text=${encodeURIComponent(text)}`} target="_blank" rel="noreferrer">
+      {c.dash.remind}
+    </a>
+  );
+}
+
+type Kpi = { n: string; label: string; sub: string; tone: "ok" | "alert" | "plain"; to: string | (() => void); wide?: boolean };
+function Kpis({ items }: { items: Kpi[] }) {
+  return (
+    <div className="st-kpis">
+      {items.map((k) => {
+        const cls = `st-kpi st-kpi--${k.tone}${k.wide ? " st-kpi--wide" : ""}`;
+        const inner = (
+          <>
+            <span>{k.label}</span>
+            <Num v={k.n} />
+            <small>{k.sub}</small>
+          </>
+        );
+        return typeof k.to === "string" ? (
+          <a key={k.label} href={k.to} className={cls}>
+            {inner}
+          </a>
+        ) : (
+          <button key={k.label} type="button" className={cls} onClick={k.to}>
+            {inner}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/** Money in this month against last month, in words. */
+function versus(c: StudioCopy, d: StudioData) {
+  const [last, now] = d.months.slice(-2).map((m) => m.total);
+  const diff = (now ?? 0) - (last ?? 0);
+  return diff === 0 ? c.dash.same : diff > 0 ? c.dash.up(money(diff)) : c.dash.down(money(-diff));
+}
+
+function Line({ points, label }: { points: number[]; label: string }) {
+  const max = Math.max(1, ...points);
+  const xy = points.map((v, i) => `${(i / Math.max(1, points.length - 1)) * 600} ${150 - (v / max) * 130 - 6}`);
+  return (
+    <svg className="st-line" viewBox="0 0 600 150" preserveAspectRatio="none" role="img" aria-label={label}>
+      <path d={`M0 150 L${xy.join(" L")} L600 150Z`} className="st-line__fill" />
+      <path d={`M${xy.join(" L")}`} className="st-line__stroke" vectorEffect="non-scaling-stroke" />
+    </svg>
+  );
+}
+
+/** Six months, oldest first: "Jul" … "Dec". */
+function monthNames(c: StudioCopy, keys: string[]) {
+  return keys.map((k) => c.common.months[Number(k.slice(5, 7)) - 1]);
+}
+
+function Overview({ c, d }: { c: StudioCopy; d: StudioData }) {
+  const [tab, setTab] = useState<"all" | "monthly" | "pass">("all");
+  const keys = d.months.map((m) => m.month);
+  const names = monthNames(c, keys);
+  const counted = d.members.filter((m) => m.status && m.status !== "Lead");
+  const before = counted.filter((m) => monthOf(m.added) < keys[0]).length;
+  const series =
+    tab === "all"
+      ? keys.map((k) => before + counted.filter((m) => monthOf(m.added) && monthOf(m.added) <= k && monthOf(m.added) >= keys[0]).length)
+      : keys.map((k) => d.plans.filter((p) => p.status !== "" && p.start.slice(0, 7) === k && (tab === "pass") === isCard(p)).length);
+  const month = d.today.slice(0, 7);
+  const leads = d.leads.filter((l) => monthOf(l.received) === month);
+  const steps: [string, number][] = [
+    [c.dash.funnel.new, leads.length],
+    [c.dash.funnel.answered, leads.filter((l) => l.status !== "New").length],
+    [c.dash.funnel.trial, leads.filter((l) => l.status === "Booked first class" || l.status === "Converted").length],
+    [c.dash.funnel.joined, leads.filter((l) => l.status === "Converted").length],
+  ];
+  const sources = Object.entries(leads.reduce<Record<string, number>>((o, l) => ((o[l.heard || l.channel || "—"] = (o[l.heard || l.channel || "—"] ?? 0) + 1), o), {})).sort((a, b) => b[1] - a[1]).slice(0, 4);
+  const top = Math.max(1, ...d.months.map((m) => m.total));
+  return (
+    <section className="st-sec st-over" aria-label={c.dash.overview}>
+      <h2 className="st-h2">{c.dash.overview}</h2>
+      <div className="st-over__grid">
+        <div className="st-card st-panel st-panel--wide">
+          <h3>{c.dash.members}</h3>
+          <Chips value={tab} onPick={setTab} options={[["all", c.dash.memberTabs.all], ["monthly", c.dash.memberTabs.monthly], ["pass", c.dash.memberTabs.pass]]} />
+          {series.some(Boolean) ? (
+            <Line points={series} label={`${c.dash.members}: ${names.map((n, i) => `${n} ${series[i]}`).join(", ")}`} />
+          ) : (
+            <p className="st-muted st-nochart">{c.dash.noChart}</p>
+          )}
+          <div className="st-axis">
+            {names.map((n, i) => (
+              <span key={keys[i]}>
+                {n} <b>{series[i]}</b>
+              </span>
+            ))}
+          </div>
+        </div>
+        <div className="st-card st-panel">
+          <h3>{c.dash.leads}</h3>
+          <div className="st-funnel">
+            {steps.map(([label, n]) => (
+              <div key={label}>
+                <span>{label}</span>
+                <i style={{ width: `${steps[0][1] ? Math.max(4, (n / steps[0][1]) * 100) : 0}%` }} />
+                <b>{n}</b>
+              </div>
+            ))}
+          </div>
+          {sources.length > 0 && <p className="st-muted st-small">{`${c.dash.from}: ${sources.map(([s, n]) => `${val(c, s)} ${n}`).join(" · ")}`}</p>}
+        </div>
+        <div className="st-card st-panel">
+          <h3>{c.dash.moneyByMonth}</h3>
+          {d.months.every((m) => !m.total) && <p className="st-muted st-nochart st-nochart--sm">{c.dash.noMoney}</p>}
+          <div className="st-bars">
+            {d.months.map((m, i) => (
+              <div key={m.month} title={money(m.total)}>
+                <small>{m.total ? money(m.total) : ""}</small>
+                <i style={{ height: `${Math.max(2, (m.total / top) * 100)}%` }} className={i === d.months.length - 1 ? "is-now" : ""} />
+                <span>{names[i]}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/** One box that finds a member or a lead by name, phone or email (wide screens, in the top bar). */
+function Search({ c, d, who, go }: { c: StudioCopy; d: StudioData; who: (id: string) => string; go: (t: TabId) => void }) {
+  const [q, setQ] = useState("");
+  const t = q.trim().toLowerCase();
+  const digits = t.replace(/\D/g, "");
+  const hit = (name: string, phone: string, email: string) => t.length > 1 && (name.toLowerCase().includes(t) || email.toLowerCase().includes(t) || (digits.length > 2 && phone.replace(/\D/g, "").includes(digits)));
+  const people = t.length > 1 ? d.members.filter((m) => hit(m.name, m.phone, m.email)).slice(0, 6) : [];
+  const leads = t.length > 1 ? d.leads.filter((l) => hit(l.name, l.phone, l.email)).slice(0, 4) : [];
+  return (
+    <div className="st-find">
+      <input type="search" id="st-find" value={q} onChange={(e) => setQ(e.target.value)} placeholder={c.dash.search} aria-label={c.dash.search} />
+      {t.length > 1 && (
+        <ul className="st-card st-find__list">
+          {people.map((m) => (
+            <li key={m.id}>
+              <Link to={who(m.id)} onClick={() => setQ("")}>
+                <b>{m.name || m.phone}</b>
+                <small>{c.dash.member}</small>
+              </Link>
+            </li>
+          ))}
+          {leads.map((l) => (
+            <li key={l.id}>
+              <button type="button" onClick={() => (setQ(""), go("leads"))}>
+                <b>{l.name || l.phone}</b>
+                <small>{c.dash.lead}</small>
+              </button>
+            </li>
+          ))}
+          {people.length + leads.length === 0 && <li className="st-muted st-find__none">{c.dash.noMatch}</li>}
+        </ul>
+      )}
+    </div>
+  );
+}
+
 function Today({ c, f, d, go, act, air, who, g, mail, connect }: ScreenProps) {
   const [open, setOpen] = useState<string | null>(null);
   const hour = Number(new Intl.DateTimeFormat("en-GB", { timeZone: TZ, hour: "2-digit", hour12: false }).format(new Date()));
@@ -526,7 +707,19 @@ function Today({ c, f, d, go, act, air, who, g, mail, connect }: ScreenProps) {
   const newLeads = d.leads.filter((l) => l.status === "New").length;
   const waiting = d.waitlist.filter((w) => !w.contacted).length;
   const active = d.plans.filter((p) => p.status === "Active");
-  const ending = active.filter((p) => p.renews && daysBetween(d.today, p.renews) >= 0 && daysBetween(d.today, p.renews) <= 7);
+  const soon = endingSoon(d);
+  const ending = [...soon.plans, ...soon.cards];
+  const phoneOf = useMemo(() => new Map(d.members.map((m) => [m.id, m])), [d.members]);
+  const places = todays.reduce((n, x) => n + (x.capacity ?? 0), 0);
+  const coming = todays.reduce((n, x) => n + x.bookings.filter((b) => b.status !== "No-show").length, 0);
+  const owed = d.pending.reduce((n, p) => n + p.amount, 0);
+  const kpis: Kpi[] = [
+    { n: money(d.months.at(-1)?.total ?? 0), label: c.dash.moneyIn, sub: versus(c, d), tone: "ok", to: () => go("money") },
+    { n: money(owed), label: c.dash.unpaid, sub: d.pending.length ? c.dash.people(new Set(d.pending.map((p) => p.memberId || p.id)).size) : c.dash.nothing, tone: d.pending.length ? "alert" : "plain", to: "#st-unpaid" },
+    { n: String(coming), label: c.dash.coming, sub: places ? c.dash.ofPlaces(places) : c.today.noClasses, tone: "plain", to: "#st-today" },
+    { n: String(d.noShows.length), label: c.dash.noShows, sub: d.noShows.length ? c.dash.people(new Set(d.noShows.map((x) => x.memberId || x.id)).size) : c.dash.nothing, tone: d.noShows.length ? "alert" : "plain", to: "#st-noshow" },
+    { n: String(ending.length), label: c.dash.ending, sub: ending.length ? c.dash.endingSub(soon.plans.length, soon.cards.length) : c.dash.nothing, tone: ending.length ? "alert" : "plain", to: "#st-renewals", wide: true },
+  ];
   const needs: [number, string, (() => void) | string][] = [
     [newLeads, c.today.newLeads, () => go("leads")],
     [g?.inbox.length ?? 0, c.google.mailNeed, "#st-mail"],
@@ -558,6 +751,8 @@ function Today({ c, f, d, go, act, air, who, g, mail, connect }: ScreenProps) {
         <p className="st-eyebrow">{`${c.common.dows[new Date(`${d.today}T12:00:00Z`).getUTCDay()]}, ${f.date(d.today)}`}</p>
         <h1 className="st-h1">{hour < 12 ? c.today.morning : hour < 17 ? c.today.afternoon : c.today.evening}</h1>
       </header>
+
+      <Kpis items={kpis} />
 
       <section className="st-sec">
         <h2 className="st-h2">{c.today.needs}</h2>
@@ -591,7 +786,9 @@ function Today({ c, f, d, go, act, air, who, g, mail, connect }: ScreenProps) {
         </section>
       )}
 
-      <section className="st-sec">
+      <Overview c={c} d={d} />
+
+      <section className="st-sec" id="st-today">
         <h2 className="st-h2">{c.today.classes}</h2>
         {todays.length === 0 ? <Empty>{c.today.noClasses}</Empty> : todays.map((x) => <ClassCard key={x.id} c={c} f={f} cls={x} open={open === x.id} onToggle={() => setOpen(open === x.id ? null : x.id)} onMark={mark} who={who} />)}
       </section>
@@ -615,21 +812,69 @@ function Today({ c, f, d, go, act, air, who, g, mail, connect }: ScreenProps) {
         </div>
       </section>
 
+      {d.pending.length > 0 && (
+        <section className="st-sec" id="st-unpaid">
+          <h2 className="st-h2">{c.dash.unpaid}</h2>
+          <p className="st-muted st-sec__note">{c.dash.unpaidHelp}</p>
+          <ul className="st-card st-rows st-rows--act">
+            {d.pending.map((p) => {
+              const m = phoneOf.get(p.memberId);
+              return (
+                <li key={p.id}>
+                  <Link to={p.memberId ? who(p.memberId) : "#"}>
+                    <span>
+                      <b>{p.member || <Parts text={p.name.replace(p.no, "")} />}</b>
+                      <small>{[val(c, p.what), f.date(paidDay(p))].filter(Boolean).join(" · ")}</small>
+                    </span>
+                    <strong>{money(p.amount)}</strong>
+                  </Link>
+                  <Remind c={c} phone={m?.phone ?? ""} text={c.dash.msgPay(first(p.member || m?.name || ""))} />
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
+
       {ending.length > 0 && (
         <section className="st-sec" id="st-renewals">
           <h2 className="st-h2">{c.today.renewalsTitle}</h2>
-          <ul className="st-card st-rows">
-            {ending.map((p) => (
-              <li key={p.id}>
-                <Link to={p.memberId ? who(p.memberId) : "#"}>
+          <ul className="st-card st-rows st-rows--act">
+            {ending.map((p) => {
+              const m = phoneOf.get(p.memberId);
+              const card = isCard(p);
+              return (
+                <li key={p.id}>
+                  <Link to={p.memberId ? who(p.memberId) : "#"}>
+                    <span>
+                      <b>
+                        <Parts text={p.name} />
+                      </b>
+                      <small>{[card && p.sessionsLeft != null ? c.dash.left(p.sessionsLeft) : "", p.autoRenew ? c.today.autoRenew : ""].filter(Boolean).join(" · ")}</small>
+                    </span>
+                    {!card && <strong>{f.date(p.renews)}</strong>}
+                  </Link>
+                  {!p.autoRenew && <Remind c={c} phone={m?.phone ?? ""} text={(card ? c.dash.msgCard : c.dash.msgEnd)(first(m?.name ?? ""))} />}
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
+
+      {d.noShows.length > 0 && (
+        <section className="st-sec" id="st-noshow">
+          <h2 className="st-h2">{c.dash.noShowTitle}</h2>
+          <ul className="st-card st-rows st-rows--act">
+            {d.noShows.map((x) => (
+              <li key={x.id}>
+                <Link to={x.memberId ? who(x.memberId) : "#"}>
                   <span>
-                    <b>
-                      <Parts text={p.name} />
-                    </b>
-                    <small>{[p.autoRenew ? c.today.autoRenew : "", p.sessionsLeft != null ? c.today.left(p.sessionsLeft) : ""].filter(Boolean).join(" · ")}</small>
+                    <b>{x.name || "—"}</b>
+                    <small>{[c.cls.types[x.type] ?? x.type, x.when ? `${f.dayName(dayKey(x.when))} ${f.time(x.when)}` : ""].filter(Boolean).join(" · ")}</small>
                   </span>
-                  <strong>{f.date(p.renews)}</strong>
                 </Link>
+                <Remind c={c} phone={x.phone} text={c.dash.msgMiss(first(x.name))} />
               </li>
             ))}
           </ul>
@@ -912,16 +1157,75 @@ function PlanRow({ c, f, p, name, link }: { c: StudioCopy; f: Fmt; p: StPlan; na
 function Money({ c, f, d, air, who }: ScreenProps) {
   const [tab, setTab] = useState<"pending" | "paid" | "plans">(d.pending.length ? "pending" : "paid");
   const [group, setGroup] = useState<"active" | "waiting" | "ended">("active");
-  const rows = tab === "pending" ? d.pending : d.paid;
+  const [period, setPeriod] = useState<"month" | "last" | "all">("month");
+  const [method, setMethod] = useState("");
+  const month = d.today.slice(0, 7);
+  const lastMonth = addDays(`${month}-01`, -1).slice(0, 7);
+  const inPeriod = d.paid.filter((p) => period === "all" || paidDay(p).slice(0, 7) === (period === "month" ? month : lastMonth));
+  const paid = inPeriod.filter((p) => !method || (p.method || "—") === method);
+  const rows = tab === "pending" ? d.pending : paid;
+  const sum = (xs: StPayment[]) => xs.reduce((n, p) => n + p.amount, 0);
+  const group2 = (key: (p: StPayment) => string) => Object.entries(inPeriod.reduce<Record<string, [number, number]>>((o, p) => {
+    const k = key(p) || "—";
+    o[k] = [(o[k]?.[0] ?? 0) + p.amount, (o[k]?.[1] ?? 0) + 1];
+    return o;
+  }, {})).sort((a, b) => b[1][0] - a[1][0]);
+  const nextKey = addDays(`${month}-28`, 7).slice(0, 7);
+  const next = d.plans.filter((p) => p.status === "Active" && p.autoRenew && p.renews.slice(0, 7) === nextKey);
+  const tiles: Kpi[] = [
+    { n: money(sum(d.paid.filter((p) => paidDay(p) === d.today))), label: c.dash.today, sub: c.dash.payments(d.paid.filter((p) => paidDay(p) === d.today).length), tone: "plain", to: () => (setTab("paid"), setPeriod("month")) },
+    { n: money(d.months.at(-1)?.total ?? 0), label: c.dash.thisMonth, sub: versus(c, d), tone: "ok", to: () => (setTab("paid"), setPeriod("month")) },
+    { n: money(sum(d.pending)), label: c.dash.unpaid, sub: c.dash.payments(d.pending.length), tone: d.pending.length ? "alert" : "plain", to: () => setTab("pending") },
+    { n: money(next.reduce((n, p) => n + (p.price ?? 0), 0)), label: c.dash.nextMonth, sub: c.dash.nextHelp, tone: "plain", to: () => (setTab("plans"), setGroup("active")) },
+  ];
   const plans = d.plans.filter((p) => planGroup(p) === group);
   const count = (g: string) => d.plans.filter((p) => planGroup(p) === g).length;
   return (
     <>
       <h1 className="st-h1">{c.tabs.money}</h1>
+      <Kpis items={tiles} />
       <Chips value={tab} onPick={setTab} options={[["pending", c.money.filters.pending, d.pending.length], ["paid", c.money.filters.paid], ["plans", c.money.filters.plans, count("active")]]} />
       {tab !== "plans" ? (
         <>
+          {tab === "paid" && <Chips value={period} onPick={(v) => (setPeriod(v), setMethod(""))} options={[["month", c.dash.periods.month], ["last", c.dash.periods.last], ["all", c.dash.periods.all]]} />}
           <p className="st-muted st-sec__note">{tab === "pending" ? c.money.pendingHelp : c.money.paidHelp}</p>
+          {tab === "paid" && inPeriod.length > 0 && (
+            <div className="st-sum">
+              <div className="st-card st-panel">
+                <h3>{c.dash.byMethod}</h3>
+                <ul className="st-sum__list">
+                  {group2((p) => p.method).map(([k, [total, n]]) => (
+                    <li key={k}>
+                      <button type="button" aria-pressed={method === k} className={method === k ? "is-on" : ""} onClick={() => setMethod(method === k ? "" : k)}>
+                        <span>{val(c, k)}</span>
+                        <small>{c.dash.payments(n)}</small>
+                        <b>{money(total)}</b>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+                {method && (
+                  <button type="button" className="st-link" onClick={() => setMethod("")}>
+                    {c.dash.showAll}
+                  </button>
+                )}
+              </div>
+              <div className="st-card st-panel">
+                <h3>{c.dash.byWhat}</h3>
+                <ul className="st-sum__list">
+                  {group2((p) => val(c, p.what)).map(([k, [total, n]]) => (
+                    <li key={k}>
+                      <div>
+                        <span>{k}</span>
+                        <small>{c.dash.payments(n)}</small>
+                        <b>{money(total)}</b>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          )}
           {rows.length === 0 ? (
             <Empty>{c.money.empty}</Empty>
           ) : (
@@ -1703,6 +2007,7 @@ export default function Studio() {
           <Link to={`/${lang}/studio`} className="st-top__logo">
             <img src={siteConfig.studioMedia.wordmark} alt="re:set pilates" />
           </Link>
+          {data && <Search c={c} d={data} who={who} go={go} />}
           <span className="st-top__time">{data ? `${c.common.updated} ${mins < 1 ? c.common.justNow : c.common.minAgo(mins)}` : ""}</span>
           <button type="button" className="st-btn st-btn--sm" disabled={busy} onClick={() => void refresh()}>
             {busy ? c.common.refreshing : c.common.refresh}
