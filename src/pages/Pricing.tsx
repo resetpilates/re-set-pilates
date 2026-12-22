@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
-import { IntroOfferCard, PageHead, PricingList, effectivePrice, planName, priceShown, pricesVisible } from "../components/blocks";
+import { ClosingBand, IntroOfferCard, PageHead, PricingList, effectivePrice, planName, priceShown, pricesVisible } from "../components/blocks";
 import { Check, PayCards, Price } from "../components/ui";
 import { isClassKind, kindOnSale, planById } from "../config/pricing";
 import { RENEW_DAYS, checkPurchase, planEnd } from "../lib/plan";
@@ -41,6 +41,7 @@ export function Pricing() {
           <PayCards />
         </div>
       </div>
+      <ClosingBand source="pricing_band" />
     </div>
   );
 }

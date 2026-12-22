@@ -3771,3 +3771,21 @@ html[dir="rtl"] .mini { transform: scaleX(-1); }
   .abt-hero__text > * { text-align: center; }
   .abt-team { grid-template-columns: repeat(auto-fit, 340px); }
 }
+
+/* ───────── v6.6 · Filled bands on the other pages (owner, 22 Dec 2026) ─────────
+   Home and the Studio page (v6.5) have their own bands. Services, each service, Pricing, FAQ and Contact now end
+   with the dark band `ClosingBand` (blocks.tsx): "Your Reformer is waiting", book, say hello.
+   App screens (Schedule, Profile, My classes, checkout, forms) stay plain. */
+.page > section.closing { padding-block: 64px 160px; }
+.page > section.closing .lede { opacity: 0.86; max-width: 34ch; }
+.closing__go { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+.page > section.fill-ink .btn--primary { background: var(--hy-ivory); color: var(--hy-ink); border: 2px solid var(--hy-ivory); box-shadow: none; }
+.page > section.fill-ink .btn--secondary { background: transparent; color: var(--hy-ivory); border: 2px solid rgba(246, 242, 238, 0.6); box-shadow: none; }
+/* a page whose own bottom padding makes room for the phone tab bar: the band runs to the footer, no ivory strip under it */
+.page:not(.page--bleed) > .pbody:has(+ section.closing) { padding-bottom: clamp(40px, 6vw, 72px); }
+@media (min-width: 1000px) {
+  .page > section.closing { padding-block: 96px 190px; text-align: center; }
+  .page > section.closing .wrap { align-items: center; }
+  .page > section.closing h2, .page > section.closing .lede { margin-inline: auto; text-align: center; }
+  .closing__go { justify-content: center; }
+}
