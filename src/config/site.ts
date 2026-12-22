@@ -126,20 +126,19 @@ export const siteConfig = {
       { kind: "video", src: "/media/real/getting-ready.mp4", poster: "/assets/real/motion/getting-ready.webp", bare: true },
       { kind: "photo", src: "/assets/real/motion/orit-springs.webp", focus: "62% 50%" },
     ] as { kind: "video" | "photo"; src: string; poster?: string; focus?: string; bare?: boolean }[],
-    // "The space" on Home (20 Dec 2026): a slow sweep across the room (the studio's own footage, slowed, no captions, 4:5,
-    // plays forward then back so it loops without a jump) as the big tile of a mosaic, with real photos around it.
-    // Owner: the room only here (arches, wall, entrance, coffee corner, the clean boutique feel), no Reformer close-ups.
-    // `tiles` follows content `space.tiles`; `wide` tiles take two columns. wall.webp and curtains.webp are frames of the footage.
-    spaceFilm: { video: "/media/real/room.mp4", poster: "/assets/real/motion/room-film.webp" },
+    // "The space" on Home: a slow sweep across the room (the studio's own footage, no captions, 4:5) as the big tile of a
+    // mosaic, with real photos around it. Remade 22 Dec 2026 (owner: brighter, cleaner, crisper, an even pace): upscaled to
+    // 864×1080, stabilised, brightened, the pan evened out with a soft start and stop; it plays forward then back so it loops
+    // without a jump. Owner: the room only here, no Reformer close-ups, and no coffee-corner or dim photos (22 Dec 2026).
+    // `tiles` follows content `space.tiles`; `wide` tiles take two columns, the last wide one the full row on wide screens.
+    spaceFilm: { video: "/media/real/room-sweep.mp4", poster: "/assets/real/motion/room-sweep.webp" },
     // Two on the Reformers, side by side (owner's clip, 21 Dec 2026: denoised, sharpened, silent). Shown on "My classes" while nothing is booked.
     duoFilm: { video: "/media/real/duo-reformer.mp4", poster: "/assets/real/motion/duo-reformer.webp" },
     spaceTiles: [
       { src: "/assets/real/room.webp", wide: true, focus: "50% 60%" },
       { src: "/assets/real/entry.webp" },
       { src: "/assets/real/wall.webp" },
-      { src: "/assets/real/coffee.webp", wide: true, focus: "50% 55%" },
-      { src: "/assets/real/arches.webp" },
-      { src: "/assets/real/curtains.webp" },
+      { src: "/assets/real/arches.webp", wide: true, focus: "50% 30%" },
     ] as { src: string; wide?: boolean; focus?: string }[],
     // "Meet the Reformer" (studio film, 20 Dec 2026): a 47-second tour of the bed, part by part, with its own Hebrew captions.
     // Home (under the first-class steps) and the Reformer class page.
