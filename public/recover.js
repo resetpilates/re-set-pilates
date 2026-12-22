@@ -75,6 +75,11 @@
     },
     true,
   );
+  // The stylesheet "loaded" but is not ours (an HTML page kept under its name): the palette is missing.
+  addEventListener("load", function () {
+    if (!document.querySelector('link[rel="stylesheet"][href^="/app/"]')) return;
+    if (!getComputedStyle(document.documentElement).getPropertyValue("--hy-ink").trim()) recover();
+  });
   // A part of the app loaded later (the studio hub) whose file is gone.
   addEventListener("vite:preloadError", function (e) {
     if (recover()) e.preventDefault();

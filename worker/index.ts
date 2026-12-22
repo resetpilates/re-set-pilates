@@ -6,7 +6,7 @@
 //   pages              link-preview and search tags per language and page (see run_worker_first in wrangler.jsonc)
 import { kindOnSale, planById, priceFor } from "../src/config/pricing";
 import { isTodo, mapsLink, siteConfig } from "../src/config/site";
-import { withPreview } from "./preview";
+import { missingFile, withPreview } from "./preview";
 import type {
   Attribution,
   BookingMsg,
@@ -38,7 +38,6 @@ import { channelsFor, receiptLink, sendReceipt, serveReceipt } from "./notify";
 import { bucketOf } from "./docs";
 import { googleConfigured } from "./google";
 import { studio, syncCalendar } from "./studio";
-import { pageOrFile } from "./shell";
 
 declare global {
   interface Env {
@@ -1095,8 +1094,15 @@ export default {
       return json({ ok: true, airtable: Boolean(env.AIRTABLE_TOKEN), turnstile: Boolean(env.TURNSTILE_SECRET), studio: (env.STUDIO_PASSCODE ?? "").trim().length >= 8, documents: Boolean(bucketOf(env)), google: googleConfigured(env) } as RelayReply);
     }
     // Pages: add link-preview and search tags for the language and page being served.
-    // A path that names a file is that file or a 404, never the app's HTML (worker/shell.ts).
-    if (!url.pathname.startsWith("/api/")) return withPreview(await pageOrFile(req, env.ASSETS, url), url);
+    if (!url.pathname.startsWith("/api/")) {
+      // Files that exist never reach the Worker. What does: a page address (the app's page is served for every one of
+      // them, the router takes it from there) or a file that is not there (404, see missingFile).
+      const res = await env.ASSETS.fetch(req);
+      const gone = missingFile(res, url);
+      if (gone) return gone;
+      const page = res.status === 404 ? await env.ASSETS.fetch(new Request(new URL("/", url), { headers: req.headers })) : res;
+      return withPreview(page, url);
+    }
 
     const event = url.pathname.slice(5) as RelayEvent;
     if (!(event in handlers)) return json({ ok: false, error: "not found" }, 404);
