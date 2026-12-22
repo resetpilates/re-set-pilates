@@ -65,13 +65,16 @@ const GROUPS: { id: "group" | "personal" | "studio"; classes: ServiceId[] }[] = 
   { id: "studio", classes: ["groups"] },
 ];
 
-/** All services as one numbered list, no photos (owner, 21 Dec 2026): three groups, each row with its description, facts and price, opening the service's page. */
+/** All services as one numbered list under a single wide photo of the room (owner, 22 Dec 2026): three groups, each row with its description, facts and price, opening the service's page. */
 export function Services() {
   const { t, href } = useI18n();
   useSeo(t.meta.services);
   let n = 0;
   return (
-    <div className="page tone-dark page--still">
+    <div className="page page--bleed tone-dark page--still">
+      <figure className="svl__banner">
+        <img src="/assets/real/services-banner.webp" alt={t.services.bannerAlt} width={1448} height={1086} decoding="async" />
+      </figure>
       <div className="wrap svl">
         <header className="svl__head">
           <span className="eyebrow">{t.welcome.eyebrow}</span>
