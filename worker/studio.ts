@@ -17,7 +17,7 @@
 import { siteConfig } from "../src/config/site";
 import { studioCopy } from "../src/content/studio";
 import type { ReceiptData } from "../src/lib/receipt";
-import { ATTENDANCE, LEAD_STATUSES, type StBooking, type StEvent, type StMember, type StMeta, type StPayment, type StPlan, type StudioAction, type StudioData, type StudioDocs, type StudioGoogle, type StudioMail, type StudioMember, type StudioReply } from "../src/lib/studioTypes";
+import { ATTENDANCE, LEAD_STATUSES, type StBooking, type StEvent, type StMember, type StMeta, type StMonth, type StNoShow, type StPayment, type StPlan, type StudioAction, type StudioData, type StudioDocs, type StudioGoogle, type StudioMail, type StudioMember, type StudioReply } from "../src/lib/studioTypes";
 import { Airtable, AirtableError, F, T, type AirRecord } from "./airtable";
 import { DOC_ID, deleteDoc, listDocs, openDoc, updateDoc, uploadDoc, type DocResult } from "./docs";
 import { authUrl, type CalClass, copyDoc, disconnect, driveCatchUp, driveCount, EMAIL, events, finishAuth, forgetCopy, GoogleError, googleConfigured, inbox, parts, readStored, Reconnect, send, syncClasses, thread, withPerson } from "./google";
@@ -241,7 +241,7 @@ export async function snapshot(at: Airtable, env: Env, origin: string, now = new
   const C = F.classes, B = F.bookings, L = F.leads, W = F.launchWaitlist;
   const status = (f: string, ...names: string[]) => `OR(${names.map((n) => `{${f}}='${n}'`).join(", ")})`;
 
-  const [members, classes, leads, waitlist, pending, paid, plans, campaigns, chat] = await inBatches([
+  const [members, classes, leads, waitlist, pending, paid, plans, campaigns, chat, past, income] = await inBatches([
     () => at.list(T.members, { fields: MEMBER_FIELDS, sort: [X.memberAdded, "desc"], max: MAX_MEMBERS }),
     () => at.list(T.classes, { formula: `AND({${C.startUnix}}>=${from}, {${C.startUnix}}<${to}, {${C.status}}!='Cancelled')`, fields: [C.type, C.when, C.capacity, C.status, C.onWaitlist, X.classBookings], sort: [C.when, "asc"], max: 200 }),
     () => at.list(T.leads, { fields: [L.person, L.phone, L.email, L.channel, L.interested, L.message, L.prefTime, L.heard, L.status, X.leadReceived], sort: [X.leadReceived, "desc"], max: 200 }),
@@ -252,6 +252,9 @@ export async function snapshot(at: Airtable, env: Env, origin: string, now = new
     () => at.list(T.memberships, { fields: PLAN_FIELDS, sort: [S.start, "desc"], max: 300 }),
     () => at.list(T.campaigns, { fields: [X.campaignName, X.campaignChannel, X.campaignStart, X.campaignEnd, X.campaignOffer, X.campaignBudget, X.campaignLeads], sort: [X.campaignStart, "desc"], max: 50 }),
     () => at.list(T.chat, { formula: `{${F.chat.handedToOrit}}`, fields: [F.chat.question, X.chatAsked], sort: [X.chatAsked, "desc"], max: 30 }),
+    // The last 7 days' classes (for "didn't come") and six months of confirmed payments (for money in, by month).
+    () => at.list(T.classes, { formula: `AND({${C.startUnix}}>=${from - 7 * 86400}, {${C.startUnix}}<${from}, {${C.status}}!='Cancelled')`, fields: [C.type, C.when, X.classBookings], max: 200 }),
+    () => at.list(T.payments, { formula: `AND({${P.status}}='Paid', IS_AFTER(IF({${X.paymentPaidOn}}, {${X.paymentPaidOn}}, CREATED_TIME()), DATEADD(NOW(), -${INCOME_DAYS}, 'days')))`, fields: [P.amount, X.paymentPaidOn], max: 1000 }),
   ]);
 
   // The week's bookings, found through the classes themselves (their linked bookings), cancelled ones left out.
@@ -266,6 +269,7 @@ export async function snapshot(at: Airtable, env: Env, origin: string, now = new
     const row: StBooking = { id: b.id, memberId: m?.id ?? "", name: str(m?.fields[M.fullName]), phone: str(m?.fields[M.phone]), bed: str(b.fields[B.bed]), status: str(b.fields[B.status]) };
     for (const c of list(b.fields[B.class])) byClass.set(c, [...(byClass.get(c) ?? []), row]);
   }
+  const noShows = await missed(at, past.records, who);
   const pay = (rows: AirRecord[]) => Promise.all(rows.map((r) => toPayment(r, who, env, origin)));
 
   return {
@@ -314,7 +318,47 @@ export async function snapshot(at: Airtable, env: Env, origin: string, now = new
     })),
     chat: chat.records.map((r) => ({ id: r.id, question: str(r.fields[F.chat.question]), asked: str(r.fields[X.chatAsked]) })),
     meta: await metaAds(env),
+    noShows,
+    months: byMonth(income.records, today),
   };
+}
+
+const INCOME_DAYS = 200; // enough for this month and the five before it
+
+/** Confirmed money in, per calendar month (studio time), oldest first: this month and the five before it. */
+export function byMonth(rows: AirRecord[], today: string): StMonth[] {
+  const [y, m] = today.split("-").map(Number);
+  const keys = Array.from({ length: 6 }, (_, i) => {
+    const d = new Date(Date.UTC(y, m - 1 - (5 - i), 1));
+    return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
+  });
+  const out = new Map(keys.map((k) => [k, { month: k, total: 0, count: 0 }]));
+  for (const r of rows) {
+    const when = str(r.fields[X.paymentPaidOn]) || r.createdTime || "";
+    const row = when && out.get(todayIL(new Date(when.length === 10 ? `${when}T12:00:00Z` : when)).slice(0, 7));
+    if (!row) continue;
+    row.total += num(r.fields[P.amount]) ?? 0;
+    row.count += 1;
+  }
+  return [...out.values()];
+}
+
+/** Places marked "No-show" in the last 7 days' classes, newest first. */
+async function missed(at: Airtable, classes: AirRecord[], who: Map<string, AirRecord>): Promise<StNoShow[]> {
+  const C = F.classes, B = F.bookings;
+  const cls = new Map(classes.map((r) => [r.id, r]));
+  const ids = [...new Set(classes.flatMap((r) => list(r.fields[X.classBookings])))].slice(0, 500);
+  if (!ids.length) return [];
+  const rows = await byIds(at, T.bookings, ids, [B.member, B.class], `{${B.status}}='No-show'`);
+  const strangers = [...new Set(rows.map((b) => list(b.fields[B.member])[0]))].filter((id): id is string => Boolean(id) && !who.has(id));
+  for (const r of await byIds(at, T.members, strangers.slice(0, 100), MEMBER_FIELDS)) who.set(r.id, r);
+  return rows
+    .map((b) => {
+      const m = who.get(list(b.fields[B.member])[0] ?? "");
+      const k = cls.get(list(b.fields[B.class]).find((id) => cls.has(id)) ?? "");
+      return { id: b.id, memberId: m?.id ?? "", name: str(m?.fields[M.fullName]), phone: str(m?.fields[M.phone]), when: str(k?.fields[C.when]), type: str(k?.fields[C.type]) };
+    })
+    .sort((a, b) => b.when.localeCompare(a.when));
 }
 
 // ---------- one customer in full ----------

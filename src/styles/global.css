@@ -3428,6 +3428,161 @@ html[lang="he"] .svl__title { font-size: 26px; line-height: 1.15; }
 .svl__banner + .svl { padding-top: clamp(24px, 4vw, 48px); }
 @media (min-width: 900px) { .svl__banner { aspect-ratio: 21 / 8; } }
 
+/* v6.0 (22 Dec 2026) — the desktop redesign (owner: "go wide, shift everything center, keep everything uniform").
+   One layer for screens 1000px and wider; phones are untouched. The rules of the layer:
+   1. One container for every page: --max 1456px with 48px gutters. The narrow and phone-width wraps widen too.
+   2. Every section heading is centered, at one size, with the same space above and below every section.
+   3. The header carries the main pages as links, the logo sits in the middle, the actions on the far side.
+   4. Screens that were a phone column on a wide monitor (Schedule, Pricing, Profile, My classes, FAQ) get real columns. */
+.hdr__links { display: none; }
+@media (min-width: 1000px) {
+  :root { --max: 1456px; --gutter: 48px; --t-title: clamp(46px, 4vw, 58px); --dsk-gap: 24px; --dsk-sec: clamp(72px, 7vw, 104px); }
+  html[lang="en"] { --t-title: clamp(44px, 3.8vw, 54px); }
+  /* Reading and form pages keep a comfortable measure; the browsing screens take the wide column */
+  .wrap--narrow { max-width: 1016px; }
+  .wrap--app { max-width: 856px; }
+  .wrap--narrow:has(.pricing-v2), .wrap--app:has(.days), .wrap--app.profile-v2, .wrap--app:has(.my-empty), .wrap--app:has(.slot2) { max-width: 1176px; }
+
+  /* Header: links · logo · actions */
+  .hdr .hdr__in { display: grid; grid-template-columns: 1fr auto 1fr; gap: 24px; padding-inline: var(--gutter); }
+  .hdr .hdr__start { display: none; }
+  .hdr .hdr__links { display: flex; align-items: center; gap: clamp(16px, 2vw, 30px); justify-self: start; grid-column: 1; grid-row: 1; }
+  .hdr__links a { position: relative; padding-block: 10px; font-size: 14.5px; font-weight: 500; color: var(--hy-ink, var(--charcoal)); text-decoration: none; white-space: nowrap; opacity: 0.78; transition: opacity var(--t-fast); }
+  .hdr__links a::after { content: ""; position: absolute; inset: auto 0 4px 0; height: 1.5px; background: currentColor; transform: scaleX(0); transition: transform var(--t-ui) var(--ease-out); }
+  .hdr__links a:hover, .hdr__links a.active { opacity: 1; }
+  .hdr__links a.active::after { transform: scaleX(1); }
+  html[lang="he"] .hdr__links a { font-size: 15.5px; }
+  .hdr .hdr__brand, .hdr.hdr--pushed .hdr__brand { display: inline-flex; grid-column: 2; grid-row: 1; justify-self: center; margin: 0; }
+  .hdr .hdr__end { grid-column: 3; grid-row: 1; justify-self: end; margin: 0; gap: 10px; }
+
+  /* Section rhythm and headings */
+  main .section, main .section--tight { padding-block: var(--dsk-sec); }
+  main .sec-title, main .sec-title > * { text-align: center; align-items: center; }
+  main .sec-title { margin-bottom: 40px; }
+  main .sec-title .small, main .sec-title .lede { font-size: 17px; max-width: 60ch; margin-inline: auto; }
+  main .lede { font-size: 18px; }
+  main section > .wrap > .reveal:first-child > h2.display, main section > .wrap > .reveal:first-child > h2.display > span { text-align: center; }
+
+  /* Inner page heads */
+  .phead .lede { max-width: 56ch; }
+
+  /* ---------- Home ---------- */
+  /* First screen: photo · welcome · film, mirrored around the logo */
+  .home .home-hero--reel { padding: 0; }
+  .home .home-hero--reel .home-hero__frame {
+    max-width: none; width: 100%; border-radius: 0; aspect-ratio: auto; container-type: normal;
+    height: calc(100svh - var(--hdr) - var(--promo-h, 0px) - var(--safe-t)); min-height: 560px; max-height: 820px;
+    display: grid; grid-template-columns: 1fr minmax(360px, 460px) 1fr; align-items: center; gap: clamp(24px, 4vw, 72px);
+    padding-inline: var(--gutter); background: linear-gradient(180deg, var(--hy-ivory) 0%, var(--hy-blush-soft) 100%);
+  }
+  [dir="rtl"] .home .home-hero--reel .home-hero__frame { background: linear-gradient(180deg, var(--hy-ivory) 0%, var(--hy-blush-soft) 100%); }
+  .home .home-hero--reel .home-hero__media { display: contents; }
+  .home .home-hero--reel .home-hero__side, .home .home-hero--reel .home-hero__reel {
+    display: block; position: relative; inset: auto; grid-row: 1; height: min(78%, 620px); width: auto; aspect-ratio: 9 / 16; max-width: 100%;
+    margin: 0; align-self: center; object-fit: cover; flex-shrink: 0;
+    border-radius: 28px; box-shadow: 0 30px 60px -30px rgba(63, 55, 51, 0.45);
+  }
+  .home .home-hero--reel .home-hero__side { grid-column: 1; justify-self: end; object-position: 62% 30%; }
+  .home .home-hero--reel .home-hero__reel { grid-column: 3; justify-self: start; }
+  .home .home-hero--reel .home-hero__over {
+    position: relative; inset: auto; grid-column: 2; grid-row: 1; width: 100%; max-width: none; height: auto; padding: 0; margin: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+  }
+  .home .home-hero__over > *, .home .home-hero__title--welcome { text-align: center; align-items: center; justify-content: center; margin-inline: auto; }
+  .home .home-hero__cta { width: min(100%, 340px); }
+
+  /* The space */
+  .home .mosaic__grid { gap: var(--dsk-gap); }
+
+  /* In motion: four reels on one line */
+  .motion__rail { padding-inline: var(--gutter); gap: var(--dsk-gap); }
+  .motion__reel:nth-child(even) { margin-block-start: 0; }
+
+  /* Dark facts panel, Meet the Reformer, Find us: same panel, centered words */
+  main .wrap.block { width: calc(100% - var(--gutter) * 2); max-width: calc(var(--max) - var(--gutter) * 2); padding: clamp(48px, 5vw, 72px); }
+  .home .block--stats h2, .home #visit h2 { text-align: center; }
+  .home .block--stats .facts3 > * { text-align: center; align-items: center; }
+  .home .block--stats .facts3 .small { text-align: center; }
+  .home #visit .facts3 > * { align-items: center; text-align: center; }
+  .home #visit .facts3 > * > * { text-align: center; align-self: center !important; }
+
+  /* First class */
+  .home .steps--path { gap: var(--dsk-gap); }
+  .home #first-class .wrap-row { justify-content: center; margin-top: 36px; }
+
+  /* Our classes: the switch in the middle, photo and list side by side across the page */
+  #classes .wrap > div.ways:last-child { display: grid; grid-template-columns: 1fr; gap: 28px; justify-items: center; }
+  #classes .ways .seg-wrap { display: flex; justify-content: center; width: 100%; }
+  #classes .ways__also { display: none; }
+  #classes .ways__panel { width: 100%; grid-template-columns: 1.25fr 1fr; gap: clamp(32px, 4vw, 64px); align-items: center; }
+  #classes .ways__photo { aspect-ratio: 16 / 10; border-radius: 28px; }
+  #classes .ways__list { gap: 10px; }
+  #classes .ways__row { padding: 18px 20px; }
+  #classes .ways__name { font-size: 18px; }
+  #classes .ways__meta { font-size: 14px; }
+
+  /* Upcoming classes: heading on top, the week in the middle, classes two across */
+  .home #schedule .split, .home #faq .split { grid-template-columns: 1fr; gap: 40px; }
+  .home #schedule .split > :first-child, .home #faq .split > :first-child { display: grid; justify-items: center; gap: 10px; }
+  .home #schedule .split > :first-child > *, .home #faq .split > :first-child > *,
+  .home #pricing .wrap > .reveal:first-child > *, .home #team h2, .home .band--sketch .wrap > *, .home .band--sketch h2 { text-align: center; margin-inline: auto; }
+  .home #schedule h2.sec-title, .home #faq h2.sec-title, .home #pricing h2.sec-title { margin-bottom: 0; }
+  .home #pricing .wrap > .reveal:first-child { display: grid; justify-items: center; gap: 10px; margin-bottom: 40px; }
+  .home #pricing .wrap > .link { display: flex; width: max-content; margin-inline: auto; }
+
+  /* The week strip and the class list, wherever the board is shown (Home and the Schedule page) */
+  .days { max-width: 760px; width: 100%; margin-inline: auto; justify-content: space-between; }
+  .days .day { flex: 1 1 0; }
+  .stack.list-in:has(> .slot2) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--dsk-gap); }
+  .stack.list-in > .slot2 { border: 1px solid var(--line); border-radius: 24px; padding: 26px 28px; background: var(--hy-white, #fff); }
+  .stack.list-in > .slot2:only-child { grid-column: 1 / -1; max-width: 760px; width: 100%; justify-self: center; }
+
+  /* Team */
+  .home #team .grid-3 { grid-template-columns: repeat(2, minmax(0, 420px)); justify-content: center; gap: clamp(32px, 5vw, 72px); }
+
+  /* FAQ */
+  .home #faq .split > :last-child { width: 100%; max-width: 920px; margin-inline: auto; }
+
+  .home #faq .split > :last-child > .link { display: flex; width: max-content; margin-inline: auto; }
+
+  /* Closing band */
+  .home .band--sketch .wrap { align-items: center; }
+  .home .band--sketch .sketch--band { inset-inline: 0; margin-inline: auto; opacity: 0.1; }
+
+  /* ---------- Inner pages ---------- */
+  /* Schedule */
+  .wrap--app.pbody > .stack { gap: 32px; }
+
+  /* Pricing: offer on top, then the plans three across */
+  .pricing-v2 .seg-wrap { display: flex; justify-content: center; }
+  .pricing-v2 .plan-photo { display: none; }
+  .pricing-v2 > .stack > .row { justify-content: center; }
+  .pricing-v2 .stack.list-in { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--dsk-gap); }
+  .pricing-v2 > .row { justify-content: center; }
+  .pricing-v2 > .stack > .tiny { text-align: center; max-width: 80ch; margin-inline: auto; }
+
+  /* FAQ page */
+  .page > .wrap--narrow.pbody > .screen > .acc, .page > .wrap--narrow.pbody > .screen > .faq-more { width: 100%; max-width: 920px; margin-inline: auto; }
+
+  /* Profile: who you are on one side, the settings list on the other */
+  .profile-v2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: clamp(32px, 4vw, 64px); align-items: start; }
+  .profile-v2 > * { grid-column: 1; }
+  .profile-v2 > .card.rows { grid-column: 2; grid-row: 1 / span 6; }
+  .profile-v2 > .tiny.center { grid-column: 1 / -1; }
+
+  /* My classes: nothing booked */
+  .my-empty--ink { max-width: 820px; width: 100%; margin-inline: auto; }
+  .wrap--app.pbody > .tiny { text-align: center; }
+
+  /* Services */
+  .svl .svl__head { justify-items: center; text-align: center; }
+  .svl .svl__head > * { text-align: center; }
+  .svl .svl__head .lede { max-width: 48ch; }
+  .svl .svl__cta { justify-content: center; }
+
+  /* Footer */
+  .footer .wrap { max-width: var(--max); }
+}
 
 /* ============ v5.12 · The crisp look (owner, 22 Dec 2026: "clean, crisp, vivid", option B of the previews) ============
    Same palette, set harder: a deeper ink, heavy tight sans headings (Inter Tight; heavy Heebo in Hebrew), full-pill solid
