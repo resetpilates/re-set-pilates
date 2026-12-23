@@ -3,6 +3,8 @@
 Bilingual (Hebrew default / English) marketing site + installable booking app for a boutique Reformer Pilates studio in Hod Hasharon.
 One Vite + React + TypeScript codebase, served by a Cloudflare Worker (`worker/`). Owner: Eli (cdlvpflooring-prog); studio: Orit.
 
+Repository: `resetpilates/re-set-pilates` under the RE:SET Pilates organization. Keep RE:SET work in this repository; other projects belong in their own repositories.
+
 ## Run and check
 
 ```bash
