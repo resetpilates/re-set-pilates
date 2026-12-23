@@ -86,9 +86,9 @@ In each tab: **Grid view → + Create → Grid**, name it, then add the filter.
 Airtable can't hide one tab from people who can open the base. Health & Consent and Trainer Check-ins will move to a separate base that only Orit opens.
 
 1. Signed in as **re:set**, create a new empty base in the re:set workspace named **re:set Health (Orit only)**.
-2. **Share → Invite by email**: add the CDLVP Airtable account as **Creator**, so Claude can build the tabs. Remove that access when it's done.
-3. Tell Claude. It creates the two tabs there and adds a simple "Health declaration: Valid / Expired / Missing" field in Members.
-4. Then delete the two old tabs from the main base. They only hold sample data.
+2. Using the authorized re:set account, create Health & Consent and Trainer Check-ins in the separate base. Keep CDLVP accounts out of RE:SET health data.
+3. Add a simple "Health declaration: Valid / Expired / Missing" field in Members.
+4.  Then delete the two old tabs from the main base. They only hold sample data.
 
 ## 6. Before launch
 
