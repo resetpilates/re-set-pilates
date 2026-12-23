@@ -12,7 +12,7 @@ Written 2026-10-12. Cloudflare changes its free limits from time to time, so che
 
 | Item | Status |
 |---|---|
-| Publishing | **Automatic.** Every push to `main` on GitHub `cdlvpflooring-prog/re-set-pilates` builds and publishes (`.github/workflows/ci.yml`, secret `CLOUDFLARE_API_TOKEN`). No commands on the Mac needed. The copy at `resetpilates11-source/Reset-Pilates-Website` is not what deploys; keep one of the two. |
+| Publishing | **Automatic.** Every push to `main` on GitHub `resetpilates/re-set-pilates` builds and publishes (`.github/workflows/ci.yml`, secret `CLOUDFLARE_API_TOKEN`). No commands on the Mac needed. The copy at `resetpilates11-source/Reset-Pilates-Website` is not what deploys; keep one of the two. |
 | Lead form | **Live, tested end to end.** Website form → Worker `/api/lead` → Airtable *Leads & Inquiries* → Airtable automation emails resetpilates11@gmail.com. Turnstile bot check on; origin check, honeypot and rate limit behind it. |
 | Flyer / QR links | Live: `resetpilates.org/go/book`, `/go/wa`, `/go/review`, `/go/map`, `/go/ig`, `/go/tiktok`, `/go/fb`, `/go/prices`, `/go/gift`, `/go/quiz`. `/go/wa` and `/go/review` go to the contact page until the WhatsApp number and Google review link are filled in `src/config/site.ts`. |
 | Security (dashboard) | Done: SSL Full (strict) · Always Use HTTPS · minimum TLS 1.2 · TLS 1.3 · DNSSEC (pending the registrar's DS record, automatic) · Bot Fight Mode · Browser Integrity Check · managed WAF + DDoS (always on) · rate limit on `/api/*` (10 req / 10 s per visitor). |
@@ -135,10 +135,10 @@ Rules for any Claude helper:
 
 Open dash.cloudflare.com, log in, then paste **one block at a time**.
 
-### Block 1: publish
+### Block 1: publish (historical; do not run — deployment now uses GitHub Actions)
 ```
 You are helping set up the re:set pilates website on Cloudflare. I am logged in.
-Goal: create a Worker that builds from GitHub repo cdlvpflooring-prog/re-set-pilates.
+Goal: create a Worker that builds from GitHub repo resetpilates/re-set-pilates.
 1. Tell me the account name shown in the dashboard and wait for me to confirm it.
 2. Go to Workers & Pages → Create → Import a repository.
 3. If GitHub needs connecting, stop and let me do the authorization. Only allow the re-set-pilates repo.
