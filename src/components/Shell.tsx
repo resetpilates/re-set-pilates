@@ -4,7 +4,7 @@ import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-do
 import { PayCards } from "./ui";
 import { promo, promoLive } from "../config/promo";
 import { addressLine, isTodo, siteConfig, telLink } from "../config/site";
-import { usePromoText } from "../lib/promoText";
+import { useHeroOffer, usePromoText } from "../lib/promoText";
 import { track } from "../lib/analytics";
 import { useI18n } from "../lib/i18n";
 import { useStore } from "../lib/store";
@@ -70,7 +70,8 @@ const PROMO_KEY = "reset.promoClosed";
 /** Intro-offer strip above the header on every public page (config/promo.ts). One tap opens WhatsApp with the offer
  *  already written. It disappears by itself after the last day, and stays closed once closed (until the offer changes).
  *  While it shows, `html.has-promo` adds its height to --safe-t, so every page top that clears the header clears it too. */
-function PromoStrip() {
+function PromoStrip({ home }: { home: boolean }) {
+  const heroOffer = useHeroOffer();
   const { p, fill, countdown, wa } = usePromoText();
   const [closed, setClosed] = useState(() => {
     try {
@@ -79,7 +80,7 @@ function PromoStrip() {
       return false;
     }
   });
-  const show = promoLive() && !closed && waReady();
+  const show = promoLive() && !closed && waReady() && !(home && heroOffer);
   useEffect(() => {
     document.documentElement.classList.toggle("has-promo", show);
     return () => document.documentElement.classList.remove("has-promo");
@@ -148,7 +149,7 @@ function Header({ section }: { section: string }) {
 
   return (
     <header className={`hdr ${scrolled || !overHero || menu ? "is-solid" : ""} ${isRoot ? "" : "hdr--pushed"}`}>
-      <PromoStrip />
+      <PromoStrip home={section === ""} />
       <div className="wrap hdr__in">
         <div className="hdr__start">
           {!isRoot && (

@@ -98,10 +98,10 @@ test("every plan is in exactly one list and ids are unique", () => {
   expect(new Set(ids).size).toBe(ids.length);
 });
 
-test("the intro offer (3 for ₪100) is the one dated exception to the floor, and only until 31 Dec 2026", () => {
+test("the intro offer (3 for ₪100) is the one dated exception to the floor, and only until 31 Jan 2027", () => {
   expect(introOffer.classes).toBe(3);
   expect(introOffer.price).toBe(100);
-  expect(introOffer.endsOn).toBe("2026-12-31");
+  expect(introOffer.endsOn).toBe("2027-01-31");
   expect(introOffer.validityMonths).toBe(1);
   // Not a plan: nothing in the price list or checkout carries it
   expect(allPlans.some((p) => p.price === introOffer.price)).toBe(false);

@@ -4051,3 +4051,62 @@ html[lang="he"] .rq .field label { letter-spacing: 0.02em; font-size: 13px; }
   .rq__beds > span { width: 46px; }
   .rq__beds--many > span { width: 34px; }
 }
+
+/* ───────── v6.12 · 27 Dec 2026: seasonal first screen on Home (config/hero.ts, SeasonHero in Home.tsx).
+   New Year: 2027 built from Pilates equipment on vivid coral. Upright screens: the picture fills the first screen, words at the
+   foot over a deeper coral. Wide screens: words on the picture's calm left side, in both languages (the numerals cannot be
+   mirrored). Sizes follow the frame, so both buttons always sit above the tab bar. ───────── */
+.season { padding: 0; }
+.season__frame {
+  position: relative; overflow: hidden; isolation: isolate; container-type: size; background: #a8452b; color: #fff6ec;
+  height: calc(100svh - var(--hdr) - var(--safe-t) - var(--safe-b) - 59px); min-height: 380px;
+}
+.season__photo img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+.season__frame::before { content: ""; position: absolute; z-index: -1; inset: 42% 0 0; background: linear-gradient(180deg, rgba(150, 56, 33, 0) 0%, rgba(143, 53, 31, 0.94) 60%); }
+.season__over { position: absolute; inset: auto 0 0; padding: 0 22px clamp(12px, 2.6cqh, 20px); text-align: start; }
+.season__greet { margin: 0 0 6px; font-weight: 700; font-size: 16px; }
+.home .season .season__title { margin: 0 0 clamp(6px, 1.7cqh, 12px); color: inherit; text-align: start; text-transform: uppercase; font-family: "Inter Tight", "Heebo", system-ui, sans-serif; font-weight: 800; font-size: min(14.6cqw, 8.6cqh, 76px); line-height: 0.92; letter-spacing: -0.045em; }
+html[lang="he"] .home .season .season__title { font-family: "Heebo", "Inter Tight", system-ui, sans-serif; font-size: min(13.8cqw, 8.2cqh, 72px); line-height: 1; letter-spacing: -0.03em; }
+.season__title span { display: block; }
+.season__sub, .season__terms { margin: 0; max-width: 34em; line-height: 1.4; }
+.season__sub { font-size: 17px; font-weight: 500; }
+.season__terms { margin-top: 3px; font-size: 14px; }
+.home .season .season__cta { display: flex; flex-direction: column; gap: 8px; width: 100%; max-width: 440px; margin: clamp(8px, 2cqh, 14px) 0 0; }
+.season .season__cta .btn, html[lang="he"] .season .season__cta .btn { width: 100%; min-height: clamp(44px, 7.4cqh, 54px); gap: 9px; }
+.season .season__main { background: #fff6ec; border-color: #fff6ec; color: #2b2421; }
+.season .season__second { background: transparent; border: 1.5px solid #fff6ec; color: #fff6ec; }
+.season .season__cta .btn:focus-visible { outline: 3px solid #fff6ec; outline-offset: 3px; }
+@media (hover: hover) { .season .season__main:hover { background: #fff; } .season .season__second:hover { background: rgba(255, 246, 236, 0.14); } }
+.season__tag {
+  position: absolute; inset-inline-end: 20px; top: 41%; width: 108px; aspect-ratio: 1; margin: 0; display: grid; place-content: center; text-align: center;
+  border-radius: 50%; background: #2b2421; color: #fff6ec; rotate: -9deg; box-shadow: 0 10px 18px rgba(92, 28, 10, 0.5); font-size: 14px; font-weight: 600; line-height: 1.15;
+}
+.season__tag b { display: block; font-family: "Inter Tight", "Heebo", system-ui, sans-serif; font-weight: 800; font-size: 36px; line-height: 1; letter-spacing: -0.04em; }
+@media (max-width: 599px) and (max-aspect-ratio: 1/1) { .season__photo img { object-position: 50% 65%; } } /* the shorter the phone, the higher the numerals sit */
+@media (min-width: 700px) and (max-aspect-ratio: 1/1) { .season__tag { width: 168px; top: 46%; inset-inline-end: 48px; font-size: 20px; } .season__tag b { font-size: 56px; } }
+/* short phones: the button already carries the price, so the badge gives its place to the numerals */
+@container (max-height: 600px) and (max-aspect-ratio: 1/1) { .season__tag { display: none; } .season__sub { font-size: 15.5px; } }
+@media (min-aspect-ratio: 1/1) {
+  .season__frame { min-height: 200px; }
+  .season__photo img { object-position: 100% 50%; }
+  .season__frame::before { inset: 0; background: linear-gradient(90deg, rgba(143, 53, 31, 0.86) 0%, rgba(150, 56, 33, 0) 56%); }
+  .season__over { inset: 0 auto 0 0; width: 44%; padding: 0 2.5cqw 0 var(--gutter); display: flex; flex-direction: column; justify-content: center; }
+  .home .season .season__title, html[lang="he"] .home .season .season__title { font-size: min(8cqw, 17cqh, 116px); }
+  .season__sub, .season__terms { max-width: min(100%, 26em); }
+  .season__tag { left: 62%; right: auto; top: 66%; width: clamp(84px, 13cqw, 190px); font-size: clamp(11px, 1.45cqw, 20px); }
+  .season__tag b { font-size: clamp(28px, 4.4cqw, 62px); }
+}
+@container (min-aspect-ratio: 1/1) and (max-height: 420px) {
+  .season__tag { display: none; }
+  .season__sub, .season__terms { font-size: 13px; }
+  .home .season .season__cta { flex-direction: row; gap: 6px; }
+  .season .season__cta .btn, html[lang="he"] .season .season__cta .btn { width: auto; flex: 1; min-height: 44px; padding-inline: 10px; font-size: 13px; }
+}
+@media (min-width: 1000px) and (min-aspect-ratio: 1/1) {
+  .season__frame { height: calc(100svh - var(--hdr) - var(--promo-h, 0px) - var(--safe-t)); min-height: 520px; max-height: 860px; }
+  .season__over { padding-left: max(var(--gutter), calc((100% - var(--max)) / 2 + var(--gutter))); }
+  .season__sub { font-size: 20px; } .season__terms { font-size: 16px; }
+  .home .season .season__title, html[lang="he"] .home .season .season__title { margin-bottom: 22px; }
+  .home .season .season__cta { flex-direction: row; gap: 12px; max-width: none; margin-top: 26px; }
+  .season .season__cta .btn, html[lang="he"] .season .season__cta .btn { width: auto; min-height: 58px; padding-inline: 32px; }
+}

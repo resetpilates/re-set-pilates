@@ -56,11 +56,11 @@ export const CONCESSION_MAX = 50;
 
 /**
  * Intro offer (owner, 20 Dec 2026, from the studio's poster): 3 Reformer classes for ₪100 in total, new customers only,
- * bought by 31 Dec 2026, used within one month of buying. The one dated exception to PRICE_FLOOR (about ₪33 a class),
+ * bought by 31 Jan 2027 (first 31 Dec 2026; extended by the owner, 27 Dec 2026), used within one month of buying. The one dated exception to PRICE_FLOOR (about ₪33 a class),
  * approved by the owner for this offer only; the tests pin it to that date so it can't quietly become a standing price.
  * Not sold through checkout: people claim it on WhatsApp and the studio takes payment (it is not in Airtable Plans & Prices).
  */
-export const introOffer = { classes: 3, price: 100, currency: "ILS", endsOn: "2026-12-31", validityMonths: 1 } as const;
+export const introOffer = { classes: 3, price: 100, currency: "ILS", endsOn: "2027-01-31", validityMonths: 1 } as const;
 
 export const pricing: { memberships: PricingItem[]; passes: PricingItem[] } = {
   memberships: [

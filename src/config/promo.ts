@@ -8,7 +8,7 @@ import { studioDate } from "../lib/health";
 export const promo = {
   enabled: true,
   /** Bump when the offer changes, so people who closed the old strip see the new one. */
-  id: "intro-3for100-2026-12",
+  id: "intro-3for100-2027-01",
   endsOn: introOffer.endsOn,
 } as const;
 

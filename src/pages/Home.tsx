@@ -5,13 +5,15 @@ import { openChat } from "../components/ChatWidget";
 import { Logo } from "../components/Shell";
 import { Accordion, LoopVideo, Reveal, Verified } from "../components/ui";
 import { ReformerLineArt, ReformerTopArt } from "../components/art";
-import { pricing } from "../config/pricing";
+import { heroSeason, type HeroSeason } from "../config/hero";
+import { introOffer, pricing } from "../config/pricing";
 import { addressLine, isTodo, mapsLink, siteConfig } from "../config/site";
 import { founder, instructors, reviews } from "../config/team";
 import { track } from "../lib/analytics";
 import { fromISO } from "../lib/booking";
 import { useI18n } from "../lib/i18n";
 import { localBusinessLd, useSeo } from "../lib/seo";
+import { useHeroOffer, usePromoText } from "../lib/promoText";
 import { useStore } from "../lib/store";
 import { WaIcon, useWaLink, waReady } from "../lib/whatsapp";
 
@@ -20,6 +22,55 @@ const FEATURED = ["m1x", "m3x", "munl"];
 const HERO_WIDE = "(min-aspect-ratio: 1/1)"; // any screen wider than it is tall (laptops, and phones held sideways) gets the wide shot
 const REDUCED = "(prefers-reduced-motion: reduce)";
 const mq = (q: string) => typeof window !== "undefined" && window.matchMedia(q).matches;
+
+/** A season's first screen (config/hero.ts): one vivid picture edge to edge, a short headline and two buttons. To a new
+ *  customer it sells the intro offer while that runs (claim it on WhatsApp, or book); to everyone else it is a greeting. */
+function SeasonHero({ season, name }: { season: HeroSeason; name?: string }) {
+  const { t, href } = useI18n();
+  const s = t.home.seasons[season.id];
+  const offer = useHeroOffer();
+  const { fill, wa } = usePromoText();
+  return (
+    <section className="home-hero season">
+      <div className="season__frame">
+        <picture className="season__photo">
+          <source media={HERO_WIDE} srcSet={season.photo.wide} />
+          <img src={season.photo.tall} alt={s.alt} decoding="async" {...{ fetchpriority: "high" }} />
+        </picture>
+        {offer && (
+          <p className="season__tag">
+            <span>{s.tag}</span> <b dir="ltr">₪{introOffer.price}</b>
+          </p>
+        )}
+        <div className="season__over">
+          {name && <p className="season__greet">{name}</p>}
+          <h1 className="season__title">
+            {(offer ? s.offerTitle : s.title).map((l) => (
+              <span key={l}>{l} </span>
+            ))}
+          </h1>
+          <p className="season__sub">{offer ? s.offerSub : s.sub}</p>
+          {offer && <p className="season__terms">{fill(s.offerTerms)}</p>}
+          <div className="home-hero__cta season__cta">
+            {offer && (
+              <a href={wa} target="_blank" rel="noreferrer" className="btn season__main" onClick={() => track("promo_claim", { source: "hero" })}>
+                <WaIcon size={19} /> {fill(s.claim)}
+              </a>
+            )}
+            <a href="#schedule" className={`btn ${offer ? "season__second" : "season__main"}`} onClick={() => track("book_reformer_click", { source: "hero" })}>
+              {t.nav.bookTitle}
+            </a>
+            {!offer && (
+              <Link to={href("profile")} className="btn season__second" onClick={() => track("hero_join_click")}>
+                {t.home.heroJoin}
+              </Link>
+            )}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
 
 /** The first-screen film. The file is chosen here (wide or tall) so every browser gets the right one and it follows a rotate;
  *  it is not rendered at all when motion is switched off, and it stays invisible until it is really playing, so a phone that
@@ -91,6 +142,7 @@ export default function Home() {
 
   const media = siteConfig.studioMedia;
   const heroMode: string = media.heroMode;
+  const season = heroSeason();
   // The welcome, the one headline and the two buttons: the same on every version of the first screen
   const heroOver = (
     <div className="home-hero__over">
@@ -121,7 +173,9 @@ export default function Home() {
       {/* First screen: one big studio photo with a cream card on it: the RE:SET logo (always the English mark), the welcome line,
           one headline and the two buttons. Upright screens get the tall photo, screens wider than they are tall the wide one.
           (fetchpriority is spread in lowercase: React 18 does not know the camelCase prop.) */}
-      {heroMode === "reel" ? (
+      {season ? (
+        <SeasonHero season={season} name={profile.firstName} />
+      ) : heroMode === "reel" ? (
         // Real footage of Orit. Upright screens: the clip fills the first screen with the headline on it. Wide screens:
         // headline on one side, the clip as a tall panel on the other with a real photo beside it.
         <section className="home-hero home-hero--still home-hero--reel">
