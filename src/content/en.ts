@@ -418,18 +418,18 @@ export const en = {
   // Intro offer strip above the header on every public page (config/promo.ts, price from pricing.ts introOffer).
   // {price}, {n} and {date} are filled in by the component.
   promoStrip: {
-    label: "Year-end intro offer",
+    label: "New Year intro offer",
     items: ["3 Reformer Pilates classes · ₪{price} in total", "New customers only", "Buy by {date}", "Use within a month of buying"],
     daysLeft: "{n} days left",
     lastDay: "Last day!",
     cta: "Claim it",
-    wa: "Hi! I'd like the year-end intro offer: 3 classes for ₪{price}.",
-    aria: "Year-end intro offer: 3 Reformer Pilates classes for ₪{price} in total, new customers only, buy by {date}. Claim it on WhatsApp.",
+    wa: "Hi! I'd like the New Year intro offer: 3 classes for ₪{price}.",
+    aria: "New Year intro offer: 3 Reformer Pilates classes for ₪{price} in total, new customers only, buy by {date}. Claim it on WhatsApp.",
     close: "Close the offer",
     // Offer card in the booking sheet and on the price list, for someone new (no plan, never booked)
     cardEyebrow: "New here · until {date}",
     cardTitle: "3 classes for ₪{price} in total",
-    cardSub: "The year-end intro offer for new customers: use them within a month. Message us and we'll book your first class with you.",
+    cardSub: "The New Year intro offer for new customers: use them within a month. Message us and we'll book your first class with you.",
     cardCta: "Claim it on WhatsApp",
   },
   pricing: {
