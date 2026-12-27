@@ -4,8 +4,10 @@
 //   /api/studio/*      Orit's command center (worker/studio.ts): passcode sign-in, one Airtable snapshot, three small edits
 //   /go/<slug>         short links for flyers and QR codes
 //   pages              link-preview and search tags per language and page (see run_worker_first in wrangler.jsonc)
-import { kindOnSale, planById, priceFor } from "../src/config/pricing";
-import { isTodo, mapsLink, siteConfig } from "../src/config/site";
+import { introOffer, kindOnSale, planById, priceFor } from "../src/config/pricing";
+import { promoLive } from "../src/config/promo";
+import { isTodo, mapsLink, siteConfig, waLink } from "../src/config/site";
+import { he } from "../src/content/he";
 import { missingFile, withPreview } from "./preview";
 import type {
   Attribution,
@@ -1004,9 +1006,12 @@ const CHAT_TOPIC: Record<string, string> = {
 // ---------- short links ----------
 
 // /go/wa, /go/book, … for flyers and QR codes. Change the target here, the printed QR stays the same.
-function go(slug: string, url: URL) {
+export function go(slug: string, url: URL, now = new Date()) {
   const s = siteConfig.social;
   const c = siteConfig.contact;
+  // The printed New Year flyer (QR): WhatsApp with the intro offer already written. After the offer's last day the
+  // same QR opens the price list, so a flyer still in someone's bag never asks for an offer that has ended.
+  const offer = promoLive(now) && !isTodo(c.whatsapp) ? waLink(he.promoStrip.wa.replace("{price}", String(introOffer.price))) : "/he/pricing";
   const targets: Record<string, string> = {
     book: "/he/schedule",
     easy: "/he/?utm_source=easy.co.il&utm_medium=directory&utm_campaign=easy-launch",
@@ -1018,6 +1023,7 @@ function go(slug: string, url: URL) {
     tiktok: s.tiktok,
     fb: s.facebook,
     wa: isTodo(c.whatsapp) ? "/he/contact" : `https://wa.me/${c.whatsapp}`,
+    offer,
     review: isTodo(s.googleReview) ? "/he/contact" : s.googleReview,
   };
   const to = targets[slug];
