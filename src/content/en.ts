@@ -88,7 +88,7 @@ export const en = {
     // {price} and {date} come from pricing.ts.
     seasons: {
       newYear: {
-        alt: "2027 spelled out in Pilates equipment: a strap, a ring, a rope and two wooden rods",
+        alt: "A Reformer bed above 2027 spelled out in Pilates equipment: a strap, a ring, a rope and two wooden rods",
         title: ["Start", "strong."],
         sub: "Reformer classes of up to five, no experience needed.",
         offerTitle: ["Start", "with three."],
