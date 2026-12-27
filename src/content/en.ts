@@ -84,6 +84,20 @@ export const en = {
     heroTitle: ["Reformer Pilates,", "in a room of five."],
     heroEditorial: ["Reset your", "strength."],
     heroWelcome: "Welcome to",
+    // Seasonal first screens (config/hero.ts). `offer*` and `claim` show only while the intro offer runs, to new customers;
+    // {price} and {date} come from pricing.ts.
+    seasons: {
+      newYear: {
+        alt: "2027 spelled out in Pilates equipment: a strap, a ring, a rope and two wooden rods",
+        title: ["Start", "strong."],
+        sub: "Reformer classes of up to five, no experience needed.",
+        offerTitle: ["Start", "with three."],
+        offerSub: "Three Reformer classes, five beds, no experience needed.",
+        offerTerms: "New customers. Buy by {date}, use within a month.",
+        tag: "3 classes",
+        claim: "Claim 3 for ₪{price}",
+      },
+    },
     heroAlt: "Orit holding a plank with one leg lifted on a Reformer in the re:set studio",
     heroChips: ["5 Reformers", "50 min", "All levels"],
     heroSecondary: "First class · what to expect",

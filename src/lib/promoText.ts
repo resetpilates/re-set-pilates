@@ -1,6 +1,7 @@
 // Wording helpers for the intro offer (config/promo.ts): fills {price}, {date} and {n} the same way on the
 // strip above the header and on the offer card in the booking sheet and on the price list.
 import { introOffer } from "../config/pricing";
+import { heroSeason } from "../config/hero";
 import { promo, promoLive } from "../config/promo";
 import { waLink } from "../config/site";
 import { daysUntil } from "./health";
@@ -22,4 +23,10 @@ export function usePromoText() {
 export function useIntroOfferFor() {
   const store = useStore();
   return promoLive() && waReady() && !store.planId && !store.planPending && store.bookings.length === 0;
+}
+
+/** True while the home page's first screen itself sells the offer, so the strip above the header stays off that page. */
+export function useHeroOffer() {
+  const forMe = useIntroOfferFor();
+  return forMe && !!heroSeason()?.offer;
 }
