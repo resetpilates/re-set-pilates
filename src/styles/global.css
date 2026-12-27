@@ -4110,3 +4110,12 @@ html[lang="he"] .home .season .season__title { font-family: "Heebo", "Inter Tigh
   .home .season .season__cta { flex-direction: row; gap: 12px; max-width: none; margin-top: 26px; }
   .season .season__cta .btn, html[lang="he"] .season .season__cta .btn { width: auto; min-height: 58px; padding-inline: 32px; }
 }
+
+/* ───────── v6.13 · 27 Dec 2026: the New Year picture has the studio's Reformer bed above the numerals, so on phones the
+   numerals sit lower; the price badge is a little smaller and tucks under them. ───────── */
+@media (max-width: 599px) and (max-aspect-ratio: 1/1) {
+  .season__tag { width: 94px; top: 43%; font-size: 12.5px; }
+  .season__tag b { font-size: 31px; }
+}
+/* Shorter phones have no clear spot between the numerals and the headline: the claim button carries the price there */
+@container (max-width: 599px) and (max-height: 665px) { .season__tag { display: none; } }

@@ -23,7 +23,7 @@ export const heroSeasons: HeroSeason[] = [
     id: "newYear",
     from: "2026-12-27",
     to: "2027-01-31",
-    photo: { tall: "/assets/season/new-year-2027-tall.webp", wide: "/assets/season/new-year-2027-wide.webp" },
+    photo: { tall: "/assets/season/new-year-2027-bed-tall.webp", wide: "/assets/season/new-year-2027-bed-wide.webp" },
     offer: true,
   },
 ];
