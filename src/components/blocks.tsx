@@ -1,5 +1,6 @@
+import { tabIndexForKey } from "../lib/tabNavigation";
 import { motion } from "motion/react";
-import { useEffect, useState, type CSSProperties, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import { ReformerMini } from "./art";
 import { Link, useSearchParams } from "react-router-dom";
 import { classPrices, generalPlans, kindOnSale, perClass, planClasses, priceFor, pricing, teensPlan, type ClassKind, type PricingItem } from "../config/pricing";
@@ -325,6 +326,10 @@ type PriceTab = "monthly" | "passes" | "teens" | "groups";
  * The price list: Monthly / Passes (the switch picks Reformer or Mat, Mat being ₪5 a class less, and travels to
  * checkout), plus the Teens plan and the closed-group packages on their own tabs.
  */
+export function planValidity(plan: PricingItem, t: Content) {
+  return plan.validityMonths === 1 ? t.pricing.validMonth : plan.validityMonths === 2 ? t.pricing.validPass : t.experience.validMonths.replace("{n}", String(plan.validityMonths));
+}
+
 export function PricingList({ next, limit, initialKind }: { next?: string; limit?: boolean; initialKind?: ClassKind }) {
   const { t, href } = useI18n();
   const [tab, setTab] = useState<PriceTab>("monthly");
@@ -398,10 +403,10 @@ export function PricingList({ next, limit, initialKind }: { next?: string; limit
                   <span className="tiny">
                     {t.pricing.kinds[kind]} ·{" "}
                     {p.sessions === 1 || p.perWeek === "unlimited"
-                      ? t.pricing.validMonth
+                      ? planValidity(p, t)
                       : p.billingType === "monthly"
-                        ? `${t.pricing.validMonth} · ${t.pricing.classes.replace("{n}", String(planClasses(p, launch)))}${shown ? ` · ₪${perClass(p, launch, kind)} ${t.pricing.perSession}` : ""}`
-                        : `${t.pricing.classes.replace("{n}", String(planClasses(p, launch)))}${shown ? ` · ₪${perClass(p, launch, kind)} ${t.pricing.perSession}` : ""}${launch && p.bonusSessions ? ` · ${t.pricing.bonus}` : ""}`}
+                        ? `${planValidity(p, t)} · ${t.pricing.classes.replace("{n}", String(planClasses(p, launch)))}${shown ? ` · ₪${perClass(p, launch, kind)} ${t.pricing.perSession}` : ""}`
+                        : `${planValidity(p, t)} · ${t.pricing.classes.replace("{n}", String(planClasses(p, launch)))}${shown ? ` · ₪${perClass(p, launch, kind)} ${t.pricing.perSession}` : ""}${launch && p.bonusSessions ? ` · ${t.pricing.bonus}` : ""}`}
                   </span>
                 </span>
                 <Price amount={effectivePrice(p, kind)} was={launch && p.launchPrice ? p.price : null} soon={!kindOnSale(kind)} />
@@ -666,7 +671,9 @@ export function useTurnstile(active: boolean) {
 const bookableServices = services.filter((s) => s.bookable && hasClasses(s.id as BookableService));
 
 export function ScheduleBoard() {
-  const { t, href } = useI18n();
+  const { t, href, lang, dir } = useI18n();
+  const panelId = useId();
+  const dateButtons = useRef<(HTMLButtonElement | null)[]>([]);
   const [params, setParams] = useSearchParams();
   const service: BookableService = params.get("service") === "mat" && hasClasses("mat") ? "mat" : "reformer";
   const days = upcomingDays(16).filter(showsDay); // about two weeks ahead, without Friday and Saturday while they have no classes
@@ -674,7 +681,7 @@ export function ScheduleBoard() {
   const [firstOpen, setFirstOpen] = useState(toISO(days[0]));
   // A shared or bookmarked link with a past ?date= falls back to the first open day.
   const wanted = params.get("date");
-  const date = wanted && wanted >= toISO(days[0]) && toISO(fromISO(wanted)) === wanted ? wanted : firstOpen;
+  const date = wanted && days.some((day) => toISO(day) === wanted) ? wanted : firstOpen;
   const [slots, setSlots] = useState<ClassSlot[] | null>(null);
 
   useEffect(() => {
@@ -705,14 +712,25 @@ export function ScheduleBoard() {
   const roster = useRoster(date);
   useEffect(() => {
     let alive = true;
+    setSlots(null);
     bookingProvider.getSchedule(service, date).then((s) => alive && setSlots(s));
     return () => {
       alive = false;
     };
   }, [service, date]);
 
+  const selectedIndex = days.findIndex((day) => toISO(day) === date);
+  const fullDate = (d: Date) => new Intl.DateTimeFormat(lang === "he" ? "he-IL" : "en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(d);
+  const selectDate = (index: number, focus = false) => {
+    const button = dateButtons.current[index];
+    if (!days[index]) return;
+    set("date", toISO(days[index]));
+    if (focus) button?.focus({ preventScroll: true });
+    button?.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "auto" });
+  };
+
   return (
-    <div className="stack gap-16">
+    <div className="stack gap-16 schedule-board">
       {bookableServices.length > 1 && (
       <div className="ctabs" role="tablist" aria-label={t.home.classesTitle}>
         {bookableServices.map((svc) => {
@@ -727,10 +745,10 @@ export function ScheduleBoard() {
               tabIndex={on ? 0 : -1}
               onClick={() => set("service", s)}
               onKeyDown={(e) => {
-                if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+                const index = tabIndexForKey(e.key, bookableServices.findIndex((b) => b.id === service), bookableServices.length, dir === "rtl");
+                if (index === null) return;
                 e.preventDefault();
-                const i = bookableServices.findIndex((b) => b.id === service);
-                const next = bookableServices[(i + (e.key === "ArrowRight" ? 1 : -1) + bookableServices.length) % bookableServices.length];
+                const next = bookableServices[index];
                 set("service", next.id);
                 (e.currentTarget.parentElement?.children[bookableServices.indexOf(next)] as HTMLElement | undefined)?.focus();
               }}
@@ -748,18 +766,30 @@ export function ScheduleBoard() {
         })}
       </div>
       )}
+      <div className="schedule-datebar">
+        <button type="button" className="date-nav" aria-label={t.experience.previousDate} disabled={selectedIndex <= 0} onClick={() => selectDate(selectedIndex - 1)}><span aria-hidden>{dir === "rtl" ? "→" : "←"}</span></button>
+        <p className="schedule-selected" aria-live="polite">{fullDate(fromISO(date))}</p>
+        <button type="button" className="date-nav" aria-label={t.experience.nextDate} disabled={selectedIndex >= days.length - 1} onClick={() => selectDate(selectedIndex + 1)}><span aria-hidden>{dir === "rtl" ? "←" : "→"}</span></button>
+      </div>
       <div className="days" role="tablist" aria-label={t.schedule.title}>
         {days.map((d, i) => {
           const iso = toISO(d);
           return (
-            <button key={iso} role="tab" className="day" aria-selected={iso === date} onClick={() => set("date", iso)}>
-              {i === 0 ? t.common.today : t.common.dows[d.getDay()]}
+            <button key={iso} id={`${panelId}-date-${iso}`} ref={(element) => { dateButtons.current[i] = element; }} role="tab" className="day" aria-label={fullDate(d)} aria-controls={panelId} aria-selected={iso === date} tabIndex={iso === date ? 0 : -1} onClick={() => selectDate(i)} onKeyDown={(e) => {
+              const index = tabIndexForKey(e.key, i, days.length, dir === "rtl");
+              if (index === null) return;
+              e.preventDefault();
+              selectDate(index, true);
+            }}>
+              {toISO(d) === toISO(new Date()) ? t.common.today : t.common.dows[d.getDay()]}
               <b>{d.getDate()}</b>
+              <small>{t.common.months[d.getMonth()]}</small>
             </button>
           );
         })}
       </div>
-      <div className="stack list-in" key={`${service}-${date}`} aria-live="polite">
+      <p className="tiny schedule-datehint">{t.experience.dateHint}</p>
+      <div className="stack list-in" id={panelId} role="tabpanel" aria-labelledby={`${panelId}-date-${date}`} aria-busy={slots === null} key={`${service}-${date}`} aria-live="polite">
         {slots?.length === 0 && (
           <div className="card card--dashed stack gap-12 center">
             <p className="small muted">{t.schedule.closedDay}</p>
@@ -916,7 +946,7 @@ export function IntroOfferCard({ source }: { source: string }) {
   const { p, fill, countdown, wa } = usePromoText();
   if (!show) return null;
   return (
-    <div className="card intro-offer stack gap-8">
+    <div className={`card intro-offer stack gap-8 ${source === "booking_sheet" ? "intro-offer--compact" : ""}`}>
       <span className="intro-offer__head">
         <span className="eyebrow">{fill(p.cardEyebrow)}</span>
         <span className="pill intro-offer__count">{countdown}</span>

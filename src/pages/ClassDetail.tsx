@@ -176,7 +176,7 @@ export default function ClassDetail() {
           </div>
         </div>
 
-        <div className="stats">
+        <div className="stats class-facts">
           <div className="stat">
             <b className="nums">{slot.time}</b>
             <span>{t.klass.time}</span>
@@ -186,7 +186,7 @@ export default function ClassDetail() {
             <span>{t.common.min}</span>
           </div>
           <div className="stat">
-            <b>{instructorName(slot.instructorId, isHe)}</b>
+            <b className="class-facts__name">{instructorName(slot.instructorId, isHe)}</b>
             <span>{t.klass.instructor}</span>
           </div>
         </div>
@@ -383,7 +383,7 @@ export default function ClassDetail() {
                   </>
                 )}
                 {isReformer && (
-                  <ShowAsPicker value={showAs} onChange={setShowAs} name={needsDetails ? undefined : store.profile} />
+                  <ShowAsPicker value={showAs} onChange={setShowAs} />
                 )}
                 {healthValid(store.profile.health) ? (
                   <>
@@ -394,21 +394,21 @@ export default function ClassDetail() {
                   </>
                 ) : (
                   <div className="notice stack gap-8" role="status">
-                    <b>{t.health.gateTitle}</b>
-                    <span className="small">{t.health.gateSub}</span>
+                    <b>{siteConfig.policies.healthDeclarationApproved ? t.health.gateTitle : t.experience.healthUnavailableTitle}</b>
+                    <span className="small">{siteConfig.policies.healthDeclarationApproved ? t.health.gateSub : t.experience.healthUnavailableBody}</span>
                     <Link to={href(`health?next=${encodeURIComponent(`class/${slot.id}`)}`)} className="btn btn--sand btn--block">
-                      {t.health.gateCta}
+                      {siteConfig.policies.healthDeclarationApproved ? t.health.gateCta : t.health.title}
                     </Link>
                   </div>
                 )}
               </form>
             ) : (
               <>
-                {isReformer && <IntroOfferCard source="booking_sheet" />}
                 {singleLink(true)}
                 <Link to={href(`pricing?kind=${slot.service}&next=${slot.id}`)} className="btn btn--secondary btn--block" onClick={() => rememberBed(slot.id, isReformer ? bed : null)}>
                   {t.confirm.choosePlan}
                 </Link>
+                {isReformer && <IntroOfferCard source="booking_sheet" />}
               </>
             )}
             <button
@@ -421,6 +421,7 @@ export default function ClassDetail() {
             >
               {t.confirm.questions}
             </button>
+            <button type="button" className="btn btn--secondary btn--block" onClick={() => setSheet(false)}>{t.experience.backToClass}</button>
             <p className="tiny center">
               {t.confirm.policy}: {t.my.policyText.replace("{hours}", String(siteConfig.policies.cancelHours))}
             </p>
@@ -458,14 +459,14 @@ export default function ClassDetail() {
 /** "On the schedule, show me as": full name, first initial + last name, or anonymous (a filled bed, no name). */
 export function ShowAsPicker({ value, onChange, name, label = true }: { value: ShowAs; onChange: (v: ShowAs) => void; name?: { firstName: string; lastName: string }; label?: boolean }) {
   const { t } = useI18n();
-  const sample = name ?? { firstName: t.profile.firstName, lastName: t.profile.name.split(" ").slice(-1)[0] ?? "" };
+  const knownName = name?.firstName && name.lastName ? name : undefined;
   return (
     <fieldset className="showas">
       <legend className={label ? "tiny" : "sr-only"}>{t.schedule.showAsTitle}</legend>
       <div className="row gap-8" style={{ flexWrap: "wrap" }}>
         {SHOW_AS.map((v) => (
           <button key={v} type="button" className={`chip ${value === v ? "is-on" : ""}`} aria-pressed={value === v} onClick={() => onChange(v)}>
-            {v === "anon" ? t.schedule.showAs.anon : scheduleName(sample, v)}
+            {v === "anon" ? t.schedule.showAs.anon : knownName ? scheduleName(knownName, v) : v === "short" ? t.experience.nameShort : t.experience.nameFull}
           </button>
         ))}
       </div>

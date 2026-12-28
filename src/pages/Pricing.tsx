@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
-import { ClosingBand, IntroOfferCard, PageHead, PricingList, effectivePrice, planName, priceShown, pricesVisible } from "../components/blocks";
+import { ClosingBand, IntroOfferCard, PageHead, PricingList, effectivePrice, planName, planValidity, priceShown, pricesVisible } from "../components/blocks";
 import { Check, PayCards, Price } from "../components/ui";
 import { isClassKind, kindOnSale, planById } from "../config/pricing";
 import { RENEW_DAYS, checkPurchase, planEnd } from "../lib/plan";
@@ -38,7 +38,7 @@ export function Pricing() {
               {t.nav.gift}
             </Link>
           </div>
-          <PayCards />
+          {siteConfig.flags.paymentsLive && <PayCards />}
         </div>
       </div>
       <ClosingBand source="pricing_band" />
@@ -96,8 +96,7 @@ export function Checkout() {
       </div>
     );
 
-  // While online payment is not live the whole checkout still runs; pressing Pay saves the order to the launch
-  // waitlist (with the details already typed) instead of opening a payment page.
+  // Before online payment opens, this is explicitly a studio request, never a payment button.
   const live = siteConfig.flags.paymentsLive;
   const [svc, date, hhmm] = (next ?? "").split("_");
   const slotLabel =
@@ -127,9 +126,10 @@ export function Checkout() {
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     const id = ((e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null)?.value;
+    if (!check.ok || needsHealth) return;
+    if (!live) return saveToWaitlist(e.currentTarget as HTMLFormElement);
     const method = siteConfig.payments.find((m) => m.id === id);
-    if (!method || !check.ok) return;
-    if (!live) return saveToWaitlist(e.currentTarget as HTMLFormElement, method.id);
+    if (!method || isTodo(method.url)) return;
     // Real payment happens at the provider's link.
     // The tab is opened now (before anything is awaited, so the browser allows it) and only
     // pointed at the payment page once the order is saved; it is closed if saving fails.
@@ -184,7 +184,7 @@ export function Checkout() {
     setDone(true);
   };
 
-  const saveToWaitlist = async (form: HTMLFormElement, method: "bit" | "card") => {
+  const saveToWaitlist = async (form: HTMLFormElement) => {
     const f = new FormData(form);
     const contact = readContact(f);
     const x = readExtras(f);
@@ -198,7 +198,7 @@ export function Checkout() {
       prefTime: teens ? "Teen evening" : "Adult morning",
       source: next ? "Booking" : "Pricing",
       planId: plan.id,
-      wanted: [`${planName(plan, t, slotLabel ? null : kind)} · ₪${effectivePrice(plan, kind)} · ${payLabel[method]}`, monthly && x.autoRenew ? t.checkout.autoRenewTag : ""].filter(Boolean).join(" · "),
+      wanted: [`${planName(plan, t, slotLabel ? null : kind)} · ₪${effectivePrice(plan, kind)}`, monthly && x.autoRenew ? t.checkout.autoRenewTag : ""].filter(Boolean).join(" · "),
       slot: slotLabel,
       heard: x.heard,
       consent: x.consent,
@@ -210,7 +210,7 @@ export function Checkout() {
       return;
     }
     store.saveProfile(profileFrom(contact, x));
-    track("launch_waitlist_join", { source: next ? "Booking" : "Pricing", plan: plan.id, method });
+    track("launch_waitlist_join", { source: next ? "Booking" : "Pricing", plan: plan.id });
     // A membership or pass starts working in the app right away (payment pending), so the class held below and
     // every later booking are redeemed from it. One class on its own is just that class: no plan is set.
     const single = plan.sessions === 1;
@@ -284,7 +284,7 @@ export function Checkout() {
 
   return (
     <div className="page tone-dark has-tabbar">
-      {!done && <PageHead title={t.checkout.title} app />}
+      {!done && <PageHead title={live ? t.checkout.title : t.experience.paymentPageTitle} app />}
       <div className="wrap wrap--app pbody screen">
         {done ? (
           <div className="stack gap-16 center" style={{ paddingTop: 40 }}>
@@ -312,13 +312,7 @@ export function Checkout() {
                 <span className="eyebrow">{t.checkout.summary}</span>
                 <span className="display d-sm">{planName(plan, t, kind)}</span>
                 <span className="tiny">
-                  {plan.track === "teens"
-                    ? t.pricing.teensNote
-                    : plan.billingType === "monthly"
-                    ? t.pricing.validMonth
-                    : launch && plan.bonusSessions
-                      ? `${t.pricing.bonus} · ${t.checkout.totalClasses.replace("{n}", String(passClasses - carry))}`
-                      : t.pricing.validPass}
+                  {[plan.track === "teens" ? t.pricing.teensNote : launch && plan.bonusSessions ? `${t.pricing.bonus} · ${t.checkout.totalClasses.replace("{n}", String(passClasses - carry))}` : null, planValidity(plan, t)].filter(Boolean).join(" · ")}
                 </span>
                 {carry > 0 && (
                   <span className="tiny hi">
@@ -329,6 +323,7 @@ export function Checkout() {
               </span>
               <Price amount={effectivePrice(plan, kind)} was={launch && plan.launchPrice ? plan.price : null} soon={!priceShown(kind) && siteConfig.flags.showPrices} />
             </div>
+            {!live && <div className="notice stack gap-8"><b>{t.experience.paymentNoticeTitle}</b><span className="small">{t.experience.paymentNoticeBody}</span></div>}
             {activeUntil && (
               <div className="notice stack gap-8" role="alert">
                 <b>{t.checkout.alreadyActive}</b>
@@ -341,10 +336,10 @@ export function Checkout() {
             {!activeUntil && needsHealth && (
               // Before a first payment (or a class booking, which holds the bed): health declaration and studio terms, in one step (studio terms §1, §10)
               <div className="notice stack gap-8" role="status">
-                <b>{t.health.gateTitle}</b>
-                <span className="small">{t.health.gateSub}</span>
+                <b>{siteConfig.policies.healthDeclarationApproved ? t.health.gateTitle : t.experience.healthUnavailableTitle}</b>
+                <span className="small">{siteConfig.policies.healthDeclarationApproved ? t.health.gateSub : t.experience.healthUnavailableBody}</span>
                 <Link to={href(`health?next=${encodeURIComponent(`checkout/${plan.id}?${params.toString()}`)}`)} className="btn btn--sand btn--block">
-                  {t.health.gateCta}
+                  {siteConfig.policies.healthDeclarationApproved ? t.health.gateCta : t.health.title}
                 </Link>
               </div>
             )}
@@ -359,13 +354,13 @@ export function Checkout() {
             </fieldset>
             {priceShown(kind) && (
               <div className="kv" style={{ borderBottom: 0, fontSize: 16 }}>
-                <span>{t.checkout.total}</span>
+                <span>{live ? t.checkout.total : t.experience.paymentPrice}</span>
                 <span style={{ direction: "ltr" }}>₪{effectivePrice(plan, kind)}</span>
               </div>
             )}
             <div className="stack gap-12">
               <p className="tiny key-terms">{keyTerms}</p>
-              {monthly && (
+              {monthly && live && (
                 <label className="tick">
                   <input type="checkbox" name="autoRenew" />
                   <span className="stack gap-4">
@@ -375,7 +370,7 @@ export function Checkout() {
                 </label>
               )}
               {healthValid(store.profile.health) && <p className="tiny muted">{t.health.onFile.replace("{date}", fmtValid(store.profile.health!.validUntil))}</p>}
-              <TermsField profile={store.profile} />
+              {live && <TermsField profile={store.profile} />}
               <ConsentField profile={store.profile} />
             </div>
             {!check.ok && check.reason === "repeat" ? (
@@ -387,8 +382,9 @@ export function Checkout() {
               </div>
             ) : (
             <div className="stack gap-12">
-              <span className="eyebrow">{t.checkout.choosePay}</span>
-              {siteConfig.payments.map((m, i) => (
+              {live && <span className="eyebrow">{t.checkout.choosePay}</span>}
+              {!live && <button className="btn btn--primary btn--block" disabled={sending}>{sending ? t.form.sending : t.experience.paymentRequest}</button>}
+              {live && siteConfig.payments.map((m, i) => (
                 <button key={m.id} name="method" value={m.id} disabled={sending} className={`btn btn--block ${i === 0 ? "btn--sand" : "btn--secondary"}`}>
                   {payLabel[m.id]}
                 </button>

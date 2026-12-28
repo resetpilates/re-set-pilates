@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { PageHead, useTurnstile } from "../components/blocks";
 import { ContactFields, readContact, TermsField } from "../components/forms";
+import { HealthUnavailable } from "../components/Availability";
 import { Check, YesNo } from "../components/ui";
 import { siteConfig, waLink } from "../config/site";
 import { track } from "../lib/analytics";
@@ -41,7 +42,7 @@ export default function Health() {
   // Back to the class or the checkout that sent the member here (an app path, never another site)
   const back = next && /^[a-z0-9_-][a-z0-9/_?=&.-]*$/i.test(next) ? href(next) : null;
   const toCheckout = !!next?.startsWith("checkout/");
-  const turnstile = useTurnstile(true);
+  const turnstile = useTurnstile(siteConfig.policies.healthDeclarationApproved);
   const [bot, setBot] = useState(false);
   const prev = store.profile.health;
   // Editing a current declaration starts from its answers; a renewal (expired or new wording) starts blank, so every question is read again.
@@ -70,6 +71,7 @@ export default function Health() {
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
+    if (!siteConfig.policies.healthDeclarationApproved) return;
     // Our own check (the form is noValidate) so every missing answer is marked at once, not only the first box
     const form = e.currentTarget as HTMLFormElement;
     if (!complete() || (needsDetails && !form.checkValidity())) {
@@ -115,6 +117,8 @@ export default function Health() {
   useEffect(() => {
     if (attempt) document.querySelector(".q--err")?.scrollIntoView({ behavior: "smooth", block: "center" });
   }, [attempt]);
+
+  if (!siteConfig.policies.healthDeclarationApproved) return <HealthUnavailable back={back} />;
 
   const h = store.profile.health;
   if (done && h && queued)

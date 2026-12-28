@@ -85,7 +85,7 @@ export default function Profile() {
             </button>
           ) : null}
           <span className="stack gap-4">
-            <h1 className="display d-md">{known ? `${t.profile.hello} ${known}` : store.isMember ? t.profile.name : t.profile.guest}</h1>
+            <h1 className="display d-md">{known ? `${t.profile.hello} ${known}` : t.profile.guest}</h1>
             <span className="small muted">
               {since ? `${t.profile.memberSince} ${t.common.months[since.getMonth()]} ${since.getFullYear()}` : t.profile.guestSub}
             </span>
@@ -210,7 +210,13 @@ export default function Profile() {
           </Link>
         )}
 
-        <ProgressCard done={store.past.length} />
+        {siteConfig.flags.progressLive ? <ProgressCard done={store.past.length} /> : (
+          <Link to={href("progress")} className="card stack gap-8">
+            <span className="eyebrow">{t.experience.progressLabel}</span>
+            <b>{t.experience.progressLink}</b>
+            <span className="small muted">{t.experience.progressBody}</span>
+          </Link>
+        )}
 
         <div className="card rows" style={{ paddingBlock: 4 }}>
           <Link to={href("my")}>
@@ -225,10 +231,10 @@ export default function Profile() {
             {t.profile.language}
             <LangToggle />
           </div>
-          <div className="stack gap-8" style={{ alignItems: "stretch" }}>
+          {signedIn && !!store.profile.firstName && !!store.profile.lastName && !!store.profile.phone && <div className="stack gap-8" style={{ alignItems: "stretch" }}>
             <span>{t.schedule.showAsTitle}</span>
-            <ShowAsPicker value={store.profile.showAs ?? "short"} onChange={(v) => store.saveProfile({ showAs: v })} name={store.profile.firstName ? store.profile : undefined} label={false} />
-          </div>
+            <ShowAsPicker value={store.profile.showAs ?? "short"} onChange={(v) => store.saveProfile({ showAs: v })} label={false} />
+          </div>}
           <div>
             {t.profile.notifications}
             <Switch checked={store.reminders} onChange={store.setReminders} label={t.profile.notifications} />
@@ -262,7 +268,7 @@ export default function Profile() {
             <span className="stack gap-4">
               {t.nav.health}
               <span className={`tiny ${health === "valid" ? "hi" : "muted"}`}>
-                {
+                {!siteConfig.policies.healthDeclarationApproved ? t.experience.healthUnavailableTitle :
                   {
                     valid: t.health.validUntil.replace("{date}", fmtValid(store.profile.health?.validUntil ?? "")),
                     soon: t.health.renewBy.replace("{date}", fmtValid(store.profile.health?.validUntil ?? "")),

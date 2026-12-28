@@ -49,6 +49,7 @@ export function ContactFields({ id, profile, email = "optional" }: { id: string;
           </div>
         )}
       </div>
+      <PrivacyNotice />
       {/* Spam trap: hidden from people, filled in by bots. */}
       <label className="hp" aria-hidden>
         Website
@@ -56,6 +57,12 @@ export function ContactFields({ id, profile, email = "optional" }: { id: string;
       </label>
     </>
   );
+}
+
+/** Short, factual notice beside every shared contact form. */
+export function PrivacyNotice() {
+  const { t, href } = useI18n();
+  return <p className="tiny privacy-notice">{t.experience.privacyForm} <Link to={href("privacy")}>{t.experience.privacyLink}</Link></p>;
 }
 
 /** Asked once: hidden after the visitor has answered on any form. */
@@ -93,6 +100,7 @@ export function ConsentField({ profile }: { profile: Profile }) {
 export function HealthNextStep({ profile, next }: { profile: Profile; next?: string }) {
   const { t, href } = useI18n();
   const status = healthStatus(profile.health);
+  if (!siteConfig.policies.healthDeclarationApproved) return <Link to={href("health")} className="nextstep health-next"><span className="stack gap-4"><b className="nextstep__title">{t.experience.healthUnavailableTitle}</b><span className="tiny">{t.experience.healthUnavailableBody}</span></span><span className="chev" aria-hidden /></Link>;
   if (status === "valid") return null;
   const renewBy = t.health.renewBy.replace("{date}", fmtValid(profile.health?.validUntil ?? ""));
   return (

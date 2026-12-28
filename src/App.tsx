@@ -27,6 +27,7 @@ import Schedule from "./pages/Schedule";
 import Shop from "./pages/Shop";
 import Terms from "./pages/Terms";
 import Health from "./pages/Health";
+import Privacy from "./pages/Privacy";
 import { ServiceDetail, Services } from "./pages/Services";
 
 // Orit's command center. Its own screen (no site header or tab bar), loaded only when someone opens it.
@@ -97,6 +98,7 @@ export default function App() {
                 <Route path="shop" element={<Shop />} />
                 <Route path="terms" element={<Terms />} />
                 <Route path="health" element={<Health />} />
+                <Route path="privacy" element={<Privacy />} />
                 <Route path="*" element={<Navigate to="." replace />} />
               </Route>
             </Routes>

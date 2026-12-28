@@ -69,7 +69,7 @@ beforeEach(() => {
   }) as typeof fetch;
 });
 
-const env = { AIRTABLE_TOKEN: "test", AIRTABLE_BASE: "appTEST", ASSETS: { fetch: async () => new Response("asset") }, FORM_LIMIT: { limit: async () => ({ success: true }) } } as unknown as Env;
+const env = { HEALTH_DECLARATION_APPROVED: "true", AIRTABLE_TOKEN: "test", AIRTABLE_BASE: "appTEST", ASSETS: { fetch: async () => new Response("asset") }, FORM_LIMIT: { limit: async () => ({ success: true }) } } as unknown as Env;
 const guarded = { ...env, TURNSTILE_SECRET: "turnstile-secret" } as Env;
 const call = (event: string, body: unknown, origin = "https://reset.example", e: Env = env) =>
   worker.fetch(new Request(`https://reset.example/api/${event}`, { method: "POST", headers: { Origin: origin, "Content-Type": "application/json" }, body: JSON.stringify(body) }) as never, e, {} as never) as Promise<Response>;
@@ -676,4 +676,16 @@ test("when the studio confirms the plan, the classes held while payment was pend
   await call("plan-status", ask);
   expect(held.fields[B_.status]).toBe("Booked");
   expect(held.fields[B_.membership]).toEqual(["recMembCCCCCCCCCC"]);
+});
+
+
+test("unapproved health collection refuses before creating any member or health record", async () => {
+  for (const approval of [undefined, "false"]) {
+    const closed = { ...env, HEALTH_DECLARATION_APPROVED: approval } as Env;
+    const response = await call("health-declaration", { contact: maya, answers: healthy }, undefined, closed);
+    expect(response.status).toBe(503);
+    expect(await response.json()).toEqual({ ok: false, error: "health unavailable" });
+    expect(db[T.members] ?? []).toHaveLength(0);
+    expect(db[T.health] ?? []).toHaveLength(0);
+  }
 });

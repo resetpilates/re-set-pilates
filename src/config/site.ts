@@ -60,6 +60,9 @@ export const siteConfig = {
     cancelHours: 24, // group classes, private, duo and closed groups: cancel at least 24 hours before to avoid a charge (private events: 5 days, studio terms §8)
     // Date of the studio terms in force. Bump it when Orit changes the terms: everyone is asked to accept again.
     termsVersion: "2026-11-10",
+    // Still pending in LAUNCH-CHECKLIST.md. Enable only after the wording and renewal rules are approved.
+    healthDeclarationApproved: false,
+    privacyPolicyApproved: false,
     pregnancyUpTo: TODO, // e.g. "week 30": Orit to confirm
   },
   flags: {
@@ -74,6 +77,8 @@ export const siteConfig = {
     showUnapprovedPrices: true,
     // Prototype: member/visitor switch on the profile screen. Remove in production.
     demoMode: false,
+    // Progress currently has browser-only prototype storage, not instructor sharing.
+    progressLive: false,
     // Real reviews/press only; hidden until verified entries exist.
     showReviews: true,
     // Online payment (Bit + card) is not connected yet. While false, every buy/book button ends in the

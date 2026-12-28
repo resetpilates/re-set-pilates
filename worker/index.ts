@@ -41,6 +41,7 @@ import { studio, syncCalendar } from "./studio";
 
 declare global {
   interface Env {
+    HEALTH_DECLARATION_APPROVED?: string; // Must explicitly be true after the studio approves the wording and rules.
     TURNSTILE_SECRET?: string; // Turnstile secret key. When set, the lead form must pass the bot check.
   }
 }
@@ -1129,6 +1130,9 @@ export default {
     }
     // Honeypot: real visitors never fill the hidden "website" field.
     if (typeof body.website === "string" && body.website) return json({ ok: true });
+
+    // Keep draft health collection closed even for direct API calls. 503 preserves any queued declaration.
+    if (event === "health-declaration" && env.HEALTH_DECLARATION_APPROVED !== "true") return json({ ok: false, error: "health unavailable" }, 503);
 
     const ctx: Ctx = { env, ip, botChecked: false, origin: url.origin, wait: (p) => ectx.waitUntil(p) };
     try {

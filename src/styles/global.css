@@ -4119,3 +4119,57 @@ html[lang="he"] .home .season .season__title { font-family: "Heebo", "Inter Tigh
 }
 /* Shorter phones have no clear spot between the numerals and the headline: the claim button carries the price there */
 @container (max-width: 599px) and (max-height: 665px) { .season__tag { display: none; } }
+
+/* ───────── v6.14 · live audit: responsive facts, compact timetable, clear controls ───────── */
+.class-facts { grid-template-columns: minmax(0, 0.8fr) minmax(0, 0.8fr) minmax(0, 1.4fr); }
+.class-facts > * { min-width: 0; }
+.class-facts__name { overflow-wrap: anywhere; }
+@media (max-width: 430px) {
+  .class-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 20px; }
+  .class-facts > :last-child { grid-column: 1 / -1; padding-top: 12px; border-top: 1px solid var(--line); }
+}
+.schedule-datebar { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; gap: 8px; align-items: center; }
+.schedule-datebar > p { margin: 0; text-align: center; font-size: 15px; line-height: 1.4; font-weight: 700; }
+.schedule-datebar button { display: grid; place-items: center; min-width: 44px; min-height: 44px; border: 1px solid var(--line); border-radius: 50%; background: var(--fill); color: var(--fg); }
+.schedule-datebar button:disabled { opacity: 0.35; cursor: default; }
+.schedule-board .days { scroll-padding-inline: var(--gutter); }
+.schedule-board .day { height: 88px; gap: 5px; flex-shrink: 0; }
+.schedule-board .day small { font-size: 11px; line-height: 1; text-transform: uppercase; }
+.schedule-datehint { margin-top: -8px; font-size: 12px; line-height: 1.5; color: var(--fg-2); }
+.slot2 .beds5 { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; max-width: 310px; margin-top: 8px; }
+.slot2 .beds5 .bed5, .slot2 .beds5 .bed5:nth-child(4), .slot2 .beds5 .bed5:nth-child(5) { grid-column: auto; max-width: 58px; }
+.slot2 .beds5 .bed5 svg { max-width: 42px; }
+.slot2 .beds5 .bed5 small { font-size: 11.5px; }
+.sheet__tools { position: sticky; top: -10px; z-index: 2; display: flex; align-items: center; min-height: 54px; margin: -10px -22px 12px; padding: 5px 10px; background: #f6f2ee; border-bottom: 1px solid var(--line); }
+.sheet__tools .sheet__grab { position: absolute; inset-inline-start: calc(50% - 20px); top: 18px; margin: 0; }
+.sheet__close { display: grid; place-items: center; width: 44px; height: 44px; margin-inline-start: auto; border: 1px solid var(--line); border-radius: 50%; background: transparent; color: var(--fg); font-size: 28px; line-height: 1; }
+.sheet .intro-offer--compact { padding: 14px; gap: 6px; margin-top: 4px; }
+.sheet .intro-offer--compact .display { font-size: 26px; }
+.sheet .intro-offer--compact .small { font-size: 13px; }
+.sheet .intro-offer--compact .btn { min-height: 44px; font-size: 14px; }
+.field label, .rq .field label, html[lang="he"] .rq .field label { font-size: 14px; line-height: 1.4; letter-spacing: 0.01em; }
+.privacy-notice { line-height: 1.6; }
+.privacy-notice a { text-decoration: underline; text-underline-offset: 3px; font-weight: 600; }
+.privacy-facts { padding-inline-start: 22px; line-height: 1.65; }
+.health-preview summary { cursor: pointer; font-weight: 700; line-height: 1.5; padding-block: 4px; }
+.health-preview[open] summary { margin-bottom: 16px; }
+.health-preview ul { padding-inline-start: 20px; font-size: 14px; line-height: 1.6; margin-top: 16px; }
+.season__location { font-size: 14px; font-weight: 700; line-height: 1.4; margin-block: 0 8px; }
+.menu__help { width: 100%; margin-top: 12px; }
+.footer button.linklike { padding: 0; font: inherit; color: inherit; background: none; border: 0; text-align: start; }
+@media (max-width: 999px) {
+  .chat-fab { display: none; }
+  .hdr .wrap { padding-inline: 12px; }
+  .hdr .hdr__brand { flex: none; min-width: 84px; }
+  .hdr__logo { width: 90px; height: 44px; object-fit: contain; }
+  .hdr__end, .hdr__start { flex: none; }
+  .hdr__wa { display: none; }
+  .hdr .lang, .hdr .burger { min-width: 44px; min-height: 44px; }
+  .hdr .hdr__back { min-height: 44px; }
+  .input { font-size: 16px; }
+}
+@media (max-width: 430px) { .hdr.hdr--pushed .hdr__book { display: none; } }
+@media (max-width: 360px) { .hdr .hdr__book { display: none; } }
+
+/* The full mobile menu owns the screen while open; bottom navigation must not intercept its last actions. */
+.menu-open .tabbar { visibility: hidden; pointer-events: none; }

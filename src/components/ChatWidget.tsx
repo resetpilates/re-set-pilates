@@ -66,12 +66,15 @@ export function ChatWidget() {
 
   useEffect(() => {
     if (!open) return;
+    const opener = document.activeElement as HTMLElement | null;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
     addEventListener("keydown", onKey);
     const f = setTimeout(() => inputRef.current?.focus({ preventScroll: true }), 220);
     return () => {
       removeEventListener("keydown", onKey);
       clearTimeout(f);
+      if (opener?.isConnected && !opener.closest("[inert]")) opener.focus({ preventScroll: true });
+      else document.querySelector<HTMLElement>(".burger")?.focus({ preventScroll: true });
     };
   }, [open]);
 
