@@ -10,7 +10,7 @@ const en = {
 
   intro: {
     title: "Your progress, in one place",
-    sub: "Answer a few questions (about 5 minutes), set a weekly goal and track how you feel after each class. Your instructors see what you share and adapt your classes.",
+    sub: "This is a browser-only prototype. Use sample details to explore goals and check-ins. Nothing here is shared with instructors.",
     start: "Start (about 5 minutes)",
     resume: "Continue where I stopped",
     sample: "See a sample profile",
@@ -315,7 +315,7 @@ const he: TrainerCopy = {
 
   intro: {
     title: "ההתקדמות שלך, במקום אחד",
-    sub: "עני על כמה שאלות (כ-5 דקות), קבעי יעד שבועי וסמני איך הרגשת אחרי כל שיעור. המדריכות רואות את מה שאת משתפת ומתאימות לך את השיעורים.",
+    sub: "זו תצוגה ניסיונית בדפדפן בלבד. השתמשי בפרטים לדוגמה כדי להכיר את היעדים והמעקב. המידע כאן אינו משותף עם מדריכות.",
     start: "להתחיל (כ-5 דקות)",
     resume: "להמשיך מאיפה שעצרתי",
     sample: "לראות פרופיל לדוגמה",

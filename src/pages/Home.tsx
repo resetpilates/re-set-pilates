@@ -49,6 +49,7 @@ function SeasonHero({ season, name }: { season: HeroSeason; name?: string }) {
               <span key={l}>{l} </span>
             ))}
           </h1>
+          <p className="season__location">{t.experience.homeLocation}</p>
           <p className="season__sub">{offer ? s.offerSub : s.sub}</p>
           {offer && <p className="season__terms">{fill(s.offerTerms)}</p>}
           <div className="home-hero__cta season__cta">

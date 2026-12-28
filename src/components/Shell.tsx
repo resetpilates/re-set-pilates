@@ -11,7 +11,7 @@ import { useStore } from "../lib/store";
 import { useHealthSync } from "../lib/healthSync";
 import { usePlanSync } from "../lib/planSync";
 import { WaIcon, useWaLink, waReady } from "../lib/whatsapp";
-import { ChatWidget } from "./ChatWidget";
+import { ChatWidget, openChat } from "./ChatWidget";
 
 const ROOTS = ["", "schedule", "services", "my", "profile"];
 
@@ -333,6 +333,7 @@ function SiteMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
                 {siteConfig.contact.email}
               </a>
             </div>
+            <button type="button" className="btn btn--secondary menu__help" onClick={() => { onClose(); openChat(); }}>{t.experience.help}</button>
           </motion.nav>
         </>
       )}
@@ -403,6 +404,8 @@ function Footer() {
               <li><Link to={href("about")}>{t.nav.about}</Link></li>
               <li><Link to={href("faq")}>{t.nav.faq}</Link></li>
               <li><Link to={href("terms")}>{t.nav.terms}</Link></li>
+              <li><Link to={href("privacy")}>{t.experience.privacyTitle}</Link></li>
+              <li><button type="button" className="linklike" onClick={() => openChat()}>{t.experience.help}</button></li>
               <li><Link to={href("contact")}>{t.nav.contact}</Link></li>
               <li><a href={`mailto:${siteConfig.contact.email}`} dir="ltr">{siteConfig.contact.email}</a></li>
             </ul>
@@ -419,7 +422,7 @@ function Footer() {
             </ul>
           </div>
         </div>
-        <PayCards />
+        {siteConfig.flags.paymentsLive && <PayCards />}
         <div className="footer__base">
           <span>
             © {new Date().getFullYear()} re:set pilates · {t.footer.rights}

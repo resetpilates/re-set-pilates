@@ -1,6 +1,7 @@
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, Navigate } from "react-router-dom";
+import { siteConfig } from "../config/site";
 import { Check, YesNo } from "../components/ui";
 import { trainerConfig } from "../config/trainer";
 import { useTrainerCopy, type TrainerCopy } from "../content/trainer";
@@ -59,6 +60,8 @@ export default function Onboarding() {
     setDone(true);
     scrollTo({ top: 0 });
   };
+
+  if (!siteConfig.flags.progressLive && !siteConfig.flags.demoMode) return <Navigate to={href("progress")} replace />;
 
   return (
     <div className="page page--app tone-dark has-tabbar">

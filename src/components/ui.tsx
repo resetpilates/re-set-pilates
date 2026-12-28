@@ -1,3 +1,4 @@
+import { tabIndexForKey } from "../lib/tabNavigation";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { createPortal } from "react-dom";
 import {
@@ -181,10 +182,17 @@ export function Segmented<T extends string>({
   options: { id: T; label: string }[];
 }) {
   const layoutId = useId();
+  const { dir } = useI18n();
   return (
-    <div className="seg" role="tablist">
+    <div className="seg" role="tablist" aria-label={options.map((o) => o.label).join(" / ")}>
       {options.map((o) => (
-        <button key={o.id} role="tab" aria-selected={value === o.id} onClick={() => onChange(o.id)}>
+        <button key={o.id} role="tab" aria-selected={value === o.id} tabIndex={value === o.id ? 0 : -1} onClick={() => onChange(o.id)} onKeyDown={(e) => {
+          const index = tabIndexForKey(e.key, options.findIndex((option) => option.id === o.id), options.length, dir === "rtl");
+          if (index === null) return;
+          e.preventDefault();
+          onChange(options[index].id);
+          (e.currentTarget.parentElement?.children[index] as HTMLElement)?.focus();
+        }}>
           {value === o.id && (
             <motion.span
               layoutId={layoutId}
@@ -199,37 +207,70 @@ export function Segmented<T extends string>({
   );
 }
 
-/** Bottom sheet: springs up, drag down to dismiss, Esc to close. */
+const openSheets = new Set<HTMLElement>();
+let bodyOverflowBeforeSheets = "";
+let rootWasInert = false;
+
+/** Bottom sheet: explicit close, keyboard containment, nested-dialog focus restoration. */
 export function Sheet({ open, onClose, label, children }: { open: boolean; onClose: () => void; label: string; children: ReactNode }) {
   const reduce = useReducedMotion();
   const desktop = typeof window !== "undefined" && window.matchMedia("(min-width: 1000px)").matches;
+  const { t } = useI18n();
   const panel = useRef<HTMLDivElement>(null);
+  const close = useRef(onClose);
+  close.current = onClose;
   useEffect(() => {
-    if (!open) return;
-    // Keyboard and screen-reader users land inside the sheet, the page behind it is inert, and focus returns to the opener on close
+    if (!open || !panel.current) return;
+    const element = panel.current;
     const opener = document.activeElement as HTMLElement | null;
     const page = document.getElementById("root");
+    if (!openSheets.size) {
+      bodyOverflowBeforeSheets = document.body.style.overflow;
+      rootWasInert = !!page?.hasAttribute("inert");
+    }
+    openSheets.forEach((sheet) => sheet.setAttribute("inert", ""));
+    openSheets.add(element);
+    element.removeAttribute("inert");
     page?.setAttribute("inert", "");
-    const raf = requestAnimationFrame(() => panel.current?.focus());
+    document.body.style.overflow = "hidden";
+    document.body.classList.add("sheet-open");
+    const raf = requestAnimationFrame(() => element.focus());
+    const onKey = (e: KeyboardEvent) => {
+      if ([...openSheets].at(-1) !== element) return;
+      if (e.key === "Escape") {
+        e.preventDefault();
+        e.stopPropagation();
+        close.current();
+      }
+      if (e.key !== "Tab") return;
+      const items = [...element.querySelectorAll<HTMLElement>('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')]
+        .filter((item) => item.getClientRects().length && !item.closest('[inert]'));
+      const first = items[0], last = items.at(-1);
+      if (!first) { e.preventDefault(); element.focus(); return; }
+      const active = document.activeElement;
+      if (e.shiftKey && (active === first || active === element || !element.contains(active))) {
+        e.preventDefault(); last?.focus();
+      } else if (!e.shiftKey && (active === last || !element.contains(active))) {
+        e.preventDefault(); first.focus();
+      }
+    };
+    addEventListener("keydown", onKey);
     return () => {
       cancelAnimationFrame(raf);
-      page?.removeAttribute("inert");
-      opener?.focus?.();
+      removeEventListener("keydown", onKey);
+      openSheets.delete(element);
+      element.setAttribute("inert", ""); // exiting animation must not retain focusable controls
+      const remaining = [...openSheets].at(-1);
+      remaining?.removeAttribute("inert");
+      if (!remaining) {
+        if (!rootWasInert) page?.removeAttribute("inert");
+        document.body.style.overflow = bodyOverflowBeforeSheets;
+        document.body.classList.remove("sheet-open");
+      }
+      if (opener?.isConnected && !opener.closest("[inert]")) opener.focus();
+      else remaining?.focus();
     };
   }, [open]);
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    addEventListener("keydown", onKey);
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    document.body.classList.add("sheet-open"); // hides the chat bubble so it never sits on top of the sheet
-    return () => {
-      removeEventListener("keydown", onKey);
-      document.body.style.overflow = prev;
-      document.body.classList.remove("sheet-open");
-    };
-  }, [open, onClose]);
 
   const hidden = reduce ? { opacity: 0 } : desktop ? { opacity: 0, y: "-46%", scale: 0.97 } : { y: "100%" };
   const shown = desktop ? { opacity: 1, y: "-50%", scale: 1 } : { opacity: 1, y: 0 };
@@ -266,7 +307,10 @@ export function Sheet({ open, onClose, label, children }: { open: boolean; onClo
               if (info.offset.y > 110 || info.velocity.y > 600) onClose();
             }}
           >
-            <div className="sheet__grab" aria-hidden />
+            <div className="sheet__tools">
+              <span className="sheet__grab" aria-hidden />
+              <button type="button" className="sheet__close" onClick={onClose} aria-label={t.common.close}><span aria-hidden>×</span></button>
+            </div>
             {children}
           </motion.div>
         </>

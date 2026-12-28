@@ -30,7 +30,9 @@
   "preview_urls": true,
   "vars": {
     // Airtable base "Reset Pilates". The access token is a secret: set AIRTABLE_TOKEN in the Cloudflare dashboard.
-    "AIRTABLE_BASE": "app0Wp3uV9jXJDAXZ"
+    "AIRTABLE_BASE": "app0Wp3uV9jXJDAXZ",
+    // Keep online health collection closed until the studio approves final wording and renewal rules.
+    "HEALTH_DECLARATION_APPROVED": "false"
   },
   // Per-visitor limit on form posts (each Cloudflare location counts separately). The WAF rule on /api/* sits in front of this.
   "ratelimits": [

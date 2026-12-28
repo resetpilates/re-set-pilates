@@ -1,3 +1,4 @@
+import { ProgressPreview } from "../components/Availability";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ReformerTopArt } from "../components/art";
 import { Link } from "react-router-dom";
@@ -51,6 +52,7 @@ export default function Progress() {
   const c = useTrainerCopy();
   const tr = useTrainer();
   useSeo({ title: `${c.nav} | re:set pilates`, desc: c.intro.sub });
+  if (!siteConfig.flags.progressLive && !siteConfig.flags.demoMode) return <ProgressPreview />;
   return tr.onboarded ? <Dashboard /> : <Intro />;
 }
 

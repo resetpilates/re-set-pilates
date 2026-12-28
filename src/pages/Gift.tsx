@@ -123,8 +123,8 @@ export default function Gift() {
           {done ? (
             <div className="stack gap-16 center" style={{ paddingTop: 16 }}>
               <Check />
-              <h2 className="display d-md">{live ? t.gift.doneTitle : t.launchWaitlist.doneTitle}</h2>
-              <p className="muted">{live ? t.gift.doneSub : t.launchWaitlist.doneSub}</p>
+              <h2 className="display d-md">{live ? t.gift.doneTitle : t.experience.giftDone}</h2>
+              <p className="muted">{live ? t.gift.doneSub : t.experience.giftDoneBody}</p>
               {code && (
                 <p className="key">
                   {t.gift.codeLabel}: <bdi dir="ltr">{code}</bdi>
@@ -142,6 +142,7 @@ export default function Gift() {
             </div>
           ) : (
             <form className="stack gap-16" onSubmit={submit}>
+              {!live && <div className="notice stack gap-8"><b>{t.experience.giftNoticeTitle}</b><span className="small">{t.experience.giftNoticeBody}</span></div>}
               <span className="eyebrow">{t.gift.choose}</span>
               <div className="row gap-8" style={{ flexWrap: "wrap" }}>
                 {passes.map((p) => (
@@ -159,6 +160,7 @@ export default function Gift() {
                   <input id="g-amount" className="input" type="number" inputMode="numeric" min={50} step={10} dir="ltr" value={amount} onChange={(e) => setAmount(Number(e.target.value))} required />
                 </div>
               )}
+              {live && <>
               <div className="grid-2">
                 <div className="field">
                   <label htmlFor="g-to">{t.gift.to}</label>
@@ -173,6 +175,7 @@ export default function Gift() {
                 <label htmlFor="g-note">{t.gift.note}</label>
                 <textarea id="g-note" className="input" maxLength={120} placeholder={t.gift.notePh} value={note} onChange={(e) => setNote(e.target.value)} />
               </div>
+              </>}
               <fieldset className="stack gap-12" style={{ border: 0, padding: 0, margin: 0 }}>
                 <legend className="eyebrow" style={{ marginBottom: 4 }}>
                   {t.gift.buyerTitle}
@@ -181,19 +184,13 @@ export default function Gift() {
                 <ContactFields id="g" profile={profile} />
                 <ConsentField profile={profile} />
               </fieldset>
-              {!live && (
-                <div className="notice stack gap-4">
-                  <b>{t.launchWaitlist.title}</b>
-                  <span className="small">{t.launchWaitlist.sub}</span>
-                </div>
-              )}
               {failed && (
                 <p className="small" role="alert" style={{ margin: 0 }}>
                   {t.form.failed}
                 </p>
               )}
               <button className="btn btn--sand btn--block" disabled={sending}>
-                {sending ? t.form.sending : live ? t.gift.send : t.launchWaitlist.cta}
+                {sending ? t.form.sending : live ? t.gift.send : t.experience.giftNotify}
               </button>
             </form>
           )}
