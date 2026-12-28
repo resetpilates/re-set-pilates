@@ -4173,3 +4173,9 @@ html[lang="he"] .home .season .season__title { font-family: "Heebo", "Inter Tigh
 
 /* The full mobile menu owns the screen while open; bottom navigation must not intercept its last actions. */
 .menu-open .tabbar { visibility: hidden; pointer-events: none; }
+
+/* Availability is unknown while the live roster loads or cannot be reached. */
+.slot2__spots.is-unknown { max-width: 65%; min-width: 0; line-height: 1.35; text-align: end; }
+.slot2__spots.is-unknown::before { flex: 0 0 6px; background: currentColor; opacity: .35; }
+.availability-notice p { margin: 0; }
+.availability-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 20px; }

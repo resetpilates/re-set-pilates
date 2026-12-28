@@ -18,7 +18,7 @@ import { relay } from "../lib/relay";
 import { PREF_TIMES, type PrefTime } from "../lib/relayTypes";
 import { useStore } from "../lib/store";
 import { useIntroOfferFor, usePromoText } from "../lib/promoText";
-import { sampleBeds, useRoster, type RosterSlots } from "../lib/roster";
+import { sampleBeds, useRoster, type RosterSlots, type RosterStatus } from "../lib/roster";
 import { scheduleName } from "../lib/relayTypes";
 import { loadTurnstile } from "../lib/turnstile";
 import { WaIcon } from "../lib/whatsapp";
@@ -236,7 +236,7 @@ export function TrialBanner() {
   );
 }
 
-export function SlotRow({ slot, index = 0, roster }: { slot: ClassSlot; index?: number; roster?: RosterSlots | null }) {
+export function SlotRow({ slot, index = 0, roster, availability }: { slot: ClassSlot; index?: number; roster: RosterSlots | null; availability: RosterStatus }) {
   const { t, href, isHe } = useI18n();
   const { upcoming, profile } = useStore();
   const freeTrial = useFreeTrial();
@@ -244,14 +244,17 @@ export function SlotRow({ slot, index = 0, roster }: { slot: ClassSlot; index?: 
   const mine = !!myBooking;
   const cap = slot.capacity;
   // Who is on the beds: the studio's bookings (names as each person chose), plus your own from this phone.
-  // Without the roster (offline, local dev) the sample availability stands in, as anonymous beds.
-  const booked = sampleBeds(slot.time) ?? roster?.[slot.id] ?? (roster ? [] : slot.takenBeds.map((bed) => ({ bed, name: "" })));
-  const beds = cap ? placeBeds(cap, booked, mine ? { bed: myBooking.bed, name: scheduleName(profile, profile.showAs ?? "short") || t.schedule.you, mine: true } : undefined) : null;
+  const sample = sampleBeds(slot.time);
+  const known = sample !== null || availability === "ready";
+  const booked = sample ?? roster?.[slot.id] ?? [];
+  const beds = cap && known ? placeBeds(cap, booked, mine ? { bed: myBooking.bed, name: scheduleName(profile, profile.showAs ?? "short") || t.schedule.you, mine: true } : undefined) : null;
   const taken = beds ? beds.filter(Boolean).length : slot.takenBeds.length + (mine ? 1 : 0);
   const left = cap ? cap - taken : null;
   // With real bookings known, "full" means all beds taken (the sample availability flag no longer applies)
   const full = beds ? left === 0 : slot.full || left === 0;
-  const status = mine
+  const status = !known
+    ? availability === "loading" ? t.schedule.checkingAvailability : t.schedule.availabilityUnavailable
+    : mine
     ? t.schedule.booked
     : cap === null
       ? t.schedule.smallGroup
@@ -264,13 +267,13 @@ export function SlotRow({ slot, index = 0, roster }: { slot: ClassSlot; index?: 
     <Link to={href(`class/${slot.id}`)} className="slot2" style={{ "--i": index } as CSSProperties}>
       <span className="row between gap-12">
         <span className="slot2__time nums">{slot.time}</span>
-        <span className={`slot2__spots ${mine ? "is-mine" : full ? "is-full" : left === 1 ? "is-last" : ""}`}>{status}</span>
+        <span className={`slot2__spots ${!known ? "is-unknown" : mine ? "is-mine" : full ? "is-full" : left === 1 ? "is-last" : ""}`}>{status}</span>
       </span>
       <span className="slot2__name">{t.services.items[slot.service].name}</span>
       <span className="small muted">
         {t.home.withInstructor} {instructorName(slot.instructorId, isHe)}
       </span>
-      {freeTrial && !mine && !full && <span className="pill slot2__trial">{t.trial.tag}</span>}
+      {known && freeTrial && !mine && !full && <span className="pill slot2__trial">{t.trial.tag}</span>}
       {priceShown(slot.service) && <span className="slot2__price">
         <b>₪{classPrices("adult", undefined, slot.service).single}</b> {t.schedule.introSingle} <i aria-hidden>·</i> {t.schedule.introFrom}<b>₪{classPrices("adult", undefined, slot.service).plan}</b> {t.schedule.introPlan}
       </span>}
@@ -279,8 +282,8 @@ export function SlotRow({ slot, index = 0, roster }: { slot: ClassSlot; index?: 
         <span className="small muted">
           {slot.minutes} {t.common.min}
         </span>
-        <span className={`btn btn--sm ${mine || full ? "btn--secondary" : "btn--primary"} slot2__go`}>
-          {mine ? t.schedule.booked : full ? t.my.waitlist : t.common.bookShort}
+        <span className={`btn btn--sm ${!known || mine || full ? "btn--secondary" : "btn--primary"} slot2__go`}>
+          {!known ? t.schedule.classDetails : mine ? t.schedule.booked : full ? t.my.waitlist : t.common.bookShort}
         </span>
       </span>
     </Link>
@@ -789,6 +792,15 @@ export function ScheduleBoard() {
         })}
       </div>
       <p className="tiny schedule-datehint">{t.experience.dateHint}</p>
+      {!!slots?.length && roster.status === "unavailable" && (
+        <div className="notice stack gap-12 availability-notice" role="status">
+          <p>{t.schedule.availabilityHelp}</p>
+          <div className="availability-actions">
+            <button type="button" className="btn btn--secondary btn--sm" onClick={roster.retry}>{t.schedule.retryAvailability}</button>
+            <Link to={href("contact")} className="link small">{t.schedule.contactStudio}</Link>
+          </div>
+        </div>
+      )}
       <div className="stack list-in" id={panelId} role="tabpanel" aria-labelledby={`${panelId}-date-${date}`} aria-busy={slots === null} key={`${service}-${date}`} aria-live="polite">
         {slots?.length === 0 && (
           <div className="card card--dashed stack gap-12 center">
@@ -798,7 +810,7 @@ export function ScheduleBoard() {
             </Link>
           </div>
         )}
-        {slots?.map((s, i) => <SlotRow key={s.id} slot={s} index={i} roster={roster} />)}
+        {slots?.map((s, i) => <SlotRow key={s.id} slot={s} index={i} roster={roster.slots} availability={roster.status} />)}
       </div>
       {!bookingProvider.isLive && <p className="tiny center">{t.common.demoData}</p>}
     </div>

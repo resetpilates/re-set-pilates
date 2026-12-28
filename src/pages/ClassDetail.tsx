@@ -7,8 +7,8 @@ import { Check, Sheet, Switch } from "../components/ui";
 import { classPrices, planById, priceFor, singleClass } from "../config/pricing";
 import { serviceById } from "../config/services";
 import { track } from "../lib/analytics";
-import { bookingProvider, fromISO, rememberBed, slotStart, type ClassSlot } from "../lib/booking";
-import { withRoster } from "../lib/roster";
+import { bookingProvider, fromISO, rememberBed, slotStart } from "../lib/booking";
+import { invalidateRoster, withRoster, type RosterSlot } from "../lib/roster";
 import { useI18n } from "../lib/i18n";
 import { downloadIcs } from "../lib/ics";
 import { planCovers, planUsage } from "../lib/plan";
@@ -26,7 +26,8 @@ export default function ClassDetail() {
   const { t, href, isHe, fmtDate, lang } = useI18n();
   const store = useStore();
   const nav = useNavigate();
-  const [slot, setSlot] = useState<ClassSlot | null | undefined>(undefined);
+  const [slot, setSlot] = useState<RosterSlot | null | undefined>(undefined);
+  const [availabilityAttempt, setAvailabilityAttempt] = useState(0);
   const [bed, setBed] = useState<number | null>(null);
   const [sheet, setSheet] = useState(false);
   const [confirmed, setConfirmed] = useState(false);
@@ -39,13 +40,14 @@ export default function ClassDetail() {
   useEffect(() => {
     let alive = true;
     bookingProvider.getSlot(id).then(async (s) => {
+      if (alive && s) setSlot({ ...s, availability: "loading" });
       const real = s ? await withRoster(s) : s; // beds taken by real bookings, same as the schedule
       if (alive) setSlot(real);
     });
     return () => {
       alive = false;
     };
-  }, [id]);
+  }, [id, availabilityAttempt]);
 
   if (slot === undefined) return <div className="page tone-dark" />;
   if (slot === null || (slotStart(slot) < new Date() && !store.past.some((b) => b.slotId === slot.id)))
@@ -67,6 +69,13 @@ export default function ClassDetail() {
   const lateCancelled = !existing && store.bookings.some((b) => b.slotId === slot.id && b.cancelledLate);
   const waitlisted = store.waitlist.includes(slot.id);
   const isReformer = slot.capacity !== null;
+  const availabilityKnown = slot.availability === "ready";
+  const retryAvailability = () => {
+    invalidateRoster(slot.date);
+    setSlot({ ...slot, availability: "loading" });
+    setBed(null);
+    setAvailabilityAttempt((n) => n + 1);
+  };
   const bedLabel = !isReformer ? copy.short : bed === null ? t.klass.anyBed : `${t.klass.bed} ${bed + 1}`;
 
   // Plan limit: weekly cap for monthly plans, remaining sessions and validity for passes
@@ -128,7 +137,7 @@ export default function ClassDetail() {
   };
   const confirm = (e: FormEvent) => {
     e.preventDefault();
-    if (atLimit) return;
+    if (atLimit || !availabilityKnown) return;
     const local = store.book(slot, isReformer ? bed : null, remind, trial ? { trial: true } : { held: !!store.planPending });
     if (!local) return;
     const contact = whoFrom(e.currentTarget as HTMLFormElement);
@@ -154,6 +163,7 @@ export default function ClassDetail() {
   };
   const joinWaitlist = (e: FormEvent) => {
     e.preventDefault();
+    if (!availabilityKnown) return;
     const contact = whoFrom(e.currentTarget as HTMLFormElement);
     store.joinWaitlist(slot.id);
     relay("waitlist", { lang, contact, slot: slotRef });
@@ -215,7 +225,7 @@ export default function ClassDetail() {
           {copy.desc}
         </p>
 
-        {isReformer && !existing && !lateCancelled && !slot.full && (
+        {availabilityKnown && isReformer && !existing && !lateCancelled && !slot.full && (
           <div className="card stack gap-16">
             <div className="row between">
               <h2 className="key">{t.klass.chooseBed}</h2>
@@ -266,6 +276,15 @@ export default function ClassDetail() {
           </div>
         ) : lateCancelled ? (
           <div className="notice">{t.klass.lateCancelled}</div>
+        ) : !availabilityKnown ? (
+          <div className="notice stack gap-12 availability-notice" role="status" aria-busy={slot.availability === "loading"}>
+            <b>{slot.availability === "loading" ? t.schedule.checkingAvailability : t.schedule.availabilityUnavailable}</b>
+            <p>{t.schedule.availabilityHelp}</p>
+            <div className="availability-actions">
+              <button type="button" className="btn btn--secondary btn--sm" disabled={slot.availability === "loading"} onClick={retryAvailability}>{t.schedule.retryAvailability}</button>
+              <Link to={href("contact")} className="link small">{t.schedule.contactStudio}</Link>
+            </div>
+          </div>
         ) : slot.full ? (
           <div className="stack gap-12">
             <form className="stack gap-12" onSubmit={joinWaitlist}>
